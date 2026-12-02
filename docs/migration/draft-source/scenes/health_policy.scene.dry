@@ -1,0 +1,38 @@
+tags: govt_affairs cabinet
+go-to: health_policy.menu
+card-image: img/social affairs.jpg
+title: Health Affairs
+
+= Health Affairs
+
+Strengthen accessible healthcare, prevention, and the people who keep health services running.
+
+@care_workers
+choose-if: budget  >= 1
+on-arrival: {!
+Q.health_policy_timer = 3; Q.budget -= 1; Q.health_system_capacity = (Q.health_system_capacity || 0) + 1; Q.care_worker_retention = (Q.care_worker_retention || 0) + 1; Q.workers_spd += 1; Q.labor_dissent = Math.max(0, (Q.labor_dissent || 0) - 1);
+!}
+max-visits: 999
+title: Improve conditions for care workers
+subtitle: -1 budget
+
+Improve retention and working conditions across health and care services.
+
+@menu
+
+- @health_policy.primary_care: Expand primary care and local health services
+- @health_policy.care_workers: Improve conditions for care workers
+- @root: Make no new changes for now.
+- @easy_discard
+- @cancel_advisor_action
+
+@primary_care
+choose-if: budget  >= 1
+on-arrival: {!
+Q.health_policy_timer = 3; Q.budget -= 1; Q.health_system_capacity = (Q.health_system_capacity || 0) + 1; Q.unemployed_spd += 1; Q.new_middle_spd += 0.5;
+!}
+max-visits: 999
+title: Expand primary care and local health services
+subtitle: -1 budget
+
+Invest in accessible primary care and prevention, especially where services are difficult to reach.

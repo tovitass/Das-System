@@ -1,0 +1,6 @@
+on-arrival: {!
+window.partySystem.setUnionState(Q, "split"); Q.union_future_resolved = 1; Q.union_future_scheduled = 0; Q.union_future_due_time = 0;
+!}
+choose-if: modern_union_future_split = 1
+
+The CDU and CSU end their alliance and continue as separate parties.

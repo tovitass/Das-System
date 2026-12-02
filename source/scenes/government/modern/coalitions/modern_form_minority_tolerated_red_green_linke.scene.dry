@@ -1,0 +1,27 @@
+on-arrival: {!
+Q.government_parties = ["spd", "greens"];
+Q.modern_spd_coalition_has_partner = 1;
+Q.government_toleration_parties = ["die_linke"];
+Q.chancellor = "Olaf Scholz";
+Q.chancellor_party = "SPD";
+Q.in_grand_coalition = 0;
+Q.in_weimar_coalition = 0;
+Q.in_popular_front = 0;
+Q.in_left_front = 0;
+Q.in_minority_government = 1;
+Q.spd_in_government = 1;
+Q.spd_toleration = 0;
+Q.government_formation_pending = 0;
+Q.government_type = "SPD/Green minority government with Die Linke toleration";
+Q.spd_caretaker = 0;
+Q.caretaker_party = null;
+Q.caretaker_parties = [];
+Q.government_active = 1;
+Q.spd_ministries_selected = [];
+Q.modern_election_flow = "coalitions";
+Q.modern_selected_coalition = null;
+Q.show_non_spd_coalitions = 0;
+!}
+go-to: modern_finalize_cabinet
+title: Form SPD–Green minority government
+is-special: true

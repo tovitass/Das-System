@@ -1,0 +1,91 @@
+tags: govt_affairs cabinet
+new-page: true
+is-card: true
+card-image: img/CET.jpg
+view-if: spd_in_government = 1 and (transport_minister_party = "spd" or transport_minister_party = "SPD") and transport_policy_timer <= 0
+on-arrival: transport_policy_timer = 6; month_actions = month_actions + 1
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+title: Transportation Policy
+
+= Transportation Policy
+
+Choose how to connect people, protect transport jobs, and modernise Germany’s transport network.
+
+- @.transport_policy.railways: Make Railways Great Again
+- @.transport_policy.cars: Defend the German Car Industry
+- @.transport_policy.transport: The Transport Revolution
+- @.transport_policy.public_control: Put Deutsche Bahn Under Direct Public Control
+- @root: Make no new changes for now.
+- @easy_discard
+- @cancel_advisor_action
+
+@railways
+on-arrival: {!
+Q.transport_policy_timer = 6;
+Q.make_railways_selections = (Number(Q.make_railways_selections) || 0) + 1;
+window.partySystem.adjustRelation(Q, "spd", "greens", 2);
+window.partySystem.adjustRelation(Q, "spd", "fdp", -2);
+Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1;
+Q.inflation = (Number(Q.inflation) || 0) + 0.1;
+Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.1);
+!}
+max-visits: 999
+title: Make Railways Great Again
+subtitle: Better-connected cities and regions can make rail a practical alternative to driving and bring communities closer to jobs and services.
+
+Prioritise rail investment and reliable services to connect people with jobs and communities.
+
+@cars
+on-arrival: {!
+Q.transport_policy_timer = 6;
+window.partySystem.adjustRelation(Q, "spd", "cdu", 2);
+window.partySystem.adjustRelation(Q, "spd", "csu", 2);
+window.partySystem.adjustRelation(Q, "spd", "greens", -2);
+Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1;
+Q.inflation = (Number(Q.inflation) || 0) - 0.1;
+Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.1);
+!}
+max-visits: 999
+title: Defend the German Car Industry
+subtitle: Germany’s carmakers and their workers face a changing industry. Helping manufacturers adapt could protect skilled jobs and keep the sector competitive.
+
+Back domestic carmakers and their workers as the industry adapts to changing markets.
+
+@transport
+on-arrival: {!
+Q.transport_policy_timer = 6;
+window.partySystem.adjustRelation(Q, "spd", "greens", 2);
+window.partySystem.adjustRelation(Q, "spd", "fdp", -2);
+Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1;
+Q.inflation = (Number(Q.inflation) || 0) + 0.1;
+Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.1);
+!}
+max-visits: 999
+title: The Transport Revolution
+subtitle: Invest in rural public transport to improve mobility and strengthen our popularity in the countryside.
+
+Modernise transport so that more people can travel affordably and reliably.
+
+@public_control
+view-if: (make_railways_selections >= 4 and db_public_control_done != 1)
+choose-if: budget >= 3
+on-arrival: {!
+Q.transport_policy_timer = 6;
+Q.db_public_control_done = 1;
+Q.budget -= 3;
+window.partySystem.adjustRelation(Q, "spd", "die_linke", 2);
+window.partySystem.adjustRelation(Q, "spd", "greens", 2);
+window.partySystem.adjustRelation(Q, "spd", "cdu", -2);
+window.partySystem.adjustRelation(Q, "spd", "csu", -2);
+window.partySystem.adjustRelation(Q, "spd", "fdp", -2);
+Q.inflation = (Number(Q.inflation) || 0) + 0.1;
+Q.unemployed = (Number(Q.unemployed) || 0) + 0.1;
+Q.db_public_control_due_time = (Number(Q.time) || 0) + 12;
+Q.db_public_control_pending = 1;
+!}
+max-visits: 1
+title: Put Deutsche Bahn Under Direct Public Control
+subtitle: -3 Budget. Bringing Deutsche Bahn under public control would put its priorities in public hands. The transition could be disruptive, but long-term stewardship might better serve passengers and communities.
+unavailable-subtitle: The transition would require substantial public funding.
+
+Bring Deutsche Bahn under direct public control. The transition costs money and may raise prices and unemployment in the short term, with better long-term prospects for growth, prices, and jobs.

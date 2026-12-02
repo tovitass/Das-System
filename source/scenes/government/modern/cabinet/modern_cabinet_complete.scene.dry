@@ -1,0 +1,13 @@
+on-arrival: {!
+Q.government_formed_summary_time=Number(Q.time)||0; Q.government_formation_pending=0; Q.government_active=1;
+var coalition = Array.isArray(Q.government_parties) ? Q.government_parties.map(function(id) { return String(id).toLowerCase(); }) : [];
+if (coalition.indexOf("cdu") !== -1 && coalition.indexOf("csu") !== -1) {
+  Q.environment_minister_party = "CSU";
+  Q.environment_minister = "CSU Minister";
+  Q.transport_minister_party = "CSU";
+  Q.transport_minister = "CSU Minister";
+}
+!}
+new-page: true
+go-to: main
+title: Cabinet formed

@@ -1,0 +1,4 @@
+go-to: modern_form_minority
+view-if: (show_non_spd_coalitions = 0  and  modern_spd_can_lead_minority = 1)
+title: Proceed with an SPD-Led Minority Government
+subtitle: SPD minority government

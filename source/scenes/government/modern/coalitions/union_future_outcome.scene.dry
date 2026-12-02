@@ -1,0 +1,8 @@
+on-arrival: {!
+var status = window.partySystem.unionFutureStatus(Q);
+Q.modern_union_future_unify = status.unify ? 1 : 0;
+Q.modern_union_future_split = status.split ? 1 : 0;
+!}
+go-to: .modern_union_future.unify if (modern_union_future_unify = 1); .modern_union_future.split if (modern_union_future_split = 1); .modern_union_future.status_quo
+
+The Union's leaders have reached a decision.

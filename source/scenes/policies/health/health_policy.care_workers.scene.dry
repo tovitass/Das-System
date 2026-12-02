@@ -1,0 +1,9 @@
+choose-if: budget  >= 1
+on-arrival: {!
+Q.health_policy_timer = 6; Q.budget -= 1; Q.health_system_capacity = (Q.health_system_capacity || 0) + 1; Q.care_worker_retention = (Q.care_worker_retention || 0) + 1; Q.urban_spd += 1; Q.demsocs_dissent = Math.max(0, (Q.demsocs_dissent || 0) - 1);
+!}
+max-visits: 999
+title: Improve conditions for care workers
+subtitle: -1 budget
+
+Improve retention and working conditions across health and care services.

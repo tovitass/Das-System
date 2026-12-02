@@ -1,0 +1,75 @@
+new-page: true
+view-if: (modern_scenario = 1 and not historical_mode and enemies_timer <= 0)
+on-arrival: month_actions = month_actions + 1; enemies_timer = 18
+max-visits: 3
+is-card: true
+tags: party_affairs
+count-visits-max: 3
+card-image: img/Our_enemies.jpg
+title: Our Enemies
+
+= Our Enemies
+
+[? if visits = 1 : Defining who we stand against is just as crucial as defining what we stand for. Every sharp attack line we draw in the press or on the campaign trail will shift the political landscape—energizing certain wings of the party while closing doors to future coalition talks. ?]
+[? if visits = 2 : The political winds have shifted, and our messaging needs to adapt. Party strategists and regional leaders are asking for clarity on where we should focus our fire in the coming months. Who are our primary adversaries now? ?]
+[? if visits >= 3 : Once again, we must calibrate our campaign posture. The lines we draw today will determine who we can govern with tomorrow—and who we risk driving into each other's arms. ?]
+
+[? if enemies : Currently, our messaging is focused against **+enemies+**. ?]
+
+- @.enemies.horseshoe: Draw a firm boundary against both the far right and far left
+- @.enemies.afd_only: Focus our fire exclusively on the AfD
+- @.enemies.conservative_afd: Confront the entire political right—both the AfD and CDU/CSU
+- @.enemies.fdp_conservative: Target the market-liberal and conservative policies of the FDP and CDU/CSU
+- @easy_discard: Set this issue aside for now.
+- @return: We have other priorities right now.
+
+@horseshoe
+choose-if: (resources >= 1)
+on-arrival: {!
+Q.resources = Math.max(0, (Number(Q.resources) || 0) - 1);
+Q.enemies = "AfD and Die Linke";
+Q.enemy_targets = ["afd", "die_linke"];
+window.partySystem.adjustRelation(Q, "spd", "afd", -10);
+window.partySystem.adjustRelation(Q, "spd", "die_linke", -10);
+Q.demsocs_dissent = (Number(Q.demsocs_dissent) || 0) + 10;
+!}
+subtitle: Costs 1 resource.
+unavailable-subtitle: Not enough resources (need 1).
+
+We draw a sharp boundary against extremism on both fringes. Our speakers hammer the AfD's attacks on democracy while dismissing Die Linke as irresponsible dreamers—a stance that strains relations with the party's democratic socialists.
+
+@afd_only
+choose-if: (resources >= 1)
+on-arrival: {!
+Q.resources = Math.max(0, (Number(Q.resources) || 0) - 1);
+Q.enemies = "AfD"; 
+Q.enemy_targets = ["afd"]; 
+window.partySystem.adjustRelation(Q, "spd", "afd", -12, 0.5); 
+window.partySystem.adjustRelation(Q, "spd", "die_linke", 3, 0.5);
+!}
+subtitle: Costs 1 resource.
+unavailable-subtitle: Not enough resources (need 1).
+
+We make the defense of democracy our singular rallying cry, focusing our sharpest attacks on the AfD while carefully leaving the door ajar for pragmatic cooperation with Die Linke.
+
+@conservative_afd
+on-arrival: {!
+Q.enemies = "CDU/CSU and AfD"; 
+Q.enemy_targets = ["cdu", "csu", "afd"]; 
+window.partySystem.adjustRelation(Q, "spd", "afd", -10); 
+window.partySystem.adjustRelation(Q, "spd", "cdu", -8); 
+window.partySystem.adjustRelation(Q, "spd", "csu", -8);
+!}
+
+We go on the offensive against the entire political right, accusing the CDU/CSU of echoing far-right talking points even as we battle the AfD directly. The Union leadership reacts with predictable fury.
+
+@fdp_conservative
+on-arrival: {!
+Q.enemies = "FDP and CDU/CSU"; 
+Q.enemy_targets = ["fdp", "cdu", "csu"]; 
+window.partySystem.adjustRelation(Q, "spd", "fdp", -8); 
+window.partySystem.adjustRelation(Q, "spd", "cdu", -8); 
+window.partySystem.adjustRelation(Q, "spd", "csu", -8);
+!}
+
+We pivot toward classic economic bread-and-butter issues, attacking the FDP and CDU/CSU as out-of-touch defenders of big business, tax cuts for the wealthy, and social austerity.

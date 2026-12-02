@@ -1,0 +1,5 @@
+on-arrival: foreign_minister_party = "FDP"; foreign_minister = "FDP Minister"
+go-to: modern_cabinet_formation
+title: FDP minister appointed
+
+FDP will hold Foreign Affairs.

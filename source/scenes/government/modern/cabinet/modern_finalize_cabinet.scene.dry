@@ -1,0 +1,43 @@
+on-arrival: {! 
+var coalition = Array.isArray(Q.government_parties) ? Q.government_parties.map(function(id) { return String(id).toLowerCase(); }) : [];
+var result = Q.modern_election_result || {};
+var seats = result.seats || {};
+var ministries = [
+  ["foreign", "foreign"], ["interior", "interior"], ["justice", "justice"],
+  ["labor", "labor"], ["finance", "finance"], ["economic", "economic"],
+  ["health", "health"], ["environment", "environment"], ["defense", "defense"],
+  ["education", "education"]
+];
+var labels = {spd:"SPD",cdu:"CDU",csu:"CSU",greens:"Greens",fdp:"FDP",die_linke:"Die Linke",afd:"AfD"};
+var ordered = coalition.slice().sort(function(a, b) { return (Number(seats[b]) || 0) - (Number(seats[a]) || 0); });
+var partners = coalition.filter(function(id) { return id !== "spd"; });
+var fallback = ordered.filter(function(id) { return id !== "spd"; })[0] || ordered[0] || String(Q.chancellor_party || "SPD").toLowerCase();
+var holders = {};
+var csuRequired = coalition.indexOf("cdu") !== -1 && coalition.indexOf("csu") !== -1;
+var spdSelections = (Array.isArray(Q.spd_ministries_selected) ? Q.spd_ministries_selected : []).filter(function(key) { return !csuRequired || key !== "environment"; });
+spdSelections.forEach(function(key) { holders[key] = "spd"; });
+if (csuRequired) holders.environment = "csu";
+partners.forEach(function(id) {
+  var claim = id === "greens" ? "environment" : id === "fdp" ? "finance" : null;
+  if (claim && !holders[claim]) holders[claim] = id;
+});
+partners.forEach(function(id) {
+  if (ministries.some(function(item) { return holders[item[0]] === id; })) return;
+  var firstOpen = ministries.filter(function(item) { return !holders[item[0]]; })[0];
+  if (firstOpen) holders[firstOpen[0]] = id;
+});
+ministries.forEach(function(item) {
+  var key = item[0];
+  var claim = key === "environment" ? "greens" : key === "finance" ? "fdp" : null;
+  var holder = holders[key] || (claim && coalition.indexOf(claim) !== -1 ? claim : fallback);
+  Q[key + "_minister_party"] = holder;
+  Q[key + "_minister"] = (labels[holder] || holder.toUpperCase()) + " minister";
+});
+if (coalition.indexOf("die_linke") !== -1) Q.right_wing_agitation = Math.min(100, (Number(Q.right_wing_agitation) || 0) + 20);
+if (coalition.indexOf("afd") !== -1) Q.left_wing_militancy = Math.min(100, (Number(Q.left_wing_militancy) || 0) + 20);
+Q.government_formation_pending = 0;
+Q.government_active = 1;
+!}
+go-to: modern_government_return
+title: Confirm cabinet assignments
+is-special: true

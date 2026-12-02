@@ -1,0 +1,6 @@
+on-arrival: labor_minister_party = "CDU/CSU"; labor_minister = "CDU/CSU Minister"
+title: CDU/CSU minister appointed
+
+CDU/CSU will hold Labour & Social Affairs.
+
+- @modern_cabinet_formation: Return to cabinet formation

@@ -1,0 +1,7 @@
+on-arrival: {!
+Q.labor_minister_party="GREENS"; Q.labor_minister="Greens Minister";
+!}
+go-to: modern_cabinet_formation
+title: Greens minister appointed
+
+Greens will hold Labour & Social Affairs.

@@ -1,0 +1,9 @@
+choose-if: (resources  >= 1)
+on-arrival: {!
+Q.resources = Math.max(0, (Q.resources || 0) - 1); Q.grassroots_mobilization = Math.min(100, (Q.grassroots_mobilization || 0) + 12); Q.left_wing_militancy = Math.max(0, (Q.left_wing_militancy || 0) - 2); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 2);
+!}
+title: Build union and community networks
+subtitle: Costs 1 resource.
+unavailable-subtitle: Not enough resources (need 1).
+
+A stronger network of unions and civic groups makes it easier to turn people out for peaceful democratic action.

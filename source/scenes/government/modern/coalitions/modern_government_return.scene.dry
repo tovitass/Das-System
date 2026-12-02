@@ -1,0 +1,6 @@
+new-page: true
+on-arrival: {!
+Q.government_formed_summary_time=Number(Q.time)||0;
+!}
+go-to: main
+title: Government formed

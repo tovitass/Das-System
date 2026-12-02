@@ -1,0 +1,402 @@
+new-page: true
+is-card: true
+tags: govt_affairs cabinet
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+on-arrival: economic_policy_timer = economic_policy_timer + 6; month_actions = month_actions + 1; nationalize_budget = 4; nationalize_budget = nationalize_budget - 1 if (works_councils  >= 2); nationalize_budget = nationalize_budget - 1 if (works_councils  >= 3); nationalize_budget = nationalize_budget - 1 if ((socializations  + nationalization_progress ) >= 2); wtb_budget = 4; wtb_budget = wtb_budget - 1 if (((works_councils  >= 2)  or  (socializations  >= 1))  or  (pro_labor  >= 2))
+view-if: false
+title: Jobs and Climate
+
+= Jobs and Climate
+
+Support secure jobs, productive public and private investment, fair competition, and a climate-neutral economy.
+
+- @.economic_policy.wtb_2: Continue the public investment programme
+- @.economic_policy.wtb_2_deficit: Continue investment with temporary deficit financing
+- @.economic_policy.wtb_continuation: Maintain the programme and review its results
+- @.economic_policy.implement_wtb_no_deficit: Launch a jobs and infrastructure investment programme
+- @.economic_policy.implement_wtb_deficit: Fund a larger investment programme with borrowing
+- @.economic_policy.nationalize_1: Bring essential infrastructure into public ownership
+- @.economic_policy.nationalize_2: Expand public ownership in strategic sectors
+- @.economic_policy.moderate_plan: Adopt a balanced plan for jobs and investment
+- @.economic_policy.moderate_plan_limited_budget: Adopt a targeted plan within current budget limits
+- @root: Keep the current economic policy
+- @easy_discard: Set this issue aside for now
+- @cancel_advisor_action: Cancel
+
+@empower_workers
+choose-if: (((demsocs_strength  > (reformists_strength  + pragmatists_strength ))  and  (((judicial_reform  >= 3)  or  (rb_militancy  >= 0.25))))  and  (works_councils  >= 1))
+on-arrival: {!
+Q['nationalization_progress'] = (Q['nationalization_progress'] || 0) + 1;
+Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 6;
+Q['coup_progress'] = (Q['coup_progress'] || 0) + 5;
+ if (((Q['unemployed'] || 0) >= 6) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 3; } 
+ if ((((Q['works_councils'] || 0) >= 3) && ((Q['unemployed'] || 0) > 4)) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 1.5; } 
+Q['works_program'] = (Q['works_program'] || 0) + 1;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (10 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (10 * (1 - (Q['dissent'] || 0)));
+Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 2;
+
+Q['z_relation'] = (Q['z_relation'] || 0) - 8;
+
+
+
+Q['demsocs_strength'] = (Q['demsocs_strength'] || 0) + 15;
+Q['reformists_dissent'] = (Q['reformists_dissent'] || 0) + 10;
+Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) - 10;
+Q['national_spd'] = (Q['national_spd'] || 0) - 5;
+Q['national_spd'] = (Q['national_spd'] || 0) - 10;
+Q['factory_takeovers'] = (Q['factory_takeovers'] || 0) + 1;
+Q['economy_goal_completed'] = (Q['economy_goal_completed'] || 0) + 1;
+
+Q['inflation'] = (Q['inflation'] || 0) + 3;
+ if (((Q['economic_growth'] || 0) < 3) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 1; }
+!}
+achievement: wirtschaftspolitik
+title: Empower workers to take over factories.
+subtitle: We can promise to legalize factory occupations, giving the factories over to worker unions. This is highly confrontational, and would likely provoke a reaction from right-wing militants as well as capitalists.
+unavailable-subtitle: The bulk of the party does not support this radical action. 
+
+ 
+
+The judiciary would oppose this action. 
+
+ 
+
+If we increased the strength of our extremist street network forces, perhaps we could do this. 
+
+ 
+
+We need the support of the works councils first.
+
+The capitalists are, predictably, up in arms about our policy of legalizing factory occupations. They call it illegal expropriation, and it is. Nevertheless, it is clear that they have failed, and we must take radical action.
+
+Fascists have been taking increasingly violent actions around the occupied factories, calling us thieves and looters. However, the some of the working-class supporters of the fascists have been peeled off, or at least the ones with a sense of class solidarity.
+
+@implement_wtb_deficit
+view-if: (((budget  < wtb_budget )  and  (wtb_implemented  == 0))  and  (wtb_adopted  == 1))
+choose-if: (unemployed  > 8)
+on-arrival: coalition_dissent = coalition_dissent + 1; works_program = works_program + 1; budget = budget - wtb_budget; unemployed = unemployed - 4; workers = workers + 2; urban_spd = urban_spd + (8 * (1 - dissent)); national_spd = national_spd + (8 * (1 - dissent)); capital_strike_progress = capital_strike_progress + 1; wtb_implemented = wtb_implemented + 1; inflation = inflation + 3; economic_growth = economic_growth + 3; pro_republic = pro_republic + (3 * (1 - dissent))
+achievement: wirtschaftspolitik
+title: Implement the public investment programme.
+subtitle: Costs 3–4 Budget; this option uses deficit spending. Our pro-labor policies can reduce the cost of the plan.
+
+
+
+ budget - we will enter deficit spending. 
+
+Our pro-labor policies have reduced the cost of the plan.
+unavailable-subtitle: Unemployment is low enough that the time for the WTB-Plan has passed.
+
+We have entered the realm of deficit spending. Our coalition partners are disgusted, but the works plan is enacted anyway. Money is beginning to flow through the economy via investments in large-scale public works.
+
+[? {!
+return ((((Q['in_popular_front'] || 0)) !== 0) || (((Q['in_left_front'] || 0)) !== 0));
+!}: The Die Linke opposes the public investment programme, seeing it as a rescue of capitalism rather than a step towards real socialism. ?]
+
+@implement_wtb_no_deficit
+view-if: (((budget  >= wtb_budget )  and  (wtb_implemented  == 0))  and  (wtb_adopted  == 1))
+choose-if: (unemployed  > 8)
+on-arrival: budget = budget - wtb_budget; works_program = works_program + 1; unemployed = unemployed - 4; urban_spd = urban_spd + (8 * (1 - dissent)); national_spd = national_spd + (8 * (1 - dissent)); wtb_implemented = wtb_implemented + 1;   inflation = inflation + 2; economic_growth = economic_growth + 2.8; pro_republic = pro_republic + (3 * (1 - dissent))
+achievement: wirtschaftspolitik
+title: Implement the public investment programme.
+subtitle: Costs 3–4 Budget. Our pro-labor policies can reduce the cost of the plan.
+
+
+
+ budget. 
+
+Our pro-labor policies have reduced the cost of the plan.
+unavailable-subtitle: Unemployment is low enough that the time for the WTB-Plan has passed.
+
+We have started to enact the public investment programme. Money is beginning to flow through the economy via investments in large-scale public works.
+
+[? {!
+return ((((Q['in_popular_front'] || 0)) !== 0) || (((Q['in_left_front'] || 0)) !== 0));
+!}: The Die Linke opposes the public investment programme, seeing it as a rescue of capitalism rather than a step towards real socialism. ?]
+
+@moderate_plan
+view-if: (moderate_plan_adopted  == 1)
+choose-if: ((budget  >= 2)  and  (unemployed  >= 8))
+on-arrival: {!
+Q['budget'] = (Q['budget'] || 0) - 2;
+Q['works_program'] = (Q['works_program'] || 0) + 1;
+ if (((Q['unemployed'] || 0) >= 8) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 3; } 
+Q['inflation'] = (Q['inflation'] || 0) + 1.5;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (6 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
+Q['rural_spd'] = (Q['rural_spd'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
+Q['moderate_plan_progress'] = (Q['moderate_plan_progress'] || 0) + 1;
+
+ if (((Q['unemployed'] || 0) < 10) ) { Q['inflation'] = (Q['inflation'] || 0) + 1; } 
+ if (((((Q['in_popular_front'] || 0)) !== 0) || (((Q['in_left_front'] || 0)) !== 0)) ) {  } 
+Q['economic_growth'] = (Q['economic_growth'] || 0) + 1.6;
+Q['pro_republic'] = (Q['pro_republic'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+!}
+achievement: wirtschaftspolitik
+title: Implement the Reformists' job-creation plan.
+subtitle: -2 budget.
+unavailable-subtitle: -2 budget. 
+
+We do not have the necessary budget. 
+
+ 
+
+Unemployment is low enough that job creation is not necessary.
+
+Business groups consider this a pragmatic compromise and argue it can support economic stability. Labour advocates want stronger investment in jobs, public services, and the climate transition.
+
+@moderate_plan_limited_budget
+view-if: (moderate_plan_adopted  == 1)
+choose-if: ((budget  >= 1)  and  (unemployed  >= 8))
+on-arrival: {!
+Q['budget'] = (Q['budget'] || 0) - 1;
+Q['works_program'] = (Q['works_program'] || 0) + 1;
+ if (((Q['unemployed'] || 0) >= 8) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 2; } 
+Q['inflation'] = (Q['inflation'] || 0) + 1;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (1 * (1 - (Q['dissent'] || 0)));
+Q['rural_spd'] = (Q['rural_spd'] || 0) + (1 * (1 - (Q['dissent'] || 0)));
+Q['moderate_plan_progress'] = (Q['moderate_plan_progress'] || 0) + 1;
+
+ if (((Q['unemployed'] || 0) < 10) ) { Q['inflation'] = (Q['inflation'] || 0) + 1; } 
+ if (((((Q['in_popular_front'] || 0)) !== 0) || (((Q['in_left_front'] || 0)) !== 0)) ) {  } 
+Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.7;
+Q['pro_republic'] = (Q['pro_republic'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+!}
+achievement: wirtschaftspolitik
+title: Partially implement the Reformists' job-creation plan, with a lower cost.
+subtitle: -1 budget.
+unavailable-subtitle: -1 budget. 
+
+We do not have the necessary budget. 
+
+ 
+
+Unemployment is low enough that job creation is not necessary.
+
+Business groups consider this a pragmatic compromise and argue it can support economic stability. Labour advocates want stronger investment in jobs, public services, and the climate transition.
+
+@nationalize_1
+view-if: ((nationalization_adopted  == 1)  and  (nationalization_progress  == 0))
+go-to: .economic_policy.nationalize_deficit if (budget  < nationalize_budget ); .economic_policy.nationalize_no_deficit if (budget  >= nationalize_budget )
+title: Implement the Left plan for the transformation of the economy.
+subtitle: Costs 1–4 Budget, depending on works councils and prior socialization policies.
+
+
+
+ budget. 
+
+Our works councils have reduced the budget necessary for this program. 
+
+ 
+
+Our existing socialization policies have reduced the budget necessary for this program.
+
+@nationalize_2
+view-if: ((nationalization_adopted  == 1)  and  (nationalization_progress  >= 1))
+go-to: .economic_policy.nationalize_deficit if (budget  < nationalize_budget ); .economic_policy.nationalize_no_deficit if (budget  >= nationalize_budget )
+title: Continue the Left plan for the transformation of the economy.
+subtitle: Costs 1–4 Budget, depending on works councils and prior socialization policies.
+
+
+
+ budget. 
+
+Our works councils have reduced the budget necessary for this program. 
+
+ 
+
+Our existing socialization policies have reduced the budget necessary for this program.
+
+@nationalize_deficit
+
+Unfortunately, we do not have the budget to begin buying out industrial facilities. Some are urging for deficit spending in order to purchase factories, while others are encouraging (currently illegal) factory takeovers by workers, or nationalization without compensation. Taking any of these actions would require a vast departure from our previous party stances.
+
+- @.economic_policy.nationalize_deficit_1
+- @.economic_policy.nationalize_without_compensation
+- @.economic_policy.empower_workers
+- @return: No, we should not do this.
+
+@nationalize_deficit_1
+choose-if: (((demsocs_strength  > (reformists_strength  + pragmatists_strength ))  or  (woytinsky_advisor  == 1))  or  (debt_brake_repealed  == 1))
+on-arrival: {!
+Q['nationalization_progress'] = (Q['nationalization_progress'] || 0) + 1;
+Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 3;
+ if (((Q['unemployed'] || 0) >= 6) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 3; } 
+ if (((Q['works_councils'] || 0) >= 3) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 1.2; } 
+Q['budget'] = (Q['budget'] || 0) - (Q['nationalize_budget'] || 0);
+Q['works_program'] = (Q['works_program'] || 0) + 1;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (8 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 2;
+
+Q['z_relation'] = (Q['z_relation'] || 0) - 4;
+Q['national_spd'] = (Q['national_spd'] || 0) - 3;
+Q['national_spd'] = (Q['national_spd'] || 0) - 3;
+Q['economy_goal_completed'] = (Q['economy_goal_completed'] || 0) + 1;
+Q['inflation'] = (Q['inflation'] || 0) + 3;
+ if (((Q['economic_growth'] || 0) < 5) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 2; }
+!}
+achievement: wirtschaftspolitik
+title: Take a budget deficit to fund the nationalization program.
+subtitle: Costs 1–4 Budget through deficit spending. Woytinsky can bring us around to supporting a budget deficit.
+unavailable-subtitle: The party does not yet support budget deficits for this purpose. 
+
+ 
+
+Perhaps bringing on an advisor might help make this action palatable?
+
+The party has agreed that temporary borrowing can support investment when it protects jobs and helps address urgent needs. The finance ministry will monitor costs and set clear limits.
+
+@nationalize_no_deficit
+on-arrival: {!
+Q['nationalization_progress'] = (Q['nationalization_progress'] || 0) + 1;
+Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 2;
+ if (((Q['unemployed'] || 0) >= 6) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 3.5; } 
+ if (((Q['works_councils'] || 0) >= 3) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 1.2; } 
+ if (((Q['nationalization_progress'] || 0) < 2) ) { Q['workers'] = (Q['workers'] || 0) + 2; } 
+Q['budget'] = (Q['budget'] || 0) - (Q['nationalize_budget'] || 0);
+Q['works_program'] = (Q['works_program'] || 0) + 1;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (8 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1;
+
+Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) - 5;
+Q['national_spd'] = (Q['national_spd'] || 0) - 2;
+Q['national_spd'] = (Q['national_spd'] || 0) - 3;
+Q['economy_goal_completed'] = (Q['economy_goal_completed'] || 0) + 1;
+Q['inflation'] = (Q['inflation'] || 0) + 2;
+ if (((Q['economic_growth'] || 0) < 5) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 1.7; }
+!}
+achievement: wirtschaftspolitik
+subtitle: Costs 1–4 Budget, depending on works councils and prior socialization policies.
+
+We have brought additional underused enterprises into public ownership and coordinated their operations with worker representatives. The change has protected jobs and expanded public control in strategic sectors.
+
+@nationalize_without_compensation
+choose-if: ((demsocs_strength  > (reformists_strength  + pragmatists_strength ))  and  (judicial_reform  >= 3))
+on-arrival: {!
+Q['nationalization_progress'] = (Q['nationalization_progress'] || 0) + 1;
+Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 7;
+Q['coup_progress'] = (Q['coup_progress'] || 0) + 3;
+ if (((Q['unemployed'] || 0) >= 6) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 2.5; } 
+ if ((((Q['works_councils'] || 0) >= 3) && ((Q['unemployed'] || 0) >= 3)) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 1.2; } 
+Q['works_program'] = (Q['works_program'] || 0) + 1;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (8 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (6 * (1 - (Q['dissent'] || 0)));
+Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 2;
+
+Q['z_relation'] = (Q['z_relation'] || 0) - 8;
+
+Q['demsocs_strength'] = (Q['demsocs_strength'] || 0) + 15;
+Q['reformists_dissent'] = (Q['reformists_dissent'] || 0) + 10;
+Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) - 10;
+Q['national_spd'] = (Q['national_spd'] || 0) - 5;
+Q['national_spd'] = (Q['national_spd'] || 0) - 8;
+Q['economy_goal_completed'] = (Q['economy_goal_completed'] || 0) + 1;
+
+Q['inflation'] = (Q['inflation'] || 0) + 4;
+ if (((Q['economic_growth'] || 0) < 4) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 1; }
+!}
+achievement: wirtschaftspolitik
+title: Nationalize without compensation.
+subtitle: There is no reason why we should not simply take over idle factories. This is likely to provoke a confrontation with the capitalists.
+unavailable-subtitle: The bulk of the party does not support this quasi-legal action. 
+
+ 
+
+The judiciary would oppose this action.
+
+We have brought additional underused enterprises into public ownership and coordinated their operations with worker representatives. The change has protected jobs and expanded public control in strategic sectors.
+
+@wtb_2
+view-if: ((wtb_implemented  > 2)  and  (budget  >= 3))
+choose-if: (unemployed  > 8)
+on-arrival: {!
+Q['works_program'] = (Q['works_program'] || 0) + 1;
+Q['budget'] = (Q['budget'] || 0) - 3;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (7 * (1 - (Q['dissent'] || 0)));
+ if (((Q['works_program'] || 0) <= 4) ) { Q['workers'] = (Q['workers'] || 0) + 1; } 
+ if (((Q['unemployed'] || 0) > 8) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 3; } 
+Q['national_spd'] = (Q['national_spd'] || 0) + (7 * (1 - (Q['dissent'] || 0)));
+
+
+Q['wtb_implemented'] = (Q['wtb_implemented'] || 0) + 1;
+
+ if (((((Q['in_popular_front'] || 0)) !== 0) || (((Q['in_left_front'] || 0)) !== 0)) ) {  } 
+Q['inflation'] = (Q['inflation'] || 0) + 2;
+Q['economic_growth'] = (Q['economic_growth'] || 0) + 1.6;
+ if (((Q['economic_growth'] || 0) > 5) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) - 0.6; }
+!}
+title: Continue the implementation of the public investment programme.
+subtitle: -3 budget
+unavailable-subtitle: Unemployment is low enough that the time for the WTB-Plan has passed.
+
+[? {!
+return ((Q['works_program'] || 0) == 4);
+!}: We have commenced Phase 2 of the public investment programme.  ?][? {!
+return ((Q['works_program'] || 0) > 4);
+!}: We have continued our implementation of the public investment programme.  ?] In addition to public works, we are now focusing on rebuilding our industries.
+
+@wtb_2_deficit
+view-if: (((wtb_implemented  > 2)  and  (budget  < 3))  and  (budget  >= -3))
+choose-if: (unemployed  > 10)
+on-arrival: {!
+Q['works_program'] = (Q['works_program'] || 0) + 1;
+Q['budget'] = (Q['budget'] || 0) - 3;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (6 * (1 - (Q['dissent'] || 0)));
+ if (((Q['works_program'] || 0) <= 4) ) { Q['workers'] = (Q['workers'] || 0) + 1; } 
+ if (((Q['unemployed'] || 0) > 8) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 3; } 
+Q['national_spd'] = (Q['national_spd'] || 0) + (6 * (1 - (Q['dissent'] || 0)));
+
+
+Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1;
+Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 1;
+Q['wtb_implemented'] = (Q['wtb_implemented'] || 0) + 1;
+
+ if (((((Q['in_popular_front'] || 0)) !== 0) || (((Q['in_left_front'] || 0)) !== 0)) ) {  } 
+Q['inflation'] = (Q['inflation'] || 0) + 3;
+Q['economic_growth'] = (Q['economic_growth'] || 0) + 1.6;
+ if (((Q['economic_growth'] || 0) > 5) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) - 0.6; }
+!}
+title: Continue the implementation of the public investment programme.
+subtitle: -3 budget - we will enter a deficit.
+unavailable-subtitle: Unemployment is low enough that we should not do deficit spending.
+
+We have continued our implementation of the public investment programme, despite the continued deficit spending. In addition to public works, we are now focusing on rebuilding our industries.
+
+@wtb_continuation
+view-if: ((wtb_implemented  >= 1)  and  (wtb_implemented  <= 2))
+on-arrival: {!
+if (((Q['works_program'] || 0) <= 2) ) { Q['budget'] = (Q['budget'] || 0) + 1; } 
+ if (((((Q['works_program'] || 0) <= 2) && ((Q['unemployed'] || 0) > 15))) ) { 
+Q['unemployed'] = (Q['unemployed'] || 0) - 5;;
+ } else { Q['unemployed'] = (Q['unemployed'] || 0) - 3; } 
+ if (((Q['unemployed'] || 0) < 5) ) { Q['unemployed'] = (Q['unemployed'] || 0) + 3; } 
+ if (((Q['unemployed'] || 0) < 0) ) { Q['unemployed'] = (Q['unemployed'] || 0) + 3; } 
+ if (((Q['works_program'] || 0) <= 2) ) { 
+Q['workers'] = (Q['workers'] || 0) + 2;;
+ } else { Q['workers'] = (Q['workers'] || 0) + 1; } 
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (8 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (8 * (1 - (Q['dissent'] || 0)));
+
+
+Q['works_program'] = (Q['works_program'] || 0) + 1;
+Q['z_relation'] = (Q['z_relation'] || 0) + 3;
+
+ if (((Q['coalition_dissent'] || 0) >= 1) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) - 1; } 
+Q['wtb_implemented'] = (Q['wtb_implemented'] || 0) + 1;
+ if (((Q['capital_strike_progress'] || 0) >= 3) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) - 1; } 
+Q['inflation'] = (Q['inflation'] || 0) + 1.5;
+ if (((Q['unemployed'] || 0) < 10) ) { Q['inflation'] = (Q['inflation'] || 0) + 1; } 
+Q['economic_growth'] = (Q['economic_growth'] || 0) + 1.2;
+ if (((Q['economic_growth'] || 0) > 5) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) - 0.5; }
+!}
+title: Look back on our results, and continue our implementation...
+subtitle: +1 Budget while the programme is in its early stages. Continued investment is beginning to support jobs and infrastructure.
+
+The investment programme is beginning to support jobs and improve infrastructure. Business groups that initially opposed it are now acknowledging some of its benefits.

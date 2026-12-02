@@ -1,0 +1,15 @@
+tags: event
+priority: 3
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2023 and month = 12)
+max-visits: 1
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2023_end"; }); }
+!}
+new-page: true
+count-visits-max: 1
+title: 2023 — A Year Under Pressure
+subtitle: The coalition faces difficult choices
+
+= A New Chapter for German Social Democracy
+
+The decisions made this year have tested the governing coalition and the SPD’s ability to hold together a broad political mandate. The campaign continues into 2024, with difficult choices still ahead.

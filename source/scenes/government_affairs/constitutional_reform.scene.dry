@@ -1,0 +1,216 @@
+new-page: true
+is-card: true
+view-if: {!
+var records = Array.isArray(Q.election_records) ? Q.election_records : [];
+var lastElection = records.length ? records[records.length - 1] : null;
+var seats = lastElection && lastElection.seats ? lastElection.seats : null;
+var totalSeats = Number(lastElection && lastElection.seatTotal) || 0;
+var coalition = Array.isArray(Q.government_parties) ? Q.government_parties : [];
+if (!seats || !totalSeats || !coalition.length) return false;
+var coalitionSeats = coalition.reduce(function(total, party) {
+    var id = String(party || '').toLowerCase();
+    if (id === 'ucd') return total + (Number(seats.cdu) || 0) + (Number(seats.csu) || 0);
+    return total + (Number(seats[id]) || 0);
+}, 0);
+return Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.spd_in_government) === 1 &&
+    Q.justice_minister_party === 'SPD' && Number(Q.constitutional_reform_timer) === 0 &&
+    Number(Q.judicial_reform) >= 4 && Number(Q.constitutional_reform) < 5 &&
+    coalitionSeats / totalSeats > (2 / 3);
+!}
+frequency: 25
+on-arrival: month_actions = month_actions + 1; constitutional_reform_timer = constitutional_reform_timer + 12; pass_threshold = 0.51; pass_threshold = 0.6 if (pro_republic  < 65)
+go-to: .constitutional_reform.reforms_menu
+tags: govt_affairs cabinet
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+title: Constitutional Reform
+
+= Constitutional Reform
+
+Strengthen federal democracy, parliamentary accountability, fundamental rights, and safeguards against abuses of power.
+
+@as_is
+go-to: root
+
+@constitutional_bans
+
+
+@constructive_vonc
+on-arrival: reform_support = spd_normalized + greens_normalized; reform_support += z_normalized - 0.03 if z_relation >= 30; reform_support += fdp_normalized if not stresemann_dead
+view-if: (constructive_vonc =0)
+subtitle: Votes of no confidence can only be called if an alternative plan for government formation can be passed, greatly reducing their incidence.
+
+[? {!
+return ((Q['z_relation'] || 0) >= 30);
+!}: The Federal Republic Coalition parties, the [+ {!
+return (Q['greens_name'] || 0);
+!} +] and CDU/CSU, support this reform, which will greatly improve the stability of the government.  ?] [? {!
+return ((Q['z_relation'] || 0) < 30);
+!}: The [+ {!
+return (Q['greens_name'] || 0);
+!} +] supports this reform, but the CDU/CSU does not trust us enough to support the constitutional referendum.  ?] The more conservative and radical right-wing parties and the Die Linke are in opposition, as they seem to relish in the republican system's instability.
+
+- @.constitutional_reform.constructive_vonc_2: Call a constitutional referendum to pass the reform!
+- @.constitutional_reform.reforms_menu: See other reform options.
+
+@constructive_vonc_2
+choose-if: (reform_support  >= pass_threshold )
+on-arrival: constitutional_reform = constitutional_reform + 1; constructive_vonc = 1
+achievement: verfassungsreform
+unavailable-subtitle: We do not have enough support for this policy. 
+
+We should have an additional margin for the referendum since we need a majority of voters, and many voters who do not support the republic will not participate. 
+
+ 
+
+The CDU/CSU does not trust us enough to support this policy.
+
+We have successfully passed a constitutional amendment to ban votes of no confidence when a new government cannot be formed. Hopefully this increases the stability of our governments.
+
+@presidential_powers
+on-arrival: {!
+Q.reform_support = Q.spd_normalized + Q.greens_normalized + Q.die_linke_normalized;
+if (Q.z_relation > 49 && (Q.president == "Hindenburg" || Q.president == "Eckener")) {
+    Q.reform_support += Q.z_normalized;
+} else if (Q.president == "Braun") {
+    Q.reform_support += Q.z_normalized - 0.03;
+}
+!}
+view-if: (presidential_powers =0)
+subtitle: The president can no longer dissolve the Bundestag at will, or call a 
+
+federal intervention
+
+ on state governments.
+
+The wide-ranging presidential powers promised by the constitution are a potential gateway to authoritarianism. Thus, we can support reforms that limit the powers of the president, ending his power to unilaterally terminate an elected government and to remove state governments.
+
+The Die Linke is in favor of this reform, having been victims of the *federal intervention* in the past (when Die Linke-supported state governments in Thuringia and saxony were removed). The democrats of the [+ {!
+return (Q['greens_name'] || 0);
+!} +] also support this. [? {!
+return (Q['president'] == "Hindenburg");
+!}: However, the opposition from conservatives is vehement, as they see a reduction in presidential powers as disrespectful to Federal President.  ?] [? {!
+return (((Q['z_relation'] || 0) <= 49) && (Q['president'] == "Hindenburg"));
+!}: Thus, the CDU/CSU has been influenced to oppose these reforms.  ?] [? {!
+return (((Q['z_relation'] || 0) > 49) && (Q['president'] == "Hindenburg"));
+!}: Despite this, the CDU/CSU supports the proposed reform.  ?] [? {!
+return (Q['president'] == "Braun");
+!}: The CDU/CSU supports this reform. ?]
+
+- @.constitutional_reform.presidential_powers_2: Call a constitutional referendum to pass the reform!
+- @.constitutional_reform.reforms_menu: See other reform options.
+
+@presidential_powers_2
+choose-if: (reform_support  >= pass_threshold )
+on-arrival: constitutional_reform = constitutional_reform + 1; presidential_powers = 1
+achievement: verfassungsreform
+unavailable-subtitle: We do not have enough support for this policy. 
+
+We should have an additional margin for the referendum since we need a majority of voters, and many voters who do not support the republic will not participate. 
+
+ 
+
+The CDU/CSU does not trust us enough to support this policy.
+
+We have successfully passed a constitutional amendment to limit presidential powers! Hopefully this results in a less authoritarian Germany.
+
+@reforms_menu
+
+- @.constitutional_reform.threshold_8: Raise the electoral threshold to 8%.
+- @.constitutional_reform.unify_education: Unify the Education system
+- @.constitutional_reform.five_year_term: Introduce a five-year legislative term
+- @.constitutional_reform.voting_age_16: Lower the voting age to 16
+- @.constitutional_reform.repeal_debt_brake: Delete the debt brake
+- @.constitutional_reform.as_is: Do not pursue constitutional reform.
+- @easy_discard
+- @cancel_advisor_action
+
+@threshold_8
+view-if: (electoral_threshold < 8)
+on-arrival: {!
+Q.electoral_threshold = 8;
+Q.constitutional_reform = (Number(Q.constitutional_reform) || 0) + 1;
+Q.demsocs_dissent = Math.min(100, (Number(Q.demsocs_dissent) || 0) + 5);
+!}
+go-to: root
+title: Raise the electoral threshold to 8%
+
+Parties must win at least 8% of the vote to receive seats through the party list.
+
+@unify_education
+view-if: (unified_education_system = 0)
+on-arrival: {!
+Q.unified_education_system = 1;
+Q.education_science = (Number(Q.education_science) || 0) + 1;
+Q.constitutional_reform = (Number(Q.constitutional_reform) || 0) + 1;
+!}
+go-to: root
+title: Unify the Education system
+
+Set common standards and guarantee equal educational opportunities across the Länder.
+
+@five_year_term
+view-if: (five_year_legislative_term = 0)
+on-arrival: {!
+Q.five_year_legislative_term = 1;
+Q.constitutional_reform = (Number(Q.constitutional_reform) || 0) + 1;
+!}
+go-to: root
+title: Introduce a five-year legislative term
+
+Federal legislative terms last five years. The longer term takes effect after the next election.
+
+@voting_age_16
+view-if: (voting_age > 16)
+on-arrival: {!
+Q.voting_age = 16;
+Q.constitutional_reform = (Number(Q.constitutional_reform) || 0) + 1;
+!}
+go-to: root
+title: Lower the voting age to 16
+
+Citizens aged 16 and 17 can vote in federal elections.
+
+@repeal_debt_brake
+view-if: (debt_brake_repealed = 0)
+on-arrival: {!
+Q.debt_brake_repealed = 1;
+Q.constitutional_reform = (Number(Q.constitutional_reform) || 0) + 1;
+!}
+go-to: root
+title: Delete the debt brake
+
+Repeal the constitutional borrowing limit so the government can finance public investment when needed.
+
+@vote_threshold
+on-arrival: reform_support = spd_normalized; reform_support += z_normalized - 0.03 if z_relation > 30; reform_support += die_linke_normalized if die_linke_relation > 50  and  die_linke_normalized >= 0.1; reform_support += afd_normalized if afd_normalized >= 0.2
+view-if: (electoral_threshold =0)
+subtitle: Change the vote threshold to 5% for parties to be represented in the Bundestag.
+
+Some political thinkers believe that the proliferation of minor parties is responsible for the instability of the republic. They believe that a higher electoral threshold will reduce the influence of small radical parties. Parties that win a plurality in a constituency will maintain their representation, a gift to regional parties such as the CSU.
+
+The smaller parties will obviously oppose this reform. [? {!
+return ((Q['z_relation'] || 0) > 30);
+!}: The CDU/CSU supports this reform, while their CSU partners oppose it.  ?] [? {!
+return (((Q['die_linke_relation'] || 0) > 50) && ((Q['die_linke_normalized'] || 0) >= 0.1));
+!}: Perhaps surprisingly, the Die Linke supports this reform.  ?] [? {!
+return ((Q['afd_normalized'] || 0) >= 0.2);
+!}: The AfD supports this reform, as they believe they have something to gain.  ?]
+
+The SPD Left opposes this change, as they believe it to be anti-democratic.
+
+- @.constitutional_reform.vote_threshold_2: Call a constitutional referendum to pass the reform!
+- @.constitutional_reform.reforms_menu: See other reform options.
+
+@vote_threshold_2
+choose-if: (reform_support  >= pass_threshold )
+on-arrival: constitutional_reform = constitutional_reform + 1; electoral_threshold = 5; greens_relation = greens_relation - 25; fdp_relation = fdp_relation - 25; demsocs_dissent = demsocs_dissent + 20; urban_cdu = urban_cdu + (urban_other * 0.4); urban_afd = urban_afd + (urban_other * 0.4); urban_other = urban_other * 0.1; national_fdp = national_fdp + (national_other * 0.3); national_afd = national_afd + (national_other * 0.3); national_other = national_other * 0.1; national_fdp = national_fdp + (0.3 * national_other); national_afd = national_afd + (0.3 * national_other); national_cdu = national_cdu + (0.3 * national_other); national_other = national_other * 0.1; rural_cdu = rural_cdu + (0.5 * rural_other); rural_afd = rural_afd + (0.4 * rural_other); rural_other = rural_other * 0.1; national_afd = national_afd + (0.3 * national_other); national_die_linke = national_die_linke + (0.4 * national_other); national_other = national_other * 0.2; national_z = national_z + (0.6 * national_other); national_other = national_other * 0.1
+achievement: verfassungsreform
+unavailable-subtitle: We do not have enough support for this policy. 
+
+We should have an additional margin for the referendum since we need a majority of voters, and many voters who do not support the republic will not participate. 
+
+ 
+
+The CDU/CSU does not trust us enough to support this policy.
+
+We have passed a constitutional amendment to increase the electoral threshold to 5%. This is likely to benefit the larger parties and harm the smaller ones.

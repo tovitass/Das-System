@@ -1,0 +1,13 @@
+choose-if: (resources  >= 1 and far_right_urgency  >= 6)
+on-arrival: {!
+Q.resources = Math.max(0, (Q.resources || 0) - 1); var securityShift = Q.interior_minister_party === 'SPD' ? 24 : ((Q.interior_minister_party === 'CDU' || Q.interior_minister_party === 'CSU') ? 14 : 18); var oldFocus = Number(Q.verfassungsschutz_focus) || 0; Q.verfassungsschutz_focus = Math.min(100, oldFocus + securityShift); var actualFocusShift = Q.verfassungsschutz_focus - oldFocus; window.partySystem.updatePoliceLoyaltyForFocus(Q, actualFocusShift); Q.right_wing_agitation = Math.max(0, (Q.right_wing_agitation || 0) - Math.floor(actualFocusShift / 6)); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1);
+!}
+go-to: .reichsbanner.homosexual if ((((trans_rights ) != 0)  or  ((repealed_175 ) != 0))  or  ((reformed_183 ) != 0))
+max-visits: 1
+achievement: women_democratic civic network
+count-visits-max: 1
+title: Focus public safety on far-right threats
+subtitle: Costs 1 resource.
+unavailable-subtitle: Requires 1 resource and high urgency against far-right threats.
+
+The Interior Ministry’s cooperation shapes how strongly security institutions focus on the Identitarian Movement. An SPD Interior Minister can make the largest shift; the current cabinet limits how far the SPD can move that focus.

@@ -1,0 +1,17 @@
+{
+  "name": "das-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Social Democracy: Das System, authored with DendryNexus",
+  "main": "out/html/index.html",
+  "scripts": {
+    "compile": "node ./node_modules/dendrynexus/lib/cli/main.js compile",
+    "build": "python3 tools/build_html.py",
+    "audit:migration": "python3 tools/audit_scene_migration.py",
+    "convert:native-actions": "python3 tools/convert_native_actions.py"
+  },
+  "dependencies": {
+    "dendrynexus": "github:aucchen/dendrynexus",
+    "parliament-svg": "^3.0.0"
+  }
+}

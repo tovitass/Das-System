@@ -1,0 +1,52 @@
+new-page: true
+tags: event
+view-if: false
+title: The Future of the Union
+
+Weak polling and the Union's political direction have reopened the question of whether the CDU and CSU should remain together. Their left-right score is the average of the CDU and CSU positions. A score of 70 marks the threshold for a potential Union-AfD coalition; relations above 60 are considered cooperative.
+
+- @modern_union_future.status_quo: Maintain the status quo
+- @modern_union_future.unify: Unify the CDU and CSU
+- @modern_union_future.split: Split the Union
+
+@split
+on-arrival: {!
+window.partySystem.setUnionState(Q, "split"); Q.union_future_resolved = 1; Q.union_future_scheduled = 0; Q.union_future_due_time = 0;
+!}
+
+The CDU and CSU end their alliance and continue as separate parties.
+
+@status_quo
+on-arrival: {!
+Q.union_future_status_quo = 1; Q.union_future_scheduled = 0; Q.union_future_due_time = 0;
+!}
+
+Neither unification nor a split is currently justified. The CDU and CSU remain as they are for now.
+
+@unify
+on-arrival: {!
+window.partySystem.setUnionState(Q, "unified"); Q.union_future_resolved = 1; Q.union_future_scheduled = 0; Q.union_future_due_time = 0;
+!}
+
+The CDU and CSU unite as one national party. Their support and parliamentary presence now belong to the Union.
+
+@split
+on-arrival: {!
+window.partySystem.setUnionState(Q, "split"); Q.union_future_resolved = 1; Q.union_future_scheduled = 0; Q.union_future_due_time = 0;
+!}
+
+The CDU and CSU end their alliance and continue as separate parties.
+
+@status_quo
+on-arrival: {!
+Q.union_future_status_quo = 1; Q.union_future_scheduled = 0; Q.union_future_due_time = 0;
+!}
+
+Neither unification nor a split is currently justified. The CDU and CSU remain as they are for now.
+
+@unify
+on-arrival: {!
+window.partySystem.setUnionState(Q, "unified"); Q.union_future_resolved = 1; Q.union_future_scheduled = 0; Q.union_future_due_time = 0;
+!}
+
+The CDU and CSU unite as one national party. Their support and parliamentary presence now belong to the Union.

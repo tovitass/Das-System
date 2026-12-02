@@ -1,0 +1,38 @@
+new-page: true
+tags: event
+priority: 3
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1 and not historical_mode and year = 2023 and month = 10)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2023_october7_palestine"; });
+Q.government_trust = Math.max(0, (Number(Q.government_trust) || 60) - 2);
+Q.political_polarization = Math.min(100, (Number(Q.political_polarization) || 25) + 8);
+if (Q.modern_scenario === 1 && !Q.historical_mode) {var crises = Array.isArray(Q.active_crises) ? Q.active_crises : (Q.active_crises = []);if (!crises.some(function(crisis) { return crisis.id === "gaza_war"; })) {crises.push({id:"gaza_war",title:"October 7 attacks and the Gaza War",topic:"Israel’s security, hostages, civilian suffering, antisemitism, and Germany’s response are highly salient.",expiresAt:(Number(Q.year)||0)*12+(Number(Q.month)||1)+35});}}
+!}
+title: The Gaza Resolution
+subtitle: October 2023 — parliament debates Germany’s diplomatic response
+
+After Hamas’s October 7 attacks on Israel and the start of the war in Gaza, parliament debates Germany’s response. The government condemns the attacks, supports Israel’s security, calls for hostages to be released, and stresses humanitarian protection and international law. The SPD must hold these responsibilities together in a deeply polarized debate.
+
+- @.2023_october7_palestine.security_and_aid: Reaffirm Israel’s security while pressing for humanitarian access and civilian protection.
+- @.2023_october7_palestine.ceasefire_diplomacy: Push for an immediate humanitarian pause, hostage release, and renewed diplomacy.
+- @.2023_october7_palestine.unity_statement: Back a cross-party statement condemning antisemitism and supporting humanitarian relief.
+
+@security_and_aid
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'cdu', 3); window.partySystem.adjustRelation(Q, 'spd', 'greens', -2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); !}
+title: Balance security and humanitarian duties
+
+The SPD supports Israel’s security and strongly emphasizes humanitarian access, civilian protection, and international law. The position finds broad support among coalition partners but cannot resolve the conflict.
+
+@ceasefire_diplomacy
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 4); window.partySystem.adjustRelation(Q, 'spd', 'cdu', -4); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) - 2; !}
+title: Press for a pause and political talks
+
+The SPD calls for an immediate humanitarian pause, the release of hostages, and a credible path back to negotiations. The stance appeals to voters prioritizing civilian protection but exposes divisions with the Union.
+
+@unity_statement
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'cdu', 2); window.partySystem.adjustRelation(Q, 'spd', 'greens', 2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1); !}
+title: Find common ground in parliament
+
+The SPD backs a cross-party resolution condemning antisemitism, supporting Israel’s security, and recognizing the need for humanitarian relief. The shared statement lowers domestic tensions but leaves difficult diplomatic questions open.

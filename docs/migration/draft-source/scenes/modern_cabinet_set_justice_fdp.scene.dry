@@ -1,0 +1,7 @@
+on-arrival: {!
+Q.justice_minister_party="FDP"; Q.justice_minister="FDP Minister";
+!}
+go-to: modern_cabinet_formation
+title: FDP minister appointed
+
+FDP will hold Justice.

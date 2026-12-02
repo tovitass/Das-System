@@ -1,0 +1,62 @@
+new-page: true
+is-card: true
+tags: crisis_deck
+card-image: img/Covid-19.png
+choose-if: {!
+var currentIndex = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
+var activeCovid = Array.isArray(Q.active_crises) && Q.active_crises.some(function(crisis) {
+    return crisis && crisis.id === "covid19" && Number(crisis.expiresAt) >= currentIndex;
+});
+return Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.spd_in_government) === 1 && !Q.covid_response_done && activeCovid;
+!}
+unavailable-subtitle: The COVID-19 crisis is inactive or has already been handled.
+on-arrival: month_actions = month_actions + 1
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+title: COVID-19 Response
+
+= How should we respond to COVID-19?
+
+The pandemic is putting pressure on hospitals, jobs, and public trust. The government must protect people while limiting lasting harm to livelihoods and democratic confidence.
+
+- @.covid_response.health: Expand health services and protect high-risk settings
+- @.covid_response.jobs: Protect jobs and household incomes
+- @.covid_response.targeted: Keep measures focused and explain them clearly
+- @.covid_response.educate: Educate people on COVID-19
+- @easy_discard
+
+@health
+choose-if: budget >= 2
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 0) + 4); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 0) - 1); Q.covid_response_done = 1; !}
+title: Expand health services and protect high-risk settings
+subtitle: -2 Budget
+unavailable-subtitle: Required: 2 Budget
+
+Fund local health services, protective equipment, and support for care homes. This helps protect vulnerable people, but it uses money needed elsewhere.
+
+@jobs
+choose-if: budget >= 3
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 3; Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 1.5); Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.5; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 0) + 3); Q.covid_response_done = 1; !}
+title: Protect jobs and household incomes
+subtitle: -3 Budget
+unavailable-subtitle: Required: 3 Budget
+
+Extend short-time work and emergency support for people whose livelihoods are at risk. This cushions the economic shock, at a substantial budget cost.
+
+@targeted
+on-arrival: {! Q.government_trust = Math.min(100, (Number(Q.government_trust) || 0) + 2); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 0) - 2); Q.covid_response_done = 1; !}
+title: Keep measures focused and explain them clearly
+
+Use proportionate measures, publish the reasons for them, and review them as conditions change. Clear communication can help maintain trust, though it cannot remove the uncertainty.
+
+@educate
+view-if: radio >= 3
+on-arrival: {!
+Q.national_afd = (Number(Q.national_afd) || 0) - 2;
+Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 0) - 3);
+Q.government_trust = Math.min(100, (Number(Q.government_trust) || 0) + 2);
+Q.covid_response_done = 1;
+!}
+title: Educate people on COVID-19
+subtitle: Available after launching or expanding the podcast / video channel 3 times
+
+Use the SPD’s established podcast and video audience to share accessible public-health information, correct false claims, and point people toward reliable sources. Some voters were drawn toward the AfD by pandemic misinformation; clear, trusted communication can reduce the AfD’s support and help lower polarization.

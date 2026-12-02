@@ -1,0 +1,59 @@
+new-page: true
+is-card: true
+view-if: ((iron_front_formed  == 1)  and  (iron_front_timer =0))
+on-arrival: {!
+Q['iron_front_timer'] = 7;
+Q['month_actions'] = (Q['month_actions'] || 0) + 1;
+ if (((Q['rb_militancy'] || 0) > 0.1) ) { 
+Q['rb_militarization_cost'] = 2;;
+ } else { Q['rb_militarization_cost'] = 1; } 
+ if (((Q['rb_militancy'] || 0) > 0.25) ) { Q['rb_militarization_cost'] = 3; }
+!}
+frequency: 200
+tags: party_affairs antifascism
+title: Defending Democracy
+
+= Defending Democracy
+
+Build a broad, peaceful democratic alliance with unions and civil society to oppose political violence and defend equal rights.
+
+- @.iron_front.defense: Organize a peaceful response to far-right intimidation
+- @.iron_front.pacifism: Promote peace, non-violence, and international cooperation
+- @.iron_front.republic: Mobilize to defend democracy and constitutional rights
+- @.iron_front.wtb: Rally support for jobs, public investment, and economic security
+- @.iron_front.antisemitism: Stand with Jewish communities and oppose antisemitism
+- @easy_discard: Set this issue aside for now
+
+@antisemitism
+view-if: (confronting_antisemitism  > 1)
+on-arrival: nationalism = nationalism - (4 * (1 - dissent)); pro_republic = pro_republic + (3 * (1 - dissent)); confronting_antisemitism = confronting_antisemitism + 1; urban_afd = urban_afd - (4 * (1 - dissent)); national_afd = national_afd - (4 * (1 - dissent))
+title: Rally against antisemitism and in defense of Jewish Germans.
+
+The far-right extremist and other far-right political movements are increasingly turning their hatred against the Jewish community of Germany. The Democratic Action Network rallies in defense of individual Jews and the broader community against violence.
+
+@defense
+choose-if: (resources  >= rb_militarization_cost )
+on-arrival: resources = resources - rb_militarization_cost; rb_strength = rb_strength + 50; rb_militancy = rb_militancy + 0.05; z_relation = z_relation - 5 if ((historical_mode ) != 0)
+subtitle: Costs 1–3 resources, depending on current mobilization.
+
+ resources
+
+The Democratic Action Network organizes peaceful, broad-based action to defend democratic institutions and equal rights against far-right extremism. Some coalition partners worry that the organization’s public demonstrations could increase political tensions.
+
+@pacifism
+on-arrival: pacifism = pacifism + 1; nationalism = nationalism - 5 if (pacifism  >= 3); urban_spd = urban_spd + (5 * (1 - dissent)) if (pacifism  >= 4); national_spd = national_spd + (4 * (1 - dissent)) if (pacifism  >= 4); national_spd = national_spd + (4 * (1 - dissent)) if (pacifism  >= 4)
+
+The Democratic Action Network rallies against nationalism and war.
+
+@republic
+on-arrival: pro_republic = pro_republic + (5 * (1 - dissent)); democratization = democratization + 1; urban_spd = urban_spd + (5 * (1 - dissent)) if (democratization  >= 4); national_spd = national_spd + (4 * (1 - dissent)) if (democratization  >= 4); national_spd = national_spd + (4 * (1 - dissent)) if (democratization  >= 4)
+
+The Democratic Action Network rallies in defense of the democratic republic and against dictatorship.
+
+@wtb
+choose-if: (return_to_normalcy =0)
+view-if: (wtb_adopted  == 1)
+on-arrival: urban_spd = urban_spd + (8 * (1 - dissent)); national_spd = national_spd + (8 * (1 - dissent)); national_spd = national_spd + (5 * (1 - dissent)); national_spd = national_spd + (3 * (1 - dissent)); rural_spd = rural_spd + (3 * (1 - dissent))
+unavailable-subtitle: The economic crisis is largely over now, and the public is no longer interested in hearing about it.
+
+The public investment programme is the rallying point for the entire SPD and its affiliated organizations, including the Democratic Action Network.

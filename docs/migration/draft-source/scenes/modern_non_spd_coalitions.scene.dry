@@ -1,0 +1,97 @@
+on-arrival: {!
+Q.show_non_spd_coalitions=1;
+!}
+title: Coalitions without the SPD
+
+Choose a coalition that excludes the SPD. Seat shares show each coalition’s share of the elected Bundestag.
+
+- @modern_non_spd_coalitions.right
+- @modern_non_spd_coalitions.bourgeoisie
+
+@back
+go-to: modern_federal_election
+view-if: false
+title: Return to all coalition options
+
+@bourgeoisie
+go-to: modern_form_bourgeoisie
+view-if: not not show_non_spd_coalitions
+title: Form a Bourgeoisie Coalition
+subtitle: FDP + CDU/CSU + AfD
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@kenya_nospd
+go-to: modern_form_kenya_nospd
+view-if: false
+title: Form a Kenya Coalition
+subtitle: CDU/CSU + Greens
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@right
+go-to: modern_form_right
+view-if: not not show_non_spd_coalitions
+title: Form a Right Coalition
+subtitle: CDU/CSU + AfD
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@back
+go-to: modern_federal_election
+view-if: false
+title: Return to all coalition options
+
+@bourgeoisie
+go-to: modern_form_bourgeoisie
+view-if: show_non_spd_coalitions
+title: Form a Bourgeoisie Coalition
+subtitle: FDP + CDU/CSU + AfD
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@kenya_nospd
+go-to: modern_form_kenya_nospd
+view-if: false
+title: Form a Kenya Coalition
+subtitle: CDU/CSU + Greens
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@right
+go-to: modern_form_right
+view-if: show_non_spd_coalitions
+title: Form a Right Coalition
+subtitle: CDU/CSU + AfD
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.

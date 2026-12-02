@@ -1,0 +1,20 @@
+new-page: true
+tags: event
+priority: 9
+view-if: (pragmatists_dissent >= 100 and not pragmatists_resigned)
+title: The Seeheimer Kreis Resigns
+subtitle: Pragmatist leaders withdraw their support
+on-arrival: {!
+Q.pragmatists_resigned = 1;
+window.partySystem.removeFactionStrength(Q, "pragmatists");
+window.partySystem.dismissFactionAdvisors(Q, "pragmatists");
+Q.reformists_dissent = Math.min(100, (Number(Q.reformists_dissent) || 0) + 20);
+Q.demsocs_dissent = Math.min(100, (Number(Q.demsocs_dissent) || 0) + 20);
+Q.event_polling_adjustments = Q.event_polling_adjustments || {};
+Q.event_polling_adjustments.spd = (Number(Q.event_polling_adjustments.spd) || 0) - 6;
+Q.event_polling_adjustments.cdu = (Number(Q.event_polling_adjustments.cdu) || 0) + 3;
+Q.event_polling_adjustments.csu = (Number(Q.event_polling_adjustments.csu) || 0) + 3;
+window.partySystem.refreshFactionDissent(Q);
+!}
+
+The Seeheimer Kreis leadership resigns from SPD leadership and withdraws support from the party’s direction. Its advisors leave. The SPD loses support among economically conservative and business-oriented voters, while dissent among the remaining factions rises sharply. The CDU and CSU gain the lost support; no snap election is called.

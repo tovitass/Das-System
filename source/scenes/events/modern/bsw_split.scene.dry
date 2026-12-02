@@ -1,0 +1,31 @@
+tags: event
+priority: 3
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1 and historical_mode = 0 and (year > 2023 or (year = 2023 and month >= 7)) and bsw_split_happened = 0 and die_linke_successful_planned_government = 0)
+go-to: root
+on-arrival: {!
+if (!Array.isArray(Q.parties)) Q.parties = window.partySystem.activeIds();
+if (Q.parties.indexOf('bsw') === -1) Q.parties.push('bsw');
+Q.bsw_split_happened = 1;
+Q.bsw_split_time = Number(Q.time) || 0;
+Q.bsw_polling_rise_done = 0;
+Q.party_relations = Q.party_relations || {};
+Q.party_relations.bsw = Q.party_relations.bsw || {};
+Q.parties.forEach(function(id) {
+  if (id === 'bsw') return;
+  var relation = window.partySystem.relationValue(Q, 'die_linke', id);
+  Q.party_relations.bsw[id] = relation;
+  Q.party_relations[id] = Q.party_relations[id] || {};
+  Q.party_relations[id].bsw = relation;
+});
+Q.party_relations.bsw.bsw = 100;
+var monthIndex = (Number(Q.year) || 2023) * 12 + ((Number(Q.month) || 7) - 1);
+window.electionSystem.guaranteePartyPollingShare(Q, 'bsw', 4, monthIndex);
+!}
+title: Wagenknecht Splits from Die Linke
+subtitle: A new party emerges on the left
+
+After months of disputes over strategy and Germany’s response to the war in Ukraine, Sahra Wagenknecht and her allies leave Die Linke and begin building a new party: Bündnis Sahra Wagenknecht (BSW).
+
+The split takes support from Die Linke and draws in voters looking for a mix of economic intervention, social conservatism, and opposition to the established parties. The first polling gives the new party 4%.

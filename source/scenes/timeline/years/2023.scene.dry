@@ -1,0 +1,14 @@
+new-page: true
+tags: event
+priority: 2
+view-if: (year  = 2023  and  month  = 1)
+max-visits: 1
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2023"; }); }
+if (Q.unemployed >= 20) { Q.unemployed -= 2; Q.inflation += 1; }
+!}
+count-visits-max: 1
+title: 2023 — The Coalition Under Pressure
+subtitle: Happy new year!
+
+The governing coalition is under strain. High energy costs, inflation, housing shortages, and disputes over climate policy test public patience. The government must show that the transition to a climate-neutral economy can be fair, practical, and compatible with secure jobs.

@@ -1,0 +1,118 @@
+new-page: true
+is-card: true
+tags: govt_affairs
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+on-arrival: {!
+Q.month_actions = (Number(Q.month_actions) || 0) + 1;
+Q.coalition_affairs_timer = 5;
+var coalition = Array.isArray(Q.government_parties) ? Q.government_parties : [];
+var isLeftPartner = coalition.indexOf("die_linke") !== -1;
+Q.coalition_affairs_linke_partner = isLeftPartner ? 1 : 0;
+var result = Q.modern_election_result;
+var seats = result && result.seats ? result.seats : {};
+var majority = Math.floor((Number(result && result.seatTotal) || 0) / 2) + 1;
+Q.coalition_affairs_can_form_red_green = isLeftPartner && majority > 0 &&
+  (Number(seats.spd) || 0) + (Number(seats.greens) || 0) >= majority ? 1 : 0;
+var ministries = {
+  foreign: "a foreign policy focused on diplomacy and de-escalation",
+  interior: "strong civil-liberties safeguards in domestic security policy",
+  justice: "stronger access to justice and judicial independence",
+  labor: "stronger worker protections and collective bargaining",
+  economic: "public investment and a stronger role for public services",
+  finance: "fairer taxation and protection of social spending",
+  health: "stronger public healthcare and better working conditions",
+  environment: "faster climate action and a socially fair transition",
+  defense: "strict parliamentary oversight of military commitments",
+  education: "greater public investment in education and research"
+};
+var selected = Array.isArray(Q.spd_ministries_selected) ? Q.spd_ministries_selected : [];
+Q.coalition_affairs_linke_demands = isLeftPartner ? selected.filter(function(key) { return !!ministries[key]; }).map(function(key) {
+  return "<li><strong>" + key.charAt(0).toUpperCase() + key.slice(1) + ":</strong> " + ministries[key] + ".</li>";
+}).join("") : "";
+!}
+view-if: (modern_scenario = 1 and not historical_mode and spd_in_government = 1 and coalition_dissent >= 80 and coalition_affairs_timer = 0)
+card-image: img/Coalition Negotiations.jpg
+title: Coalition Negotiations
+
+= Coalition Negotiations
+
+Negotiate clear coalition commitments, monitor their delivery, and remain accountable to voters and coalition partners.
+
+[+ {! if (Number(Q.coalition_affairs_linke_partner) !== 1) return ""; return "Die Linke’s ministry demands are based on the portfolios currently held by the SPD:<br><br>" + (Q.coalition_affairs_linke_demands ? "<ul>" + Q.coalition_affairs_linke_demands + "</ul>" : "Die Linke is part of this government, but the SPD currently holds no ministries."); !} +]
+
+- @.coalition_affairs.promise_cuts: Reject coalition demands for cuts to essential public services
+- @.coalition_affairs.resources: Use party resources to support coalition partners’ shared priorities
+- @.coalition_affairs.bring_down: Withdraw support and seek a new parliamentary mandate
+- @.coalition_affairs.form_red_green: Replace Die Linke with the Greens and form a Red–Green coalition
+- @.coalition_affairs.no_change: Maintain the current coalition agreement
+- @easy_discard: Set this issue aside for now
+
+@form_red_green
+view-if: {! return Number(Q.coalition_affairs_can_form_red_green) === 1; !}
+on-arrival: {!
+Q.government_parties = ["spd", "greens"];
+Q.government_toleration_parties = [];
+Q.government_type = "Red-Green Coalition";
+Q.chancellor = "Olaf Scholz";
+Q.chancellor_party = "SPD";
+Q.spd_in_government = 1;
+Q.spd_toleration = 0;
+Q.in_grand_coalition = 0;
+Q.in_weimar_coalition = 0;
+Q.in_popular_front = 0;
+Q.in_left_front = 0;
+Q.in_minority_government = 0;
+Q.spd_caretaker = 0;
+Q.caretaker_party = null;
+Q.caretaker_parties = [];
+Q.government_formation_pending = 1;
+Q.government_active = 1;
+Q.modern_spd_coalition_has_partner = 1;
+Q.modern_selected_coalition = "spd_greens";
+Q.modern_election_flow = "ministries";
+Q.spd_ministries_selected = [];
+!}
+go-to: modern_federal_election
+title: Form a Red–Green coalition
+subtitle: The current Bundestag gives the SPD and Greens a majority; no election is called.
+
+@bring_down
+on-arrival: {!
+var partners = Array.isArray(Q.government_parties) ? Q.government_parties : [];
+partners.forEach(function(id) { if (id !== 'spd' && window.partySystem) window.partySystem.adjustRelation(Q, 'spd', id, -10); });
+window.electionSystem.installCaretaker(Q);
+Q.government_formation_pending = 0;
+Q.government_active = 1;
+window.electionSystem.scheduleEarlyElection(Q, 3);
+!}
+subtitle: Bring down this government before our opponents do.
+
+We have called for a vote of no confidence in ourselves, and have brought down this government. Chancellor [+ {!
+return (Q['chancellor'] || 0);
+!} +] currently rules as acting chancellor.
+
+New elections have been set for [+ {!
+return (Q['next_election_month'] || 0);
+!} +] [+ {!
+return (Q['next_election_year'] || 0);
+!} +].
+
+@no_change
+
+No. We will not do this.
+
+@promise_cuts
+on-arrival: demsocs_dissent = demsocs_dissent + 2; welfare = welfare - 1; budget = budget + 1; coalition_dissent = 0
+title: Reduce welfare spending
+subtitle: +1 Budget. Cutting welfare spending eases pressure on the coalition agreement.
+
+Fine. By cutting welfare, we have reduced dissent within the coalition.
+
+@resources
+view-if: (historical_mode =0)
+choose-if: (resources  >= 2)
+on-arrival: resources = resources - 2; coalition_dissent = coalition_dissent - 1
+subtitle: -2 resources
+unavailable-subtitle: Not enough resources (need 2).
+
+By transferring campaign funds to our coalition partners, we can make our policies more acceptable to them. Some would call this corruption, but perhaps it is necessary to save democracy.

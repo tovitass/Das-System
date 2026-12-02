@@ -1,0 +1,75 @@
+tags: event
+priority: 3
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2020 and month = 2)
+max-visits: 1
+count-visits-max: 1
+new-page: true
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2020_cdu_leadership"; });
+Q.cdu_leader = "";
+!}
+title: The Thuringia Crisis
+subtitle: February 2020 — AKK steps down after the Thuringian government crisis
+
+The Thuringian crisis has exposed a deep split inside the CDU. After CDU lawmakers helped elect a state premier with AfD votes, AKK announces that she will step down as party chairwoman. We are furious at the chaos and alarmed by the far right’s growing influence.
+
+The CDU is choosing a new leader. We cannot decide the outcome, but we can make the case for a more moderate course. We have limited resources, and must decide how strongly to press our argument.
+
+- @.2020_cdu_leadership.stand_aside: Do not intervene. Let the CDU decide its own future.
+- @.2020_cdu_leadership.influence_a_little: Use 2 resources to argue for a more moderate CDU.
+- @.2020_cdu_leadership.influence_a_lot: Commit 4 resources to make a strong case for a more moderate CDU.
+
+@influence_a_little
+choose-if: (resources >= 2)
+subtitle: -2 resources
+unavailable-subtitle: Not enough resources.
+on-arrival: {! Q.resources = Math.max(0, (Number(Q.resources) || 0) - 2); window.partySystem.adjustBourgeoisieRightness(Q, -10); !}
+go-to: .2020_cdu_leadership.outcome
+
+@influence_a_lot
+choose-if: (resources >= 4)
+subtitle: -4 resources
+unavailable-subtitle: Not enough resources.
+on-arrival: {! Q.resources = Math.max(0, (Number(Q.resources) || 0) - 4); window.partySystem.adjustBourgeoisieRightness(Q, -20); !}
+go-to: .2020_cdu_leadership.outcome
+
+@stand_aside
+go-to: .2020_cdu_leadership.outcome
+
+@outcome
+on-arrival: {!
+var score = window.partySystem.getFirewallInputs(Q).bourgeoisieRightness;
+var newLeader = score < 45 ? "Norbert Röttgen" : score <= 55 ? "Armin Laschet" : "Friedrich Merz";
+Q.cdu_leader = newLeader;
+Q.cdu_chancellor_candidate = newLeader;
+Q.cdu_leadership_bourgeoisie_score = score;
+
+var government = Array.isArray(Q.government_parties) ? Q.government_parties : [];
+var unionInCoalition = government.some(function(id) { return ["cdu", "csu", "ucd"].indexOf(id) !== -1; });
+var coalitionHasPartner = government.some(function(id) { return ["cdu", "csu", "ucd"].indexOf(id) === -1; });
+var result = Q.modern_election_result || {};
+var seats = result.seats || (Array.isArray(Q.election_records) && Q.election_records.length
+  ? Q.election_records[Q.election_records.length - 1].seats || {} : {});
+var shares = result.shares || window.electionSystem.voteShares(Q);
+function support(id) {
+  return seats && Object.prototype.hasOwnProperty.call(seats, id)
+    ? Number(seats[id]) || 0
+    : Number(shares[id]) || 0;
+}
+var unionSupport = seats && Object.prototype.hasOwnProperty.call(seats, "ucd")
+  ? support("ucd") : support("cdu") + support("csu");
+var unionIsLargest = unionInCoalition && coalitionHasPartner && unionSupport > 0 &&
+  government.every(function(id) {
+    if (["cdu", "csu", "ucd"].indexOf(id) !== -1) return true;
+    return unionSupport > support(id);
+  });
+if (unionIsLargest) {
+  Q.chancellor = newLeader;
+  Q.chancellor_party = "CDU";
+}
+!}
+title: The CDU Chooses Its New Leader
+
+The CDU elects [+ {! return Q.cdu_leader; !} +] as its new chair and candidate for chancellor. We must now decide how to respond to the direction its members have chosen.
+
+[+ {! if (Q.chancellor_party === "CDU" && Q.chancellor === Q.cdu_chancellor_candidate) return "The CDU is the largest party in the governing coalition, so its new leader becomes Chancellor. We will have to hold the coalition together under a new conservative partner."; return "The CDU is not the largest party in the governing coalition, so the chancellor does not change. We will be watching its new leadership closely."; !} +]

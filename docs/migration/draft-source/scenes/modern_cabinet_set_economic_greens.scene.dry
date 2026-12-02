@@ -1,0 +1,7 @@
+on-arrival: {!
+Q.economic_minister_party="GREENS"; Q.economic_minister="Greens Minister";
+!}
+go-to: modern_cabinet_formation
+title: Greens minister appointed
+
+Greens will hold Economic Affairs.

@@ -1,0 +1,11 @@
+tags: event
+priority: 2
+max-visits: 1
+count-visits-max: 1
+view-if: (year  = 2026  and  month  = 1)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2026"; }); }
+!}
+title: 2026 — Governing in a Fractured Parliament
+
+A year into the CDU/CSU–SPD government led by Friedrich Merz, the SPD must decide how to influence policy from inside the coalition. Pressure is growing over the cost of living, migration, climate targets, public investment, and Germany’s role in European security. The next federal election is scheduled for September 2029.

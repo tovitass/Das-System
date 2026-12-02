@@ -1,0 +1,7 @@
+on-arrival: show_non_spd_coalitions = 1
+title: Coalitions without the SPD
+
+Choose a coalition that excludes the SPD. Seat shares show each coalition’s share of the elected Bundestag.
+
+- @.modern_non_spd_coalitions.right
+- @.modern_non_spd_coalitions.bourgeoisie

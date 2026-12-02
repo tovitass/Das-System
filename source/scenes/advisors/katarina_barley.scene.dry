@@ -1,0 +1,61 @@
+face-image: img/portraits/Katarina Barley.png
+card-image: img/portraits/Katarina Barley.png
+is-pinned-card: true
+tags: advisor reformists
+view-if: (katarina_barley_advisor =1)
+new-page: true
+title: Katarina Barley
+
+= Katarina Barley
+
+Katarina Barley advises on European institutions, cross-border cooperation, and consumer rights.
+
+
+- @.katarina_barley.emergency_fundraising
+- @.katarina_barley.welfare
+- @.katarina_barley.ministry_affairs: Justice Affairs
+- @root: Return to main
+
+@emergency_fundraising
+view-if: (difficulty  < 1)
+choose-if: (advisor_action_timer =0)
+on-arrival: advisor_action_timer = 6; resources = resources + dues
+title: Emergency Fundraising
+subtitle: +[+ {! return Q.dues || 0; !} +] Resources. An emergency infusion strengthens the party's immediate capacity.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have gained additional resources.
+
+@organizing_women
+choose-if: (advisor_action_timer =0)
+on-arrival: womens_rights = womens_rights + 1; urban_spd = urban_spd + (4 * (1 - dissent)); rural_spd = rural_spd + (3 * (1 - dissent)); national_spd = national_spd + (3 * (1 - dissent)); advisor_action_timer = 6
+title: Organizing women
+subtitle: Juchacz's strategies are aimed at more "traditional" women.
+unavailable-subtitle: Requirements for this action have not been met.
+
+Juchacz's strategies for organizing women are aimed at working-class housewives, and acknowledge women's traditional household roles. We argue that our economic welfare programs will improve the livelihoods of women and their families.
+
+[? {!
+return ((Q['spd_r'] || 0) < 50);
+!}: Unfortunately, women still disproportionately support the bourgeois parties. ?]
+
+@welfare
+choose-if: ((resources  > 0)  and  (advisor_action_timer =0))
+on-arrival: resources = resources - 1; urban_aid = urban_aid + 1; national_spd = national_spd + (5 * (1 - dissent)); urban_spd = urban_spd + (3 * (1 - dissent)); urban_spd = urban_spd + (2 * (1 - dissent)) if ((black_thursday_seen ) != 0); advisor_action_timer = 6
+title: Support Workers' Welfare, our mutual aid organization.
+subtitle: -1 resources
+unavailable-subtitle: Requirements for this action have not been met.
+
+Not enough resources.
+
+We have increased funding to Workers' Welfare. [? {!
+return ((Q['black_thursday_seen'] || 0) > 0);
+!}: In an age of economic crisis, this will be helpful for improving our standing among the unemployed. ?]
+
+@ministry_affairs
+choose-if: (justice_minister_party == "SPD")
+unavailable-subtitle: We don't have the Justice Ministry.
+go-to: judiciary
+title: Justice Affairs
+subtitle: Open the ministry
+

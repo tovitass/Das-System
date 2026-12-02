@@ -1,0 +1,84 @@
+face-image: img/portraits/Karl_Lauterbach.png
+card-image: img/portraits/Karl_Lauterbach.png
+is-pinned-card: true
+tags: advisor demsocs
+view-if: (karl_lauterbach_advisor =1)
+new-page: true
+title: Karl Lauterbach
+
+= Karl Lauterbach
+
+Karl Lauterbach advises on Public health, health systems, and evidence-based care.
+
+
+- @.karl_lauterbach.class_struggle
+- @.karl_lauterbach.against_toleration
+- @.karl_lauterbach.ministry_affairs: Health Affairs
+- @root: Return to main
+
+@against_toleration
+view-if: (not ((constructive_vonc ) != 0))
+choose-if: ((advisor_action_timer  == 0)  and  ((spd_toleration ) != 0))
+on-arrival: {!
+Q['advisor_action_timer'] = 6;
+ if (((Q['next_election_time'] || 0) > ((Q['time'] || 0) + 3)) ) { Q['next_election_time'] = ((Q['time'] || 0) + 3); } 
+ if (((Q['next_election_time'] || 0) >= ((Q['time'] || 0) + 3)) ) { Q['next_election_month'] = ((Q['month'] || 0) + 3); } 
+ if (((Q['next_election_time'] || 0) >= ((Q['time'] || 0) + 3)) ) { Q['next_election_year'] = (Q['year'] || 0); } 
+ if (((Q['next_election_month'] || 0) > 12) ) { Q['next_election_year'] = (Q['next_election_year'] || 0) + 1; } 
+ if (((Q['next_election_month'] || 0) > 12) ) { Q['next_election_month'] = (Q['next_election_month'] || 0) - 12; } 
+Q['spd_toleration'] = 0;
+Q['demsocs_strength'] = (Q['demsocs_strength'] || 0) + 8;
+Q['pro_republic'] = (Q['pro_republic'] || 0) - 4;
+Q['national_spd'] = (Q['national_spd'] || 0) - 3;
+Q['rural_spd'] = (Q['rural_spd'] || 0) - 3;
+Q['national_spd'] = (Q['national_spd'] || 0) - 3;
+Q['national_spd'] = (Q['national_spd'] || 0) - 3;
+Q['reformists_dissent'] = (Q['reformists_dissent'] || 0) + 8;
+if (Q.modern_scenario === 1 && !Q.historical_mode) { window.electionSystem.scheduleEarlyElection(Q, 3); window.electionSystem.installCaretaker(Q); }
+!}
+title: Against toleration
+subtitle: Break our current toleration arrangement, and bring down the government via a no-confidence vote.
+unavailable-subtitle: Requirements for this action have not been met.
+
+ 
+
+The SPD is not currently in toleration.
+
+We have grown tired of the burdens of toleration, and have called a vote of no confidence in the current minority government.
+
+New elections have been set for [+ {!
+return (Q['next_election_month'] || 0);
+!} +] [+ {!
+return (Q['next_election_year'] || 0);
+!} +].
+
+@class_struggle
+choose-if: (advisor_action_timer =0)
+on-arrival: advisor_action_timer = 6; urban_spd = urban_spd + (4 * (1 - dissent)); national_spd = national_spd + (3 * (1 - dissent)); urban_spd = urban_spd + (4 * (1 - dissent)) if (nationalization_progress  > 0); national_spd = national_spd + (3 * (1 - dissent)) if (nationalization_progress  > 0); demsocs_strength = demsocs_strength + 5; demsocs_dissent = demsocs_dissent - 5; national_spd = national_spd - 3; national_spd = national_spd - 2
+title: Stand up for Working People
+subtitle: The core of social democracy should be the empowerment of the working class through social justice, economic equality, and democratic representation.
+
+Our message of class struggle appeals to the left wing of the working class, while potentially alienating the middle class. [? {!
+return ((Q['nationalization_progress'] || 0) > 0);
+!}: Our achievements in nationalization have assisted our messaging. ?]
+
+@socialist_youth
+choose-if: ((advisor_action_timer =0)  and  (resources  > 0))
+on-arrival: advisor_action_timer = 6; resources = resources - 1; demsocs_strength = demsocs_strength + 5; demsocs_dissent = demsocs_dissent - 3; rb_strength = rb_strength + 50; rb_militancy = rb_militancy + 0.025; age_16_19_spd = age_16_19_spd + (2 * (1 - dissent)); age_20_39_spd = age_20_39_spd + (2 * (1 - dissent)); radicalization = radicalization + 1
+title: Support the Socialist Youth
+subtitle: -1 Resources. Funding youth organisations can help the party reach younger members.
+unavailable-subtitle: Requirements for this action have not been met.
+
+ 
+
+Not enough resources.
+
+Karl Lauterbach supports building up the Socialist Youth, which attracts support to the Left and increases the militancy of the democratic civic network.
+
+@ministry_affairs
+choose-if: (health_minister_party == "SPD")
+unavailable-subtitle: We don't have the Health Ministry.
+go-to: health_policy
+title: Health Affairs
+subtitle: Open the ministry
+

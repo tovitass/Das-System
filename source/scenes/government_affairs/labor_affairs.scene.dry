@@ -1,0 +1,45 @@
+new-page: true
+is-card: true
+tags: govt_affairs cabinet
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+on-arrival: labor_affairs_timer = 6; month_actions = month_actions + 1; labor_affairs_seen = 1
+view-if: spd_in_government = 1 and labor_minister_party = "SPD" and labor_affairs_timer = 0 and strike_term_seen = 0
+card-image: img/Labour Affairs.jpg
+title: Labour Affairs
+
+= Labour Affairs
+
+Work with unions and employers to improve wages, workplace standards, training, and worker representation across the economy.
+
+- @.labor_affairs.support_labor: Back workers’ calls for fair pay and secure conditions
+- @.labor_affairs.support_employers: Prioritize employers’ requests for flexibility
+- @.labor_affairs.balance: Negotiate a fair agreement between workers and employers
+- @easy_discard: Set this issue aside for now
+
+@balance
+on-arrival: {! Q.demsocs_dissent = (Number(Q.demsocs_dissent) || 0) + 4; Q.urban_spd = (Number(Q.urban_spd) || 0) - 2; if (Q.modern_scenario === 1 && !Q.historical_mode) { if (window.partySystem) window.partySystem.adjustRelation(Q, 'spd', 'die_linke', -5); } else { Q.coalition_dissent = (Number(Q.coalition_dissent) || 0) + 1; Q.die_linke_relation = (Number(Q.die_linke_relation) || 0) - 5; } Q.strike_term_seen = (Number(Q.strike_term_seen) || 0) + 1; !}
+subtitle: Both sides need to share the pain in the current crisis.
+
+Many workers are unhappy at our compromises, but they will learn to accept that we are all in a shared struggle against economic forces.
+
+@support_employers
+on-arrival: {!
+Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) + 8;
+Q['urban_spd'] = (Q['urban_spd'] || 0) - 3;
+ if (((Q['coalition_dissent'] || 0) > 0) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) - 1; } 
+if (Q.modern_scenario === 1 && !Q.historical_mode) { if (window.partySystem) { window.partySystem.adjustRelation(Q, 'spd', 'cdu', 5); window.partySystem.adjustRelation(Q, 'spd', 'fdp', 5); } } else { Q['fdp_relation'] = (Q['fdp_relation'] || 0) + 5; Q['z_relation'] = (Q['z_relation'] || 0) + 5; }
+if (Q.modern_scenario === 1 && !Q.historical_mode) { if (window.partySystem) window.partySystem.adjustRelation(Q, 'spd', 'die_linke', -8); } else { Q['urban_die_linke'] = (Q['urban_die_linke'] || 0) + 3; Q['die_linke_coalition_dissent'] = (Q['die_linke_coalition_dissent'] || 0) + 1; Q['die_linke_relation'] = (Q['die_linke_relation'] || 0) - 8; }
+ if (((Q['capital_strike_progress'] || 0) > 1) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) - 1; } 
+ if (((Q['capital_strike_progress'] || 0) > 8) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) - 1; } 
+Q['pro_labor'] = (Q['pro_labor'] || 0) - 1;
+Q['strike_term_seen'] = (Q['strike_term_seen'] || 0) + 1;
+!}
+subtitle: Popular with business groups, but less so with workers and trade unions.
+
+This approach is popular with business groups, but less so with workers and trade unions.
+
+@support_labor
+on-arrival: {! Q.demsocs_strength = (Number(Q.demsocs_strength) || 0) + 5; Q.demsocs_dissent = (Number(Q.demsocs_dissent) || 0) - 5; Q.urban_spd = (Number(Q.urban_spd) || 0) + 6 * (1 - (Number(Q.dissent) || 0)); if (Q.modern_scenario === 1 && !Q.historical_mode) { if (window.partySystem) { window.partySystem.adjustRelation(Q, 'spd', 'cdu', -4); window.partySystem.adjustRelation(Q, 'spd', 'fdp', -4); } } else { Q.coalition_dissent = (Number(Q.coalition_dissent) || 0) + 1; Q.fdp_relation = (Number(Q.fdp_relation) || 0) - 4; Q.capital_strike_progress = (Number(Q.capital_strike_progress) || 0) + (Q.fdp_relation <= 30 ? 1 : 0); } if (Q.unemployed > 15) Q.capital_strike_progress = (Number(Q.capital_strike_progress) || 0) + 1; if (Q.unemployed > 24) Q.capital_strike_progress = (Number(Q.capital_strike_progress) || 0) + 1; Q.labor_goal_completed = (Number(Q.labor_goal_completed) || 0) + 1; Q.inflation = (Number(Q.inflation) || 0) + 0.1; Q.pro_labor = (Number(Q.pro_labor) || 0) + 1; Q.strike_term_seen = (Number(Q.strike_term_seen) || 0) + 1; Q.economic_growth = (Number(Q.economic_growth) || 0) - 0.1; !}
+subtitle: Popular with workers and trade unions, but may draw criticism from business groups.
+
+This approach is popular with workers and trade unions, but may draw criticism from business groups.

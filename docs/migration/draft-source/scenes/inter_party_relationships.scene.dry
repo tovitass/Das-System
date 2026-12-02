@@ -1,0 +1,13 @@
+title: inter_party_relationships
+
+Migration draft for scene group `inter_party_relationships`.
+
+@fdp
+choose-if: (resources  >= 1)
+on-arrival: {!
+Q.resources = (Q.resources || 0) - 1; window.partySystem.adjustRelation(Q, "spd", "fdp", 6);
+!}
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+We have invested in closer cooperation with the FDP, improving relations between the parties.

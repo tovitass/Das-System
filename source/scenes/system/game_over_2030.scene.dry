@@ -1,0 +1,7 @@
+on-arrival: game_over = 1
+title: The 2017–2030 Campaign
+subtitle: The 2030 scenario concludes.
+
+The campaign reaches its 2030 review. Start a new game to explore a different path through contemporary German politics.
+
+- @.root.start_menu_2: Return to the main menu

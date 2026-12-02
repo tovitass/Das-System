@@ -1,0 +1,189 @@
+tags: event
+priority: -1
+view-if: (modern_scenario  = 1  and  not historical_mode   and  (time  >= (next_election_time  or  9999)  or  year  > (next_election_year  or  9999)  or  (year  = (next_election_year  or  9999)  and  month  >= (next_election_month  or  13))))
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "modern_federal_election"; }); }
+if (!Q.modern_election_result || !Q.government_formation_pending) { Q.show_non_spd_coalitions=0; var result=window.electionSystem.calculate(Q); window.electionSystem.recordResult(Q,result); }
+!}
+title: Federal Election
+subtitle: The federal election result reshapes the Bundestag.
+
+= Federal Election
+
+Projected vote shares are recorded for the new Bundestag. The result will shape coalition negotiations and the SPD’s position in parliament.
+
+@form_grand
+go-to: modern_form_grand
+view-if: not show_non_spd_coalitions
+title: Form a Grand Coalition
+subtitle: SPD + CDU/CSU
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@form_jamaica
+go-to: modern_form_jamaica
+view-if: not show_non_spd_coalitions
+title: Form a Jamaica Coalition
+subtitle: CDU/CSU + Greens + FDP
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@form_kenya
+go-to: modern_form_kenya
+view-if: not show_non_spd_coalitions
+title: Form a Kenya Coalition
+subtitle: CDU/CSU + SPD + Greens
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@form_left
+go-to: modern_form_left
+view-if: not show_non_spd_coalitions
+title: Form a Leftist Coalition
+subtitle: SPD + Greens + Die Linke
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@form_minority
+go-to: modern_form_minority
+title: Proceed with an SPD-Led Minority Government
+subtitle: SPD minority government
+
+@form_traffic_light
+go-to: modern_form_traffic_light
+view-if: not show_non_spd_coalitions
+title: Form a Traffic Light Coalition
+subtitle: SPD + Greens + FDP
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@include_spd
+on-arrival: {!
+Q.show_non_spd_coalitions=0;
+!}
+view-if: not not show_non_spd_coalitions
+title: Show coalitions including the SPD
+subtitle: Return to the full coalition list
+
+@refuse_spd
+on-arrival: {!
+Q.show_non_spd_coalitions=1;
+!}
+view-if: not show_non_spd_coalitions
+title: The SPD refuses to partake in government
+subtitle: Show coalitions without the SPD
+
+View the available coalitions without the SPD.
+
+@form_grand
+go-to: modern_form_grand
+view-if: not show_non_spd_coalitions
+title: Form a Grand Coalition
+subtitle: SPD + CDU/CSU
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@form_jamaica
+go-to: modern_form_jamaica
+view-if: not show_non_spd_coalitions
+title: Form a Jamaica Coalition
+subtitle: CDU/CSU + Greens + FDP
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@form_kenya
+go-to: modern_form_kenya
+view-if: not show_non_spd_coalitions
+title: Form a Kenya Coalition
+subtitle: CDU/CSU + SPD + Greens
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@form_left
+go-to: modern_form_left
+view-if: not show_non_spd_coalitions
+title: Form a Leftist Coalition
+subtitle: SPD + Greens + Die Linke
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@form_minority
+go-to: modern_form_minority
+title: Proceed with an SPD-Led Minority Government
+subtitle: SPD minority government
+
+@form_traffic_light
+go-to: modern_form_traffic_light
+view-if: not show_non_spd_coalitions
+title: Form a Traffic Light Coalition
+subtitle: SPD + Greens + FDP
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.
+
+@include_spd
+on-arrival: {!
+Q.show_non_spd_coalitions=0;
+!}
+view-if: show_non_spd_coalitions
+title: Show coalitions including the SPD
+subtitle: Return to the full coalition list
+
+@refuse_spd
+on-arrival: {!
+Q.show_non_spd_coalitions=1;
+!}
+view-if: not show_non_spd_coalitions
+title: The SPD refuses to partake in government
+subtitle: Show coalitions without the SPD
+
+View the available coalitions without the SPD.

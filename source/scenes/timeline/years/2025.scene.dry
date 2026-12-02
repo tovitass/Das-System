@@ -1,0 +1,11 @@
+tags: event
+priority: 2
+max-visits: 1
+count-visits-max: 1
+view-if: (year  = 2025  and  month  = 1)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2025"; }); }
+!}
+title: 2025 — A New Bundestag
+
+The early federal election on 23 February produces a fragmented Bundestag. The CDU/CSU finishes first, the AfD becomes the second-largest force, and the SPD records a historic low. Coalition negotiations test whether the democratic centre can form a stable government and agree on investment, migration, social security, and support for Ukraine.

@@ -1,0 +1,36 @@
+new-page: true
+is-card: true
+tags: crisis_deck
+card-image: img/Coalition Negotiations.jpg
+choose-if: {! var now=(Number(Q.year)||0)*12+(Number(Q.month)||1); var active=Array.isArray(Q.active_crises)?Q.active_crises:[]; var resolved=Q.crisis_responses||{}; return Q.modern_scenario===1 && !Q.historical_mode && Number(Q.spd_in_government)===1 && !resolved["2017_trump_takes_office"] && active.some(function(item){return item && item.id==="2017_trump_takes_office" && Number(item.expiresAt)>=now;}); !}
+unavailable-subtitle: This crisis is inactive or has already been handled.
+on-arrival: month_actions = month_actions + 1
+title: Trump: Defend German Interests
+
+= Trump: Defend German Interests
+
+Uncertainty over US trade and security policy demands a coordinated European response.
+
+- @.crisis_trump.trade: Build a European response to trade threats
+- @.crisis_trump.nato: Strengthen NATO dialogue and European readiness
+- @.crisis_trump.diplomacy: Keep channels open while stating clear limits
+- @easy_discard
+
+@trade
+on-arrival: {! Q.spd_european_cooperation=(Number(Q.spd_european_cooperation)||0)+2; Q.government_trust=Math.min(100,(Number(Q.government_trust)||60)+1); Q.crisis_responses=Q.crisis_responses||{}; Q.crisis_responses["2017_trump_takes_office"]=1; !}
+title: Build a European response to trade threats
+
+Build a European response to trade threats as the government’s priority for this crisis. This choice shapes public confidence and Germany’s capacity to respond.
+
+@nato
+on-arrival: {! Q.budget=(Number(Q.budget)||0)-1; Q.spd_european_cooperation=(Number(Q.spd_european_cooperation)||0)+1; Q.crisis_responses=Q.crisis_responses||{}; Q.crisis_responses["2017_trump_takes_office"]=1; !}
+subtitle: -1 Budget.
+title: Strengthen NATO dialogue and European readiness
+
+Strengthen NATO dialogue and European readiness as the government’s priority for this crisis. This choice shapes public confidence and Germany’s capacity to respond.
+
+@diplomacy
+on-arrival: {! Q.government_trust=Math.min(100,(Number(Q.government_trust)||60)+2); Q.spd_european_cooperation=(Number(Q.spd_european_cooperation)||0)+1; Q.crisis_responses=Q.crisis_responses||{}; Q.crisis_responses["2017_trump_takes_office"]=1; !}
+title: Keep channels open while stating clear limits
+
+Keep channels open while stating clear limits as the government’s priority for this crisis. This choice shapes public confidence and Germany’s capacity to respond.

@@ -1,0 +1,65 @@
+new-page: true
+view-if: (modern_scenario = 1 and not historical_mode and inter_party_relationships_timer <= 0)
+tags: party_affairs
+is-card: true
+on-arrival: month_actions = month_actions + 1; inter_party_relationships_timer = 6; inter_party_relationships_timer = 0 if (spd_in_government = 0)
+max-visits: 12
+count-visits-max: 12
+card-image: img/Inter-party-relationships.png
+title: Inter-Party Relationships
+
+= Build Political Relationships
+
+Invest party resources in cooperation with democratic parties. Relations affect future coalition talks.
+
+- @.inter_party_relationships.linke: Build relations with Die Linke
+- @.inter_party_relationships.greens: Build relations with the Greens
+- @.inter_party_relationships.union: Build relations with the CDU/CSU
+- @.inter_party_relationships.fdp: Build relations with the FDP
+- @.inter_party_relationships.stand_alone: Stand independently for now
+- @easy_discard: Set this issue aside for now
+
+@linke
+choose-if: (resources >= 1)
+on-arrival: {!
+Q.resources = (Number(Q.resources) || 0) - 1; window.partySystem.adjustRelation(Q, "spd", "die_linke", 7, 0.5);
+!}
+
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+We have invested in closer cooperation with Die Linke.
+
+@greens
+choose-if: (resources >= 1)
+on-arrival: {!
+Q.resources = (Number(Q.resources) || 0) - 1; window.partySystem.adjustRelation(Q, "spd", "greens", 7, 0.5);
+!}
+
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+We have invested in closer cooperation with the Greens.
+
+@union
+choose-if: (resources >= 1)
+on-arrival: {!
+Q.resources = (Number(Q.resources) || 0) - 1; window.partySystem.adjustRelation(Q, "spd", "cdu", 5, 0.5); window.partySystem.adjustRelation(Q, "spd", "csu", 5, 0.5);
+!}
+
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+We have invested in working relations with the CDU/CSU.
+
+@fdp
+choose-if: (resources >= 1)
+on-arrival: {!
+Q.resources = (Number(Q.resources) || 0) - 1; window.partySystem.adjustRelation(Q, "spd", "fdp", 6, 0.5);
+!}
+
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+We have invested in closer cooperation with the FDP.
+
+@stand_alone
+title: Stand Alone
+
+We choose to focus on our own programme and organization for now.

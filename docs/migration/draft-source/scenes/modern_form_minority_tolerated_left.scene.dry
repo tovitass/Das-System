@@ -1,0 +1,8 @@
+on-arrival: {!
+Q.government_parties=['spd']; Q.government_toleration_parties=["die_linke"]; Q.chancellor='Olaf Scholz'; Q.chancellor_party='SPD'; Q.in_grand_coalition=0; Q.in_weimar_coalition=0; Q.in_popular_front=0; Q.in_left_front=0; Q.in_minority_government=1; Q.spd_in_government=1; Q.spd_toleration=0; Q.government_formation_pending=0; Q.government_type='SPD minority government with Die Linke toleration'; Q.spd_caretaker=0; Q.caretaker_party=null; Q.caretaker_parties=[]; Q.government_active=1;
+!}
+title: SPD minority government with Die Linke toleration
+
+The SPD forms a minority government with Die Linke support under a parliamentary toleration agreement.
+
+- @main: Continue

@@ -1,0 +1,59 @@
+face-image: img/portraits/Christine Lambrecht.png
+card-image: img/portraits/Christine Lambrecht.png
+is-pinned-card: true
+tags: advisor
+view-if: (christine_lambrecht_advisor =1)
+new-page: true
+title: Christine Lambrecht
+
+= Christine Lambrecht
+
+Christine Lambrecht advises on Justice policy, legal affairs, and constitutional practice.
+
+
+- @.christine_lambrecht.judiciary_
+- @.christine_lambrecht.constitutional_reform_
+- @.christine_lambrecht.ministry_affairs: Justice Affairs
+- @root: Return to main
+
+@constitutional_reform_
+choose-if: (((((advisor_action_timer =0)  and  ((spd_in_government ) != 0))  and  (justice_minister_party == "SPD"))  and  (((((((in_weimar_coalition ) != 0))  or  (((in_spd_majority ) != 0)))  or  (((in_left_front ) != 0)))  or  (((in_popular_front ) != 0)))))  and  (judicial_reform  >= 2))
+on-arrival: advisor_action_timer = 6; last_advisor_action = 1; constitutional_reform_timer = constitutional_reform_timer - 12
+go-to: constitutional_reform
+title: Constitutional Reform
+subtitle: Pursue reforms of the inadequate Federal Republic Constitution.
+unavailable-subtitle: Requirements for this action have not been met.
+
+The SPD is not currently in government. 
+
+ 
+
+We do not have the Justice Ministry. 
+
+ 
+
+The judiciary is unlikely to tolerate progressive constitutional changes. 
+
+ 
+
+Our current governing coalition will not support constitutional reforms.
+
+@judiciary_
+choose-if: (((advisor_action_timer =0)  and  ((spd_in_government ) != 0))  and  (justice_minister_party == "SPD"))
+on-arrival: advisor_action_timer = 6; judiciary_timer = judiciary_timer - 6; last_advisor_action = 1
+go-to: judiciary
+title: Judicial Affairs
+subtitle: Enact judicial reforms.
+unavailable-subtitle: Requirements for this action have not been met.
+
+The SPD is not currently in government. 
+
+We do not have the Justice Ministry.
+
+@ministry_affairs
+choose-if: (justice_minister_party == "SPD")
+unavailable-subtitle: We don't have the Justice Ministry.
+go-to: judiciary
+title: Justice Affairs
+subtitle: Open the ministry
+

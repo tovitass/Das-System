@@ -1,0 +1,36 @@
+new-page: true
+is-card: true
+tags: crisis_deck
+card-image: img/Coalition Negotiations.jpg
+choose-if: {! var now=(Number(Q.year)||0)*12+(Number(Q.month)||1); var active=Array.isArray(Q.active_crises)?Q.active_crises:[]; var resolved=Q.crisis_responses||{}; return Q.modern_scenario===1 && !Q.historical_mode && Number(Q.spd_in_government)===1 && !resolved["gaza_war"] && active.some(function(item){return item && item.id==="gaza_war" && Number(item.expiresAt)>=now;}); !}
+unavailable-subtitle: This crisis is inactive or has already been handled.
+on-arrival: month_actions = month_actions + 1
+title: Gaza: Balance Security and Humanitarian Protection
+
+= Gaza: Balance Security and Humanitarian Protection
+
+The war has intensified debate about Israel’s security, civilian protection, and Germany’s diplomatic role.
+
+- @.crisis_gaza.security: Affirm Israel’s security and press for civilian protection
+- @.crisis_gaza.aid: Expand humanitarian aid and access
+- @.crisis_gaza.diplomacy: Coordinate a European diplomatic position
+- @easy_discard
+
+@security
+on-arrival: {! Q.government_trust=Math.min(100,(Number(Q.government_trust)||60)+2); Q.political_polarization=Math.max(0,(Number(Q.political_polarization)||25)-1); Q.crisis_responses=Q.crisis_responses||{}; Q.crisis_responses["gaza_war"]=1; !}
+title: Affirm Israel’s security and press for civilian protection
+
+Affirm Israel’s security and press for civilian protection as the government’s priority for this crisis. This choice shapes public confidence and Germany’s capacity to respond.
+
+@aid
+on-arrival: {! Q.budget=(Number(Q.budget)||0)-1; Q.government_trust=Math.min(100,(Number(Q.government_trust)||60)+2); Q.crisis_responses=Q.crisis_responses||{}; Q.crisis_responses["gaza_war"]=1; !}
+subtitle: -1 Budget.
+title: Expand humanitarian aid and access
+
+Expand humanitarian aid and access as the government’s priority for this crisis. This choice shapes public confidence and Germany’s capacity to respond.
+
+@diplomacy
+on-arrival: {! Q.spd_european_cooperation=(Number(Q.spd_european_cooperation)||0)+2; Q.political_polarization=Math.max(0,(Number(Q.political_polarization)||25)-1); Q.crisis_responses=Q.crisis_responses||{}; Q.crisis_responses["gaza_war"]=1; !}
+title: Coordinate a European diplomatic position
+
+Coordinate a European diplomatic position as the government’s priority for this crisis. This choice shapes public confidence and Germany’s capacity to respond.

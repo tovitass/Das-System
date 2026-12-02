@@ -1,0 +1,7 @@
+on-arrival: {!
+Q.foreign_minister_party="CDU"; Q.foreign_minister="CDU/CSU Minister";
+!}
+go-to: modern_cabinet_formation
+title: CDU/CSU minister appointed
+
+CDU/CSU will hold Foreign Affairs.

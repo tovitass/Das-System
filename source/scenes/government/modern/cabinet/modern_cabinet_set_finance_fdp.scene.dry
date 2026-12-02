@@ -1,0 +1,5 @@
+on-arrival: finance_minister_party = "FDP"; finance_minister = "FDP Minister"
+go-to: modern_cabinet_formation
+title: FDP minister appointed
+
+FDP will hold Finance.

@@ -1,0 +1,13 @@
+tags: govt_affairs cabinet
+new-page: true
+is-card: true
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+view-if: (spd_in_government = 1 and (environment_minister_party = 'spd' or environment_minister_party = 'SPD') and environment_policy_timer <= 0)
+on-arrival: environment_policy_timer = 6; month_actions = month_actions + 1
+go-to: .environment_policy.menu
+card-image: img/CET.jpg
+title: Climate Policy
+
+= Climate Policy
+
+Choose how to cut emissions, support sustainable farming, and keep food affordable.

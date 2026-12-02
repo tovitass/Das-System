@@ -1,0 +1,77 @@
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: ((historical_mode  != 0)  and  (reichsbanner_timer  <= 0))
+on-arrival: {!
+Q['month_actions'] = (Q['month_actions'] || 0) + 1;
+Q['reichsbanner_timer'] = (Q['reichsbanner_timer'] || 0) + 6;
+ if (((Q['rb_militancy'] || 0) > 0.1) ) { 
+Q['rb_militarization_cost'] = 2;;
+ } else { Q['rb_militarization_cost'] = 1; } 
+ if (((Q['rb_militancy'] || 0) > 0.25) ) { Q['rb_militarization_cost'] = 3; }
+!}
+max-visits: 6
+count-visits-max: 6
+title: Community Organizing
+
+= Community Organizing
+
+Coordinate inclusive, peaceful civic action with community groups and protect the right to democratic protest.
+
+- @.reichsbanner.militant: Expand training for peaceful civic participation
+- @.reichsbanner.militant_2: Train more volunteers in de-escalation and event safety
+- @.reichsbanner.same: Maintain current community organizing
+- @.reichsbanner.cut_rb: Reduce civic-organizing activity and funding
+- @.reichsbanner.women_rb: Ensure leadership includes women and LGBTQ+ members
+- @easy_discard: Set this issue aside for now
+- @cancel_advisor_action: Cancel
+
+@cut_rb
+on-arrival: resources = resources + 1; rb_strength = rb_strength - 100; rb_militancy = rb_militancy - 0.05; demsocs_strength = demsocs_strength - 2; demsocs_dissent = demsocs_dissent - 2; spd_militancy = spd_militancy - 0.05; urban_die_linke = urban_die_linke + 2; national_die_linke = national_die_linke + 2
+subtitle: +1 resources
+
+Scaling back support reduces our capacity to organize demonstrations and leaves fewer volunteers available to support local events.
+
+@homosexual
+achievement: anders_als_die_andern
+
+@militant
+choose-if: (resources  >= rb_militarization_cost )
+on-arrival: resources = resources - rb_militarization_cost; rb_investment = rb_investment + 1; rb_strength = rb_strength + 100; rb_militancy = rb_militancy + 0.05; demsocs_strength = demsocs_strength + 2; demsocs_dissent = demsocs_dissent - 2; reformists_dissent = reformists_dissent + 5; spd_militancy = spd_militancy + 0.05; urban_spd = urban_spd + (2 * (1 - dissent)); national_spd = national_spd + (2 * (1 - dissent)); z_relation = z_relation - 5 if ((historical_mode ) != 0)
+subtitle: Costs 1–3 resources, depending on current mobilization.
+
+ resources
+unavailable-subtitle: Not enough resources (requires 1–3).
+
+ needed).
+
+Some members worry that a more confrontational street presence could escalate tensions or alienate coalition partners. Others argue that trained stewards and organized volunteers can help protect democratic events and bring people into public action.
+
+Coalition partners are concerned about escalation and want clearer limits on street mobilization.
+
+@militant_2
+view-if: (funded_reichsbanner  >= 1)
+on-arrival: rb_militancy = rb_militancy + 0.02; funded_reichsbanner = funded_reichsbanner - 1
+
+Our existing volunteer network gives us a base for more street organizing and event-safety training.
+
+@same
+
+Wiedersetzen is already organizing demonstrations and supporting local events. We can keep its current approach while focusing on steady, disciplined participation.
+
+- @return: Continue...
+
+@women_rb
+choose-if: (resources  > 0)
+view-if: (((womens_rights  >= 4)  and  (kevin_kuehnert_advisor  == 1))  and  (iron_front_formed  == 1))
+on-arrival: resources = resources - 1; rb_militancy = rb_militancy * 0.85; rb_strength = rb_strength + 400; women_in_rb = 1; rb_militancy = rb_militancy + 0.05 if ((repealed_175 ) != 0); rb_militancy = rb_militancy + 0.04 if ((trans_rights ) != 0); rb_militancy = rb_militancy + 0.02 if ((reformed_183 ) != 0)
+go-to: .reichsbanner.homosexual if ((((trans_rights ) != 0)  or  ((repealed_175 ) != 0))  or  ((reformed_183 ) != 0))
+max-visits: 1
+achievement: women_democratic civic network
+count-visits-max: 1
+title: Allow women to join the democratic civic network.
+subtitle: -1 resources - This might cause a backlash from existing members.
+
+We are opening street-action roles to women and LGBTQ+ members and making sure volunteers can take part safely and equally.
+
+A broader, more inclusive network brings new volunteers into public organizing, even as the group adapts its training and event-safety practices.

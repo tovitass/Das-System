@@ -1,0 +1,49 @@
+title: vote_of_no_confidence
+
+Migration draft for scene group `vote_of_no_confidence`.
+
+@let_it_happen_modern
+on-arrival: {!
+window.electionSystem.installCaretaker(Q);
+window.electionSystem.scheduleEarlyElection(Q, 3);
+!}
+
+The confidence vote succeeds. The outgoing Chancellor remains in office as head of a caretaker government until the early election.
+
+The election is scheduled for [+ {!
+return Q.next_election_month || 0;
+!} +] [+ {!
+return Q.next_election_year || 0;
+!} +].
+
+@support_die_linke_modern
+on-arrival: {!
+Q.coalition_dissent = 0; Q.government_toleration_parties = ['die_linke']; Q.government_active = 1; Q.government_formation_pending = 0;
+!}
+
+Die Linke agrees to abstain. The confidence motion cannot command a majority, and the government survives with Die Linke’s parliamentary toleration.
+
+The immediate crisis has passed. The coalition must still rebuild trust to remain stable.
+
+@let_it_happen_modern
+on-arrival: {!
+window.electionSystem.installCaretaker(Q);
+window.electionSystem.scheduleEarlyElection(Q, 3);
+!}
+
+The confidence vote succeeds. The outgoing Chancellor remains in office as head of a caretaker government until the early election.
+
+The election is scheduled for [+ {!
+return Q.next_election_month || 0;
+!} +] [+ {!
+return Q.next_election_year || 0;
+!} +].
+
+@support_die_linke_modern
+on-arrival: {!
+Q.coalition_dissent = 0; Q.government_toleration_parties = ['die_linke']; Q.government_active = 1; Q.government_formation_pending = 0;
+!}
+
+Die Linke agrees to abstain. The confidence motion cannot command a majority, and the government survives with Die Linke’s parliamentary toleration.
+
+The immediate crisis has passed. The coalition must still rebuild trust to remain stable.

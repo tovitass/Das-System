@@ -1,0 +1,6 @@
+on-arrival: economic_minister_party = "CDU/CSU"; economic_minister = "CDU/CSU Minister"
+title: CDU/CSU minister appointed
+
+CDU/CSU will hold Economic Affairs.
+
+- @modern_cabinet_formation: Return to cabinet formation

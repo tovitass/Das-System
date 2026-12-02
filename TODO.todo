@@ -1,0 +1,11 @@
+[x] Public rallies cannot be held during an active COVID-19 crisis; the rally card routes to a suspension notice.
+
+[x] Choosing the DemSoc programme sets CDU/CSU relations to hostile. If CDU/CSU are in government, the coalition ends, caretaker government takes over, and an election is scheduled in five months.
+
+[x] Faction dissent starts at 0% in the standard and custom starts. Good relations with CDU/CSU and FDP raise DemSoc dissent over time; good relations with Die Linke raise Seeheimer dissent. Reaching 100% triggers faction-specific consequences.
+
+[x] At 100% DemSoc dissent, the faction defects to Die Linke, transferring its share of SPD polling to Die Linke. DemSoc advisors become unavailable and a snap election is scheduled in five months.
+
+[x] At 100% Seeheimer dissent, its advisors and faction strength leave the SPD, overall dissent rises, and polling shifts from SPD to CDU/CSU. No snap election is scheduled.
+
+[x] At 100% Netzwerk Berlin dissent, its advisors and faction strength leave the SPD, overall dissent rises, and polling shifts from SPD to the Greens. No snap election is scheduled.

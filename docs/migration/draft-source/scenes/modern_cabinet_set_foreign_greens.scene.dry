@@ -1,0 +1,7 @@
+on-arrival: {!
+Q.foreign_minister_party="GREENS"; Q.foreign_minister="Greens Minister";
+!}
+go-to: modern_cabinet_formation
+title: Greens minister appointed
+
+Greens will hold Foreign Affairs.

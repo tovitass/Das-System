@@ -1,0 +1,91 @@
+card-image: img/Workers' Rights.jpg
+new-page: true
+is-card: true
+tags: govt_affairs cabinet
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+on-arrival: labor_rights_timer = labor_rights_timer + 10; month_actions = month_actions + 1
+view-if: ((((spd_in_government =1)  and  (labor_minister_party == "SPD"))  and  (labor_rights_timer  <= 0))  and  (labor_affairs_seen =1))
+max-visits: 6
+go-to: .labor_rights.labor_rights_menu
+count-visits-max: 6
+title: Fair Work and Workers’ Rights
+
+= Fair Work and Workers’ Rights
+
+Secure jobs, fair pay, safe workplaces, and a meaningful voice at work are essential to a fair economy. Set priorities for workers across traditional workplaces, remote jobs, and platform-based work.
+
+@balance
+on-arrival: urban_spd = urban_spd - 4; national_spd = national_spd - 5; urban_die_linke = urban_die_linke + 4; national_die_linke = national_die_linke + 3; national_afd = national_afd + 3; demsocs_dissent = demsocs_dissent + 10; demsocs_dissent = demsocs_dissent + 8; pragmatists_dissent = pragmatists_dissent + 5; welfare = welfare - 1; budget = budget + 1; month = month + 1; die_linke_relation = die_linke_relation - 4; inflation = inflation - 1; unemployment_insurance_threshold = unemployed; unemployment_insurance_timer = 10; coalition_dissent = 2 if (((in_grand_coalition ) != 0)  and  (fdp_relation  < 30)); coalition_dissent = coalition_dissent + 1 if ((in_grand_coalition ) != 0); economic_growth = economic_growth - 0.1
+title: Share the cost through higher contributions
+subtitle: +1 Budget. A negotiated compromise may keep protections and coverage in place, but leave both sides wanting more.
+
+Neither workers nor employers are fully satisfied with the agreement. Some workers feel that urgent improvements have been delayed, while employers warn that the new costs will make it harder to operate. [? {!
+return (((Q['in_grand_coalition'] || 0)) !== 0);
+!}: Some coalition partners also object to asking employers to contribute more. ?]
+
+@cut_benefits
+on-arrival: urban_spd = urban_spd - (0.12 * urban_spd); national_spd = national_spd - (0.2 * national_spd); urban_die_linke = urban_die_linke + 6; urban_afd = urban_afd + 6; national_die_linke = national_die_linke + 5; national_afd = national_afd + 5; demsocs_dissent = demsocs_dissent + 15; pragmatists_dissent = pragmatists_dissent + 10; reformists_dissent = reformists_dissent + 5; welfare = welfare - 2; budget = budget + 1; unemployed = unemployed + 3; pro_republic = pro_republic - 4; die_linke_relation = die_linke_relation - 8; inflation = inflation - 2; unemployment_insurance_threshold = unemployed; unemployment_insurance_timer = 10; economic_growth = economic_growth - 0.2
+title: Reduce unemployment benefits
+subtitle: +1 Budget. Cutting support would reduce costs, but leave people between jobs with less protection.
+
+We have reduced unemployment insurance benefits to ease pressure on the public budget. People who lose their jobs now face greater financial insecurity, and many workers and party members see the decision as a retreat from our commitment to social protection.
+
+@increase_employers
+on-arrival: capital_strike_progress = capital_strike_progress + 2; coalition_dissent = 2 if ((in_grand_coalition ) != 0); coalition_dissent = coalition_dissent + 1; welfare = welfare + 1; urban_spd = urban_spd + (6 * (1 - dissent)); national_spd = national_spd + (6 * (1 - dissent)); national_spd = national_spd - (6 * (1 - dissent)); national_spd = national_spd - (2 * (1 - dissent)); unemployment_insurance_threshold = unemployed; unemployment_insurance_timer = 10; economic_growth = economic_growth - 0.2
+title: Increase employer contributions
+subtitle: Employers are strongly against this. 
+
+Coalition partners may threaten to withdraw support over the increased contribution.
+
+We have increased employer contributions to unemployment insurance, helping maintain support for people who lose their jobs without reducing their benefits. Unions and workers welcome the decision, while business groups warn that higher labor costs could affect hiring.
+
+@labor_rights_menu
+title: Labour Rights
+subtitle: Choose how to protect workers while keeping the labour market resilient.
+
+- @.labor_rights.working_hours: Enforce working-time limits and overtime protections
+- @.labor_rights.shorten_hours: Further reduce standard working hours
+- @.labor_rights.safety: Strengthen workplace health and safety
+- @.labor_rights.unemployment_insurance: Keep unemployment insurance sustainable
+- @root: Do not enact any policies
+- @easy_discard: Set this issue aside for now
+- @cancel_advisor_action: Cancel
+
+@safety
+on-arrival: urban_safety = urban_safety + 1; demsocs_dissent = demsocs_dissent - 5; demsocs_strength = demsocs_strength + 2; urban_spd = urban_spd + (5 * (1 - dissent)); capital_strike_progress = capital_strike_progress + 1 if (urban_safety  >= 3)
+title: Strengthen workplace health and safety
+subtitle: Give workers clearer protections and make inspections more effective.
+
+The Labor Ministry strengthens workplace health and safety through clear standards and effective inspections. This includes preventing injuries, reducing exposure to harmful conditions, and addressing risks to workers' physical and mental well-being. [? {!
+return ((Q['urban_safety'] || 0) >= 3);
+!}: Some employers argue that the new requirements add costs and complexity. ?]
+
+@shorten_hours
+view-if: ((working_hours  >= 2)  and  (black_thursday_seen =1))
+on-arrival: working_hours = working_hours + 1; demsocs_dissent = demsocs_dissent - 8; demsocs_dissent = demsocs_dissent - 5; demsocs_strength = demsocs_strength + 5; urban_spd = urban_spd + (7 * (1 - dissent)); fdp_relation = fdp_relation - 4; coalition_dissent = coalition_dissent + 1; capital_strike_progress = capital_strike_progress + 1; labor_goal_completed = 1; unemployed = unemployed - 0.3; economic_growth = economic_growth - 0.2
+title: Further reduce standard working hours
+subtitle: A shorter standard work week could improve work-life balance and spread available work more widely.
+
+Reducing standard working hours could give people more time outside work and encourage employers to share work across more employees. The impact on hiring, productivity, and take-home pay is uncertain, and employers may resist limits on scheduling flexibility.
+
+@unemployment_insurance
+view-if: (unemployed  >= (unemployment_insurance_threshold  + 4))
+title: Keep unemployment insurance sustainable
+subtitle: Rising unemployment is putting pressure on the insurance fund. We need to decide how to keep it reliable.
+
+When more people are out of work, unemployment insurance must support more claims just as public finances face greater pressure. We can reduce benefits, ask employers and employees to contribute more, or defer a decision for now.
+
+- @.labor_rights.cut_benefits: Reduce unemployment benefits
+- @.labor_rights.increase_employers: Increase employer contributions
+- @.labor_rights.balance: Share the cost through higher contributions
+- @.labor_rights.labor_rights_menu: Defer this decision
+
+@working_hours
+view-if: (working_hours  < 2)
+on-arrival: working_hours = working_hours + 1; demsocs_dissent = demsocs_dissent - 8; demsocs_dissent = demsocs_dissent - 5; demsocs_strength = demsocs_strength + 5; urban_spd = urban_spd + (7 * (1 - dissent)); fdp_relation = fdp_relation - 4; coalition_dissent = coalition_dissent + 1; capital_strike_progress = capital_strike_progress + 1 if (fdp_relation  <= 30); labor_goal_completed = 1; inflation = inflation + 0.1; economic_growth = economic_growth - 0.1
+title: Enforce working-time limits and overtime protections
+subtitle: Make existing limits meaningful through stronger oversight and enforcement.
+
+Working-time protections only matter when they are enforced. Stronger oversight can curb excessive overtime, clarify when workers are entitled to rest, and make sure existing limits apply in practice.
+
+Employers may argue that stricter enforcement reduces flexibility, but workers should not have to sacrifice their health and time at home to make ends meet.

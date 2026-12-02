@@ -1,0 +1,9 @@
+title: Choose Economic Affairs Minister
+
+Choose which coalition party receives this portfolio.
+
+- @.modern_cabinet_choose_economic.spd
+- @.modern_cabinet_choose_economic.cdu
+- @.modern_cabinet_choose_economic.greens
+- @.modern_cabinet_choose_economic.fdp
+- @.modern_cabinet_choose_economic.die_linke

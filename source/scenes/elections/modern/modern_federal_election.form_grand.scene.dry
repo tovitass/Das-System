@@ -1,0 +1,12 @@
+go-to: modern_form_grand
+choose-if: modern_can_form_grand = 1
+view-if: not show_non_spd_coalitions
+title: Form a Grand Coalition
+subtitle: SPD + CDU/CSU
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.

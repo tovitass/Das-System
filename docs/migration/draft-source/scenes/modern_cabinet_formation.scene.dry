@@ -1,0 +1,11 @@
+title: Choose your ministers
+
+Assign the main cabinet portfolios to coalition parties. You can revisit any portfolio before confirming the government.
+
+- @modern_cabinet.Choose_foreign
+- @modern_cabinet.Choose_interior
+- @modern_cabinet.Choose_justice
+- @modern_cabinet.Choose_labor
+- @modern_cabinet.Choose_finance
+- @modern_cabinet.Choose_economic
+- @modern_cabinet.confirm

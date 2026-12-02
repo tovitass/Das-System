@@ -1,0 +1,7 @@
+on-arrival: {!
+Q.foreign_minister_party="SPD"; Q.foreign_minister="SPD Minister";
+!}
+go-to: modern_cabinet_formation
+title: SPD minister appointed
+
+SPD will hold Foreign Affairs.

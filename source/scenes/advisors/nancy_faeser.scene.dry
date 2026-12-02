@@ -1,0 +1,77 @@
+face-image: img/portraits/Nancy_Faeser.png
+card-image: img/portraits/Nancy_Faeser.png
+is-pinned-card: true
+tags: advisor pragmatists
+view-if: (nancy_faeser_advisor =1)
+new-page: true
+title: Nancy Faeser
+
+= Nancy Faeser
+
+Nancy Faeser advises on Domestic security, civil protection, and public administration.
+
+
+- @.nancy_faeser.against_right_and_left
+- @.nancy_faeser.economic_democracy_
+- @.nancy_faeser.ministry_affairs: Interior Affairs
+- @root: Return to main
+
+@against_right_and_left
+choose-if: (advisor_action_timer =0)
+on-arrival: advisor_action_timer = 5; advisor_action_time = time; pragmatists_strength = pragmatists_strength + 10; demsocs_strength = demsocs_strength - 5; pragmatists_strength = pragmatists_strength - 5; pragmatists_dissent = pragmatists_dissent - 10
+title: Against Right and Left
+subtitle: As a Pragmatist, Nancy Faeser seeks workable policies across the party.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have reduced the strength of the dissident factions in the party.
+
+@economic_democracy_
+choose-if: ((((advisor_action_timer  == 0)  and  (spd_in_government  == 1))  and  (((economic_minister_party == "SPD")  or  (finance_minister_party == "SPD"))))  and  ((labor_minister_party == "SPD")))
+on-arrival: advisor_action_timer = 6; economic_democracy_timer = economic_democracy_timer - 10; last_advisor_action = 1
+go-to: economic_democracy
+title: Economic Democracy
+subtitle: Enact policies to build a more democratic economy.
+unavailable-subtitle: Requirements for this action have not been met.
+
+ 
+
+SPD not in government: 
+
+ 
+
+We do not have the necessary government ministers.
+
+@finance_ministry_
+choose-if: (((advisor_action_timer  == 0)  and  (spd_in_government  == 1))  and  (finance_minister_party == "SPD"))
+on-arrival: advisor_action_timer = 6; fiscal_policy_timer = fiscal_policy_timer - 6; last_advisor_action = 1
+go-to: fiscal_policy
+title: Fiscal Policy
+subtitle: As Finance Minister, Nancy Faeser can enact tax policies.
+unavailable-subtitle: Requirements for this action have not been met.
+
+ 
+
+SPD not in government: 
+
+ 
+
+The SPD does not control the finance ministry.
+
+@toleration
+choose-if: (((spd_in_government =0)  and  (spd_toleration =1))  and  (advisor_action_timer =0))
+on-arrival: advisor_action_timer = 6; demsocs_dissent = demsocs_dissent - 10; pragmatists_dissent = pragmatists_dissent - 8; pragmatists_dissent = pragmatists_dissent - 5
+title: Defending Toleration
+subtitle: Nancy Faeser supports cooperation with the bourgeois parties.
+unavailable-subtitle: Requirements for this action have not been met.
+
+The SPD is not in toleration.
+
+We have reduced dissent among the anti-toleration factions.
+
+@ministry_affairs
+choose-if: (interior_minister_party == "SPD")
+unavailable-subtitle: We don't have the Interior Ministry.
+go-to: police
+title: Interior Affairs
+subtitle: Open the ministry
+

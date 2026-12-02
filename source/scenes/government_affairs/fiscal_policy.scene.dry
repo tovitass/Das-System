@@ -1,0 +1,214 @@
+new-page: true
+is-card: true
+card-image: img/Finance_Ministry_Card.jpg
+tags: govt_affairs cabinet
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+on-arrival: fiscal_policy_timer = fiscal_policy_timer + 6; month_actions = month_actions + 1
+view-if: spd_in_government = 1 and finance_minister_party = "SPD" and fiscal_policy_timer = 0
+go-to: .fiscal_policy.fiscal_menu
+title: Finance Affairs
+
+= Finance Affairs
+
+Set fair tax and spending priorities that fund public services and investment while maintaining transparent public finances.
+
+Right now, we get [+ {! return Number(Q.annual_budget_income) || 0; !} +] Budget annually.
+
+@cut_overall
+choose-if: ((upper_tax_rates  >= -5)  and  (lower_tax_rates  >= -5))
+on-arrival: budget = budget + 1; annual_budget_income = annual_budget_income - 1 if (annual_budget_income > 0); annual_budget_income = annual_budget_income - 1 if (annual_budget_income > 0); upper_tax_rates = upper_tax_rates - 1; lower_tax_rates = lower_tax_rates - 1; national_spd = national_spd + (5 * (1 - dissent)); national_spd = national_spd + (4 * (1 - dissent)); urban_spd = urban_spd + (3 * (1 - dissent)); fdp_relation = fdp_relation + (5 * (1 - dissent)); z_relation = z_relation + (5 * (1 - dissent)); unemployed = unemployed - 1.5; capital_strike_progress = capital_strike_progress - 1 if (upper_tax_rates  < 0); inflation = inflation + 1; economic_growth = economic_growth + 0.6
+subtitle: -2 Budget
+unavailable-subtitle: Tax rates are already too low.
+
+Tax rates are already too low.
+
+Cutting taxes benefits most the rich and middle-class, who pay more taxes than the working class. Our coalition partners are happy at our orthodox economic course.
+
+@cut_poor
+choose-if: (lower_tax_rates  >= -5)
+on-arrival: budget = budget + 1; annual_budget_income = annual_budget_income - 1 if (annual_budget_income > 0); lower_tax_rates = lower_tax_rates - 1; urban_spd = urban_spd + (5 * (1 - dissent)); unemployed = unemployed - 0.7; inflation = inflation - 0.6; economic_growth = economic_growth + 0.4; finance_goal_completed = finance_goal_completed + 1; demsocs_dissent = demsocs_dissent - 3
+title: Cut consumption taxes for the poor.
+subtitle: -1 Budget
+
+Tax rates are already too low.
+
+Our tax cuts disproportionately benefit the poor and working class.
+
+@cut_rich
+choose-if: (upper_tax_rates  >= -5)
+on-arrival: budget = budget + 1; annual_budget_income = annual_budget_income - 1 if (annual_budget_income > 0); upper_tax_rates = upper_tax_rates - 1; national_spd = national_spd + (5 * (1 - dissent)); national_spd = national_spd + (4 * (1 - dissent)); fdp_relation = fdp_relation + (4 * (1 - dissent)); z_relation = z_relation + (4 * (1 - dissent)); capital_strike_progress = capital_strike_progress - 1 if (upper_tax_rates  < 0); unemployed = unemployed - 0.3; inflation = inflation + 0.3; economic_growth = economic_growth + 0.4; demsocs_dissent = demsocs_dissent + 3
+title: Cut income taxes for the rich.
+subtitle: -1 Budget
+
+Tax rates are already too low.
+
+We have reduced income and property taxes for the rich and middle class. The bourgeois parties approve of this orthodox economic course.
+
+@fiscal_menu
+
+Upper-income tax rates: [+ {!
+return (Q['upper_tax_rates'] || 0);
+!} +]
+
+Lower-income tax rates: [+ {!
+return (Q['lower_tax_rates'] || 0);
+!} +]
+
+- @.fiscal_policy.raise_rich: Increase taxes on the rich.
+- @.fiscal_policy.raise_poor
+- @.fiscal_policy.raise_overall: Increase overall taxes.
+- @.fiscal_policy.cut_rich
+- @.fiscal_policy.cut_poor
+- @.fiscal_policy.cut_overall: Cut overall taxes.
+- @.fiscal_policy.raise_progressive: Make the tax system more progressive by raising taxes on the rich and cutting them for the poor.
+- @.fiscal_policy.regressive
+- @.fiscal_policy.tariffs
+- @root: Do not change the tax system.
+- @easy_discard
+- @cancel_advisor_action
+
+@lower_tariffs
+choose-if: (tariffs  > -5)
+on-arrival: {!
+Q['tariffs'] = (Q['tariffs'] || 0) - 1;
+Q['annual_budget_income'] = Math.max(0, (Q['annual_budget_income'] || 0) - 1);
+Q['inflation'] = (Q['inflation'] || 0) - 0.5;
+Q['unemployed'] = Math.max(0, (Q['unemployed'] || 0) - 0.3);
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['rural_spd'] = (Q['rural_spd'] || 0) - 5;
+Q['national_spd'] = (Q['national_spd'] || 0) - 3;
+Q['west_relation'] = (Q['west_relation'] || 0) + 1;
+Q['east_relation'] = (Q['east_relation'] || 0) + 1;
+ if (((Q['eu_progress'] || 0) > 0) ) { Q['eu_progress'] = (Q['eu_progress'] || 0) + 1; } 
+Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.4;
+!}
+title: Lower tariffs on imports.
+subtitle: -1 Budget
+
+There are no tariffs left to cut.
+
+Lowering tariffs helps workers and the urban poor by reducing prices for basic necessities. In addition, other countries are pleased by lower tariffs, and are more willing to negotiate on many issues.
+
+Farmers are hurt by this policy, as cheap imported grain leads to ruin for some small producers. In general, cheap imports are detrimental for small-scale industries aimed at the domestic market.
+
+@raise_overall
+choose-if: ((upper_tax_rates  <= 5)  and  (lower_tax_rates  <= 5))
+on-arrival: annual_budget_income = annual_budget_income + 2; national_spd = national_spd - 4; national_spd = national_spd - 4; urban_spd = urban_spd - 4; unemployed = unemployed + 2; die_linke_coalition_dissent = die_linke_coalition_dissent + 1; lower_tax_rates = lower_tax_rates + 1; upper_tax_rates = upper_tax_rates + 1; capital_strike_progress = capital_strike_progress + 1 if (upper_tax_rates  > 1); capital_strike_progress = capital_strike_progress + 1 if (upper_tax_rates  > 2); urban_spd = urban_spd - 5 if (lower_tax_rates  > 1); inflation = inflation - 1.1; economic_growth = economic_growth - 0.6; national_spd = national_spd - 2 if (upper_tax_rates  > 1); national_spd = national_spd - 2 if (upper_tax_rates  > 1)
+subtitle: +2 Budget
+unavailable-subtitle: Tax rates are already too high.
+
+Raising taxes hurts our support among all those who pay taxes. [? {!
+return ((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] || 0)) !== 0));
+!}: However, our coalition partners are more supportive of the idea of "shared sacrifice" than simply taxing the rich.  ?] Increasing taxes also decreases economic demand, which may lead to more unemployment.
+
+@raise_poor
+choose-if: (lower_tax_rates  <= 5)
+on-arrival: annual_budget_income = annual_budget_income + 1; unemployed = unemployed + 1; inflation = inflation + 1; economic_growth = economic_growth - 0.5; urban_spd = urban_spd - 4; die_linke_coalition_dissent = die_linke_coalition_dissent + 1; lower_tax_rates = lower_tax_rates + 1; urban_spd = urban_spd - 5 if (lower_tax_rates  >= 2); demsocs_dissent = demsocs_dissent + 3
+title: Raise consumption taxes, which disproportionately affect the poor.
+subtitle: +1 Budget
+unavailable-subtitle: Tax rates are already too high.
+
+We have raised taxes for the poor and working class. This hurts our support among the workers.
+
+@raise_progressive
+choose-if: ((lower_tax_rates  >= -5)  and  (upper_tax_rates  <= 5))
+on-arrival: urban_spd = urban_spd + (6 * (1 - dissent)); unemployed = unemployed - 0.5; inflation = inflation + 0.5; economic_growth = economic_growth + 0.5; national_spd = national_spd - 4; national_spd = national_spd - 4; coalition_dissent = coalition_dissent + 1 if ((in_grand_coalition ) != 0); fdp_relation = fdp_relation - 4; finance_goal_completed = finance_goal_completed + 1; upper_tax_rates = upper_tax_rates + 1; lower_tax_rates = lower_tax_rates - 1; capital_strike_progress = capital_strike_progress + 1; capital_strike_progress = capital_strike_progress + 1 if (upper_tax_rates  > 1); capital_strike_progress = capital_strike_progress + 1 if (upper_tax_rates  > 3); national_spd = national_spd - 2 if (upper_tax_rates  > 1); national_spd = national_spd - 2 if (upper_tax_rates  > 1)
+subtitle: No change in Budget.
+unavailable-subtitle: Tax rates are already too high.
+
+Lower-class tax rates are too low to cut anymore. 
+
+ 
+
+Upper-class tax rates are too high to increase.
+
+Making the tax system more progressive is popular among our base, but it upsets our bourgeois coalition partners, as well as our minimal number of bourgeois voters.
+
+@raise_rich
+choose-if: (upper_tax_rates  <= 5)
+on-arrival: upper_tax_rates = upper_tax_rates + 1; capital_strike_progress = capital_strike_progress + 1; capital_strike_progress = capital_strike_progress + 1 if (upper_tax_rates  > 1); capital_strike_progress = capital_strike_progress + 1 if (upper_tax_rates  > 3); urban_spd = urban_spd + (4 * (1 - dissent)); national_spd = national_spd - 4; national_spd = national_spd - 4; coalition_dissent = coalition_dissent + 1 if ((in_grand_coalition ) != 0); coalition_dissent = coalition_dissent + 1 if (capital_strike_progress  >= 5); annual_budget_income = annual_budget_income + 2; fdp_relation = fdp_relation - 4; finance_goal_completed = finance_goal_completed + 1; unemployed = unemployed + 0.3; inflation = inflation - 0.2; economic_growth = economic_growth - 0.4; national_spd = national_spd - 2 if (upper_tax_rates  > 1); national_spd = national_spd - 2 if (upper_tax_rates  > 1); demsocs_dissent = demsocs_dissent - 3
+subtitle: +2 Budget
+unavailable-subtitle: Tax rates are already too high.
+
+Raising taxes on the rich is popular among our base, but it alienates the bourgeoisie. Increasing taxes also decreases economic demand, which may lead to more unemployment.
+
+@raise_tariffs
+choose-if: (tariffs  <= 5)
+on-arrival: {!
+Q['tariffs'] = (Q['tariffs'] || 0) + 1;
+ if (((Q['inflation'] || 0) > 0) ) { Q['inflation'] = (Q['inflation'] || 0) + 1; } 
+ if (((Q['inflation'] || 0) <= 0) ) { Q['inflation'] = (Q['inflation'] || 0) + 0.5; } 
+Q['unemployed'] = (Q['unemployed'] || 0) + 1.5;
+Q['annual_budget_income'] = (Q['annual_budget_income'] || 0) + 2;
+Q['urban_spd'] = (Q['urban_spd'] || 0) - 5;
+Q['national_spd'] = (Q['national_spd'] || 0) - 5;
+Q['rural_spd'] = (Q['rural_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+Q['greens_relation'] = (Q['greens_relation'] || 0) - 5;
+Q['fdp_relation'] = (Q['fdp_relation'] || 0) - 2;
+Q['west_relation'] = (Q['west_relation'] || 0) - 1;
+Q['east_relation'] = (Q['east_relation'] || 0) - 1;
+Q['reparations_negotiation'] = (Q['reparations_negotiation'] || 0) - 2;
+ if (((Q['eu_progress'] || 0) > 0) ) { Q['eu_progress'] = (Q['eu_progress'] || 0) - 1; } 
+Q['economic_growth'] = (Q['economic_growth'] || 0) - 0.4;
+ if (((Q['tariffs'] || 0) >= 3) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 1; }
+!}
+title: Raise tariffs on imports.
+subtitle: +2 Budget
+
+Further increases in tariffs will not raise revenue, as we have already nearly reached econonmic autarky.
+
+Increasing tariffs leads to higher prices for basic goods, increasing inflation and hurting consumption among the working class. Retaliatory tariffs reduce the competitiveness of German exports, raising unemployment among workers. They also lead to an atmosphere of international suspicion, reducing our ability to negotiate with other countries.
+
+On the other hand, agricultural producers and some small businesses benefit from higher tariffs, as farmers can now command higher prices for grain, and formerly uncompetitive businesses are now able to function.
+
+@regressive
+choose-if: ((lower_tax_rates  <= 5)  and  (upper_tax_rates  >= -5))
+on-arrival: {!
+Q['urban_spd'] = (Q['urban_spd'] || 0) - 6;
+Q['unemployed'] = (Q['unemployed'] || 0) + 1;
+Q['inflation'] = (Q['inflation'] || 0) + 1;
+Q['economic_growth'] = (Q['economic_growth'] || 0) - 0.5;
+Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['fdp_relation'] = (Q['fdp_relation'] || 0) + 5;
+Q['z_relation'] = (Q['z_relation'] || 0) + 4;
+ if (((((Q['in_grand_coalition'] || 0)) !== 0) && ((Q['coalition_dissent'] || 0) > 0)) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) - 1; } 
+Q['die_linke_coalition_dissent'] = (Q['die_linke_coalition_dissent'] || 0) + 1;
+Q['upper_tax_rates'] = (Q['upper_tax_rates'] || 0) - 1;
+Q['lower_tax_rates'] = (Q['lower_tax_rates'] || 0) + 1;
+ if (((Q['lower_tax_rates'] || 0) >= 2) ) { Q['urban_spd'] = (Q['urban_spd'] || 0) - 5; } 
+ if (((Q['upper_tax_rates'] || 0) < 0) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) - 1; } 
+Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) + 5;
+Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) + 5;
+!}
+title: Lower taxes on the rich, while increasing consumption taxes (which affect the working class more).
+subtitle: No change in Budget.
+unavailable-subtitle: Tax rates are already too high.
+
+Rich tax rates are too low to cut anymore. 
+
+ 
+
+Lower-class tax rates are too high to increase.
+
+Our regressive taxation policy benefits the rich while hurting the poor and working-class. Our bourgeois coalition partners approve of this orthodox economic course.
+
+@tariffs
+title: Change tariffs instead.
+
+Tariffs, or taxes on international imports, are another way to finance our government.
+
+Historically, socialists have been in favor of free trade and a low-tariff regime. Workers in export-oriented industries benefit from free trade, and they also benefit from lower prices for imported necessities. Do the present economic circumstances change these calculations?
+
+Current tariff level: [+ {!
+return (Q['tariffs'] || 0);
+!} +]
+
+- @.fiscal_policy.raise_tariffs
+- @.fiscal_policy.lower_tariffs
+- @.fiscal_policy.fiscal_menu: Change domestic taxes instead of tariffs.
+- @root: Do not change tariffs or taxes
+  subtitle: 0 Budget
+- @easy_discard

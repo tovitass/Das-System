@@ -1,0 +1,44 @@
+new-page: true
+view-if: ((fundraising_timer  <= 0)  and  ((not ((historical_mode ) != 0))))
+on-arrival: fundraising_timer = 6; fundraising_timer = 0 if (spd_in_government = 0); month_actions = month_actions + 1
+frequency: 300
+is-card: true
+tags: party_affairs
+card-image: img/party_finances.jpg
+title: Party Finances
+
+= Party Finances
+
+Build transparent, broad-based funding that supports local organizing and keeps the party accountable to members and the public.
+
+- @.fundraising.maintain: Maintain current membership dues
+- @.fundraising.reduce: Reduce membership dues
+- @.fundraising.increase: Increase membership dues
+- @easy_discard: Set this issue aside for now
+
+@increase
+on-arrival: dues = dues + 1; annual_income = annual_income + 1; urban_spd = urban_spd - 3; national_spd = national_spd - 3; urban_spd = urban_spd - 10 if (unemployed  >= 15); national_spd = national_spd - 10 if (unemployed  >= 15); urban_spd = urban_spd - (3 * dues) if (dues  >= 5); national_spd = national_spd - (3 * dues) if (dues  >= 5)
+view-if: (dues  <= 4)
+subtitle: [+ {! return 'Right now, we get ' + (Number(Q.annual_income) + 1) + ' resources annually.'; !} +]
+
+Given the present economic situation, this may be painful. 
+
+Dues are already rather high; increasing them might reduce our membership.
+
+Our members grumble at this, and some of the less committed members leave. But now, we have access to additional resources.
+
+[? {!
+return ((Q['unemployed'] || 0) >= 15);
+!}: Because of the presently high unemployment, our members are feeling the extra burden hard. ?]
+
+@maintain
+subtitle: [+ {! return 'Right now, we get ' + (Number(Q.annual_income) || 0) + ' resources annually.'; !} +]
+
+We maintain our current dues.
+
+@reduce
+choose-if: (dues  > 1)
+on-arrival: dues = dues - 1; annual_income = annual_income - 1 if (annual_income > 0); demsocs_dissent = demsocs_dissent - 8; pragmatists_dissent = pragmatists_dissent - 8; reformists_dissent = reformists_dissent - 8
+subtitle: [+ {! return 'Right now, we get ' + Math.max(0, (Number(Q.annual_income) || 0) - 1) + ' resources annually.'; !} +]
+
+Our current members appreciate this, but no one decides to join a party because of the low dues.

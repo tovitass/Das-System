@@ -1,0 +1,3 @@
+go-to: modern_cabinet_set_finance_greens
+view-if: government_has_greens = 1
+title: Greens

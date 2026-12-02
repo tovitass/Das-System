@@ -1,0 +1,1 @@
+This is the generated HTML from the initial upstream DendryNexus source baseline. It does not yet contain all features from the current root game. Use the root `index.html` as the current complete game until the migration is finished.

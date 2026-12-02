@@ -1,0 +1,11 @@
+choose-if: (resources  >= 1)
+on-arrival: {!
+Q.resources = Math.max(0, (Q.resources || 0) - 1);
+Q.left_wing_militancy = Math.max(0, (Q.left_wing_militancy || 0) - 12);
+Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 4);
+!}
+title: Train volunteer marshals in de-escalation
+subtitle: Costs 1 resource.
+unavailable-subtitle: Not enough resources (need 1).
+
+Well-trained marshals help keep demonstrations peaceful. This reduces the risk of backlash against the SPD and lowers the strain that street conflict places on democratic norms.

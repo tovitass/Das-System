@@ -1,0 +1,37 @@
+new-page: true
+tags: event
+priority: 3
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2021 and month = 7)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2021_ahr_valley"; });
+!}
+title: The Ahr Valley Disaster
+subtitle: July 2021 — catastrophic floods devastate western Germany
+
+Severe flooding, especially in the Ahr Valley, kills many people and destroys homes and infrastructure. Rescue, shelter, and reconstruction come first. The disaster also raises questions about warnings, preparedness, and how public investment should adapt to a changing climate.
+
+- @.2021_ahr_valley.rescue_and_rebuild: Coordinate federal relief and fund rapid reconstruction.
+- @.2021_ahr_valley.investigate_warnings: Commission a transparent review of warnings and emergency response.
+- @.2021_ahr_valley.resilience: Rebuild to stronger flood-protection standards.
+
+@rescue_and_rebuild
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'cdu', 2); window.partySystem.adjustRelation(Q, 'spd', 'greens', 2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 1; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 2); !}
+subtitle: -1 Budget.
+title: Help people now
+
+Federal and state agencies coordinate emergency assistance and reconstruction. The spending supports families and local businesses, though rebuilding places pressure on public budgets.
+
+@investigate_warnings
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 3); window.partySystem.adjustRelation(Q, 'spd', 'cdu', -3); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) - 2; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); !}
+title: Establish what failed
+
+An independent review examines warnings, communication, and emergency planning. Public scrutiny is uncomfortable, but clear findings can improve future preparedness.
+
+@resilience
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 4); window.partySystem.adjustRelation(Q, 'spd', 'cdu', -1); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 1.5; Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.1); !}
+subtitle: -1.5 Budget.
+title: Make reconstruction safer
+
+Reconstruction incorporates stronger flood protection and climate resilience. The work creates demand for local construction, but costs more and takes longer.

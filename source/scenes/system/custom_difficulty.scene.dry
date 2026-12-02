@@ -1,0 +1,88 @@
+on-departure: {!
+Q.difficulty = 2;
+// TODO: use js to get all the things
+Q.starting_resources = Number.parseInt(document.getElementById("resources").value);
+Q.resources = Q.starting_resources;
+
+Q.starting_dues = Number.parseInt(document.getElementById("fundraising_income").value);
+Q.dues = Q.starting_dues;
+
+Q.annual_income = Number.parseInt(document.getElementById("annual_income").value);
+Q.annual_budget_income = 3;
+Q.starting_budget = Number.parseInt(document.getElementById("budget").value);
+Q.budget = Q.starting_budget;
+
+Q.starting_dissent = 0;
+Q.demsocs_dissent = 0; Q.reformists_dissent = 0; Q.pragmatists_dissent = 0;
+Q.dissent = 0; Q.dissent_percent = 0;
+
+Q.starting_relations = Number.parseInt(document.getElementById("starting_relations").value);
+var relationSets = [
+    { die_linke: 58, greens: 58, cdu: 62, csu: 62, fdp: 52, afd: 12 },
+    { die_linke: 50, greens: 50, cdu: 50, csu: 50, fdp: 50, afd: 15 },
+    { die_linke: 38, greens: 42, cdu: 38, csu: 38, fdp: 40, afd: 18 }
+];
+var relationSet = relationSets[Math.max(0, Math.min(2, Q.starting_relations))];
+Object.keys(relationSet).forEach(function(party) {
+    window.partySystem.setRelation(Q, "spd", party, relationSet[party]);
+});
+
+Q.starting_rb_strength = Number.parseInt(document.getElementById("starting_rb_strength").value);
+Q.rb_strength = Q.starting_rb_strength;
+
+Q.hand_size = 3;
+
+Q.modern_scenario = 1;
+
+Q.discard_disabled = Number.parseInt(document.getElementById("discard_disabled").value);
+
+Q.saves_disabled = Number.parseInt(document.getElementById("saves_disabled").value);
+
+if (Q.saves_disabled) {
+    this.state.disableSaves = true;
+}
+!}
+title: Customize Difficulty
+
+= Difficulty Settings
+
+Starting party resources: [+ {!
+return " <input type=\"number\" id=\"resources\" name=\"resources\" value=\"2\" min=\"0\" max=\"10\"></input> ";
+!} +]
+
+Fundraising income: [+ {!
+return " <input type=\"number\" id=\"fundraising_income\" name=\"fundraising_income\" value=\"2\" min=\"0\" max=\"5\"></input> ";
+!} +]
+
+Annual party income: [+ {!
+return " <input type=\"number\" id=\"annual_income\" name=\"annual_income\" value=\"10\" min=\"0\" max=\"20\"></input>";
+!} +]
+
+Starting government budget: [+ {!
+return " <input type=\"number\" id=\"budget\" name=\"budget\" min=\"0\" max=\"10\" value=\"4\"></input>";
+!} +]
+
+Starting inter-party relations: [+ {!
+return " <select name=\"starting_relations\" id=\"starting_relations\"> <option value=\"0\">Easy</option> <option value=\"1\" selected>Normal</option> <option value=\"2\">Hard</option> </select> ";
+!} +]
+
+Starting democratic civic network strength: [+ {!
+return " <select name=\"starting_rb_strength\" id=\"starting_rb_strength\"> <option value=\"1000\">1000</option> <option value=\"2000\" selected>2000</option> <option value=\"2500\">2500</option> </select> ";
+!} +]
+
+saving/loading: [+ {!
+return " <select name=\"saves_disabled\" id=\"saves_disabled\"> <option value=\"1\">Disabled</option> <option value=\"0\" selected>Enabled</option> </select> ";
+!} +]
+
+Hand size: [+ {!
+return " 3 ";
+!} +]
+
+Returning cards to hand: [+ {!
+return " <select name=\"discard_disabled\" id=\"discard_disabled\"> <option value=\"1\">Disabled</option> <option value=\"0\" selected>Enabled</option> </select>";
+!} +]
+
+- @.custom_difficulty.done: Done
+
+@done
+go-to: .root.start_2017

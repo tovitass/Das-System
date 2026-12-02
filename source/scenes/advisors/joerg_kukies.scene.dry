@@ -1,0 +1,33 @@
+face-image: img/portraits/Jörg_Kukies.png
+card-image: img/portraits/Jörg_Kukies.png
+is-pinned-card: true
+tags: advisor pragmatists
+view-if: (joerg_kukies_advisor =1)
+new-page: true
+title: Jörg Kukies
+
+= Jörg Kukies
+
+Jörg Kukies advises on Financial markets, public investment, and economic policy.
+
+
+- @.joerg_kukies.ministry_affairs: Finance Affairs
+- @root: Return to main
+
+@womens_rights_
+choose-if: ((advisor_action_timer =0)  and  ((spd_in_government ) != 0))
+on-arrival: advisor_action_timer = 6; womens_rights_timer = womens_rights_timer - 10; last_advisor_action = 1
+go-to: womens_rights
+title: Women's rights
+subtitle: Enact policy with regards to women's rights.
+unavailable-subtitle: Requirements for this action have not been met.
+
+The SPD is not currently in government.
+
+@ministry_affairs
+choose-if: (finance_minister_party == "SPD")
+unavailable-subtitle: We don't have the Finance Ministry.
+go-to: fiscal_policy
+title: Finance Affairs
+subtitle: Open the ministry
+

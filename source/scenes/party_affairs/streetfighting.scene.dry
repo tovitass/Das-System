@@ -1,0 +1,76 @@
+new-page: true
+is-card: true
+on-arrival: {!
+Q['streetfighting_timer'] = 6;
+Q['month_actions'] = (Q['month_actions'] || 0) + 1;
+ if (((Q['rb_militancy'] || 0) > 0.1) ) { 
+Q['rb_militarization_cost'] = 2;;
+ } else { Q['rb_militarization_cost'] = 1; } 
+ if (((Q['rb_militancy'] || 0) > 0.25) ) { Q['rb_militarization_cost'] = 3; } 
+Q['strife'] = (Q['strife'] || 0) + 1;
+!}
+view-if: ((historical_mode  != 0)  and  (((year  >= 2019)  and  (sa_strength  >= 150))  and  (streetfighting_timer  == 0))  and  (not ((return_to_normalcy ) != 0)))
+tags: party_affairs antifascism
+title: Peaceful Protest
+
+= Peaceful Protest
+
+Keep demonstrations safe and peaceful through organizer training, de-escalation, accessibility, and coordination with local authorities.
+
+- @.streetfighting.arm_rb: Provide safety equipment and training for event volunteers
+- @.streetfighting.if_training: Train union and community organizers in de-escalation
+- @.streetfighting.prussian_police_training: Coordinate protest safety with state police under rights protections
+- @.streetfighting.peace: Avoid escalation and keep protests peaceful
+- @.streetfighting.truce_rfb: Open dialogue with non-violent left-wing groups
+- @easy_discard: Set this issue aside for now
+
+@arm_rb
+choose-if: (resources  >= rb_militarization_cost )
+on-arrival: resources = resources - rb_militarization_cost; rb_militancy = rb_militancy + 0.06; rb_strength = rb_strength + 50; sa_strength = sa_strength + 50; z_relation = z_relation - 5 if ((historical_mode ) != 0)
+subtitle: Costs 1–3 resources, depending on current mobilization.
+
+ resource
+unavailable-subtitle: Not enough resources (requires 1–3).
+
+ needed).
+
+We have increased training and purchased more armaments for the democratic civic network.
+
+[? {!
+return (((Q['historical_mode'] || 0)) !== 0);
+!}: The CDU/CSU decries the militarization of the democratic civic network, and its members are leaving the republican organization. ?]
+
+@battle
+view-if: ((rb_militancy  > 0.1)  and  (rb_militancy  < 0.5))
+on-arrival: rb_militancy = rb_militancy + 0.1; sa_strength = sa_strength + 40; rb_strength = rb_strength - 100
+max-visits: 1
+count-visits-max: 1
+
+Many democratic civic network members are not ready for actual fighting, and thus quit. However, the remainder are toughened as a result. Our confrontations also provide ample recruiting material for the far-right extremist far-right street network.
+
+@if_training
+view-if: (iron_front_formed  == 1)
+on-arrival: rb_militancy = rb_militancy + 0.03; rb_strength = rb_strength + 200; sa_strength = sa_strength + 50
+max-visits: 2
+count-visits-max: 2
+
+As part of the Democratic Action Network, we are increasing coordination between the democratic civic network and the unions, and many union members want to become more involved.
+
+@peace
+on-arrival: rb_militancy = rb_militancy - 0.02; rb_strength = rb_strength - 50; pacifism = pacifism + 1
+
+By not fighting, the strength of the democratic civic network atrophies. Pacifists in the party are gaining the upper hand.
+
+@prussian_police_training
+view-if: ((spd_prussia  == 1)  and  (prussian_police_loyalty  > 0.5))
+on-arrival: rb_militancy = rb_militancy + 0.05; sa_strength = sa_strength + 50; prussian_police_training = prussian_police_training + 1
+
+The loyal sections of the federal-state police can help train the democratic civic network.
+
+@truce_rfb
+choose-if: (die_linke_relation  >= 45)
+view-if: (die_linke_truce  == 0)
+on-arrival: die_linke_truce = 1; die_linke_relation = die_linke_relation + 5; rfb_strength = rfb_strength + 50; rb_strength = rb_strength + 50; sa_strength = sa_strength + 50
+unavailable-subtitle: The Die Linke is not interested.
+
+We have made at least a temporary truce with the Die Linke, so that our respective extremist street network will stop fighting.

@@ -1,0 +1,276 @@
+new-page: true
+is-card: true
+view-if: (spd_in_government != 0  and  education_science_timer = 0  and  (black_thursday_seen = 0  or  return_to_normalcy = 1)  and  (((modern_scenario = 1  and  not historical_mode)  and  education_minister_party = 'spd')  or  ((not (modern_scenario = 1  and  not historical_mode))  and  spd_prussia != 0  and  chancellor_party = 'SPD')))
+on-arrival: education_science_timer = education_science_timer + 6; month_actions = month_actions + 1
+go-to: .education_science.ed_menu
+tags: govt_affairs cabinet
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+title: Education and Research
+
+= Education and Research
+
+Expand equal access to education and support independent research, innovation, and lifelong learning.
+
+@applied
+choose-if: (budget  >= 1)
+on-arrival: {!
+Q['budget'] = (Q['budget'] || 0) - 1;
+Q['science'] = (Q['science'] || 0) + 1;
+Q['applied_research'] = (Q['applied_research'] || 0) + 1;
+ if ((((Q['economic_growth'] || 0) <= 8) && ((Q['applied_research'] || 0) <= 1)) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.5; } 
+ if (((Q['applied_research'] || 0) > 1) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 3; } 
+Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+Q['greens_relation'] = (Q['greens_relation'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+ if (((Q['unemployed'] || 0) >= 4) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 0.5; } 
+ if (((Q['capital_strike_progress'] || 0) > 1) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) - 1; } 
+Q['science_funding'] = (Q['science_funding'] || 0) + 1;
+!}
+title: Fund applied research in economically useful technologies.
+subtitle: -1 budget
+
+Our research program focuses on collaborating with industry to develop useful technologies, creating new research institutions for applied science. This collaboration is focused on economic growth and development.
+
+@curriculum
+choose-if: (curriculum_timer =0)
+title: Change the educational curriculum.
+unavailable-subtitle: [? {!
+return ((Q['curriculum_timer'] || 0) > 0);
+!}: It is too early to change the curriculum again.  ?][? {!
+return (!(((Q['spd_prussia'] || 0)) !== 0));
+!}: We are not in control of the federal-state state government. ?]
+
+Many socialists believe that education in Germany is not fit for the modern era. Much of the educational system still follows imperial-era traditions of militaristic discipline, and far-right professors and students rule the universities. Nevertheless, there have been strides in bringing working-class children into the schools.
+
+What should be the major focus of our new curriculum?
+
+- @.education_science.dem_major
+- @.education_science.science_major
+- @.education_science.human_major
+- @.education_science.vocational_major
+- @.education_science.trad_major
+- @.education_science.ed_menu: Do not change the curriculum now.
+- @cancel_advisor_action
+
+@curriculum_minor
+
+And what should be a secondary focus of the curriculum?
+
+- @.education_science.dem_minor
+- @.education_science.science_minor
+- @.education_science.human_minor
+- @.education_science.vocational_minor
+- @.education_science.trad_minor
+
+@cut_funding
+choose-if: (science_funding  >= 1)
+on-arrival: budget = budget + 1; science = science - 1; science_funding = science_funding - 1; applied_research = applied_research - 0.33; kwg_research = kwg_research - 0.33; medical_research = medical_research - 0.33; economic_growth = economic_growth - 0.5; national_spd = national_spd - 5; urban_spd = urban_spd - 2; greens_relation = greens_relation - 5; unemployed = unemployed + 0.3
+title: Cut science funding.
+subtitle: +1 budget
+unavailable-subtitle: We have not funded science.
+
+We have cut funding for science. This has a negative effect on our economic growth, and unemployed scientists are less likely to support the SPD.
+
+@dem_major
+on-arrival: curriculum_timer = 50; major_curriculum = "democratic"; pro_republic = pro_republic + (5 * (1 - dissent)); urban_spd = urban_spd + (3 * (1 - dissent)); democratization = democratization + 1; z_relation = z_relation - 3; fdp_relation = fdp_relation - 5; coalition_dissent = coalition_dissent + 1 if ((in_grand_coalition ) != 0); pacifism = pacifism + 1; education_science = education_science + 0.3
+go-to: .education_science.curriculum_minor
+title: Democratic curriculum
+subtitle: Critical thinking, democratic citizenship, and collaboration
+
+We should teach students how to be citizens of a democratic republic, by teaching them to critically evaluate politics and current events, to exercise their rights and to respect the rights of other citizens. Traditionalists of all stripes are critical of this curriculum.
+
+@dem_minor
+view-if: (major_curriculum != "democratic")
+on-arrival: minor_curriculum = "democratic"; pro_republic = pro_republic + (3 * (1 - dissent)); urban_spd = urban_spd + (2 * (1 - dissent)); democratization = democratization + 1; z_relation = z_relation - 2; fdp_relation = fdp_relation - 3
+title: Democratic curriculum
+subtitle: Critical thinking, democratic citizenship, and collaboration
+
+We should teach students how to be citizens of a democratic republic, by teaching them to critically evaluate politics and current events, to exercise their rights and to respect the rights of other citizens. Traditionalists of all stripes are critical of this curriculum.
+
+@ed_menu
+view-if: (not ((last_advisor_action ) != 0))
+
+- @.education_science.increase_science
+- @.education_science.structure
+- @.education_science.curriculum
+- @return: Do not enact any policies for now.
+- @easy_discard
+- @cancel_advisor_action
+
+@human_major
+on-arrival: curriculum_timer = 50; major_curriculum = "humanist"; greens_relation = greens_relation + (3 * (1 - dissent)); national_spd = national_spd + (4 * (1 - dissent)); education_science = education_science + 0.2
+go-to: .education_science.curriculum_minor
+title: Humanist curriculum
+subtitle: Arts, literature, history, and philosophy
+
+Our educational curriculum should be focused on the humanities, including arts, literature, history, and philosophy. Some criticize this curriculum as focusing too much on "useless" subjects, while others worry that the arts establishment is too closely tied to romantic nationalism.
+
+@human_minor
+view-if: (major_curriculum != "humanist")
+on-arrival: minor_curriculum = "humanist"; national_spd = national_spd + (3 * (1 - dissent)); greens_relation = greens_relation + (3 * (1 - dissent))
+title: Humanist curriculum
+subtitle: Arts, literature, history, and philosophy
+
+Our educational curriculum should be focused on the humanities, including arts, literature, history, and philosophy. Some criticize this curriculum as focusing too much on "useless" subjects, while others worry that the arts establishment is too closely tied to romantic nationalism.
+
+@increase_science
+choose-if: (economic_minister_party == "SPD")
+title: Increase funding for scientific research.
+unavailable-subtitle: This requires the Economic Ministry.
+
+Socialism has always stood for science and rationality. Despite the setbacks of the First World War, hyperinflation, and the politicized and reactionary attitudes of many academics, science in the German Republic is still the envy of the world. With a great expansion of funding, we hope to keep it that way, and expand on our achievements.
+
+- @.education_science.kwg
+- @.education_science.applied
+- @.education_science.medical
+- @.education_science.cut_funding
+- @.education_science.ed_menu: Do not increase research funding.
+- @cancel_advisor_action
+
+@kwg
+choose-if: (budget  >= 1)
+on-arrival: {!
+Q['budget'] = (Q['budget'] || 0) - 1;
+Q['science'] = (Q['science'] || 0) + 1;
+Q['kwg_research'] = (Q['kwg_research'] || 0) + 1;
+ if (((Q['economic_growth'] || 0) <= 8) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.3; } 
+Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['greens_relation'] = (Q['greens_relation'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+ if (((Q['unemployed'] || 0) >= 4) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 0.2; } 
+Q['west_relation'] = (Q['west_relation'] || 0) + 1;
+Q['science_funding'] = (Q['science_funding'] || 0) + 1;
+!}
+title: Fund the Kaiser Wilhelm Society for basic scientific research.
+subtitle: -1 budget
+
+The Kaiser Wilhelm Society is one of the most respected scientific research institutions in the world, with physicist Albert Einstein as its most famous employee. Our research program is to provide the Society with additional resources to hire and train scientists and conduct fundamental research, based on the scientists' own interests.
+
+@medical
+choose-if: (budget  >= 1)
+on-arrival: {!
+Q['budget'] = (Q['budget'] || 0) - 1;
+Q['science'] = (Q['science'] || 0) + 1;
+Q['medical_research'] = (Q['medical_research'] || 0) + 1;
+ if (((Q['economic_growth'] || 0) <= 8) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.4; } 
+Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+Q['greens_relation'] = (Q['greens_relation'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+ if (((Q['unemployed'] || 0) >= 4) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 0.2; } 
+Q['science_funding'] = (Q['science_funding'] || 0) + 1;
+!}
+title: Fund biomedical research at the hospitals and medical schools.
+subtitle: -1 budget
+
+Our research program focuses on medical research to improve the treatment of diseases and public health. [? {!
+return (((Q['change_sex'] || 0)) !== 0);
+!}: Some of our medical advancements include new methods for sex change surgery and hormone therapy for transsexual individuals. ?]
+
+@public_hs
+choose-if: (budget  >= 1)
+on-arrival: budget = budget - 1; public_hs = public_hs + 1; urban_spd = urban_spd + (6 * (1 - dissent)); national_spd = national_spd + (3 * (1 - dissent)); prussian_police_loyalty = prussian_police_loyalty + 0.04; education_science = education_science + 0.5; unemployed = unemployed - 0.2; economic_growth = economic_growth + 0.2; pro_republic = pro_republic + (4 * (1 - dissent))
+max-visits: 3
+count-visits-max: 3
+title: Increase educational opportunities for the working class by funding public high schools.
+subtitle: -1 budget
+
+We have funded more public secondary schools so that proletarian children may receive the same education as middle and upper-class children, and can be prepared for universities.
+
+@school_boards
+on-arrival: school_boards = school_boards + 1; urban_spd = urban_spd + (3 * (1 - dissent)); national_spd = national_spd + (3 * (1 - dissent)); national_spd = national_spd + (2 * (1 - dissent)); education_science = education_science + 0.2
+view-if: (school_boards =0)
+title: Create elected school boards to give local areas more control over education.
+
+We have created local elected school boards, and delegated some of the decision-making for local schools to them.
+
+@science_major
+on-arrival: curriculum_timer = 50; major_curriculum = "scientific"; education_science = education_science + 1; coalition_dissent = coalition_dissent + 1 if ((in_weimar_coalition ) != 0); z_relation = z_relation - 5; greens_relation = greens_relation + (4 * (1 - dissent)); die_linke_relation = die_linke_relation + (3 * (1 - dissent)); national_spd = national_spd + (3 * (1 - dissent)); urban_spd = urban_spd + (2 * (1 - dissent))
+go-to: .education_science.curriculum_minor
+title: Scientific curriculum
+subtitle: Modern science, mathematics, and technical skills
+
+Our educational system should reflect the modern age, and we should teach science and rational thinking. Religious conservatives tend to react negatively against this.
+
+@science_minor
+view-if: (major_curriculum != "scientific")
+on-arrival: minor_curriculum = "scientific"; education_science = education_science + 0.5; z_relation = z_relation - 3; greens_relation = greens_relation + (3 * (1 - dissent)); die_linke_relation = die_linke_relation + (2 * (1 - dissent)); national_spd = national_spd + (2 * (1 - dissent)); urban_spd = urban_spd + (2 * (1 - dissent))
+title: Scientific curriculum
+subtitle: Modern science, mathematics, and technical skills
+
+Our educational system should reflect the modern age, and we should teach science and rational thinking. Religious conservatives tend to react negatively against this.
+
+@secularize
+choose-if: budget >= 1
+view-if: (secularized =0)
+title: Support secular schools to end the religious dominance in education.
+subtitle: -1 budget
+unavailable-subtitle: -1 budget - requres a majority of parties to support secular schools.
+
+Are you sure about this? Coalition partners may oppose a rapid change to the school system.
+
+- @.education_science.secularize_2: Yes, do it.
+- @.education_science.ed_menu: No, do not touch religious education.
+- @cancel_advisor_action
+
+@secularize_2
+on-arrival: {! Q.secularized = 1; Q.budget = (Number(Q.budget) || 0) - 1; Q.education_science = (Number(Q.education_science) || 0) + 0.5; Q.government_trust = Math.max(0, (Number(Q.government_trust) || 0) - 2); if (window.partySystem && (Q.government_parties || []).indexOf('cdu') !== -1) window.partySystem.adjustRelation(Q, 'spd', 'cdu', -3); !}
+go-to: root
+subtitle: -1 Budget.
+
+The government has funded secular community schools to expand access to education while respecting families’ choices.
+
+[? {!
+return false;
+!}: Of course, the CDU/CSU is in revolt at this proposal, and have called for a vote of no confidence in our government. ?]
+
+@structure
+title: Change the structure and funding of education.
+
+Education in Germany has traditionally been organized on religious and class lines. Schools are often either Protestant or Catholic (or rarely Jewish), and religious classes are required in most mixed-denomination schools. In addition, the working class has at most eight years of public education in primary and middle schools, while the middle and upper classes have access to private schools and Gymnasiums that prepare students for universities. Thus, the universities tend to be dominated by conservatives and reactionaries, which has negative consequences for bureaucratic recruitment.
+
+- @.education_science.secularize
+- @.education_science.public_hs
+- @.education_science.school_boards
+- @.education_science.ed_menu: Do not change school funding or organization.
+- @cancel_advisor_action
+
+@trad_major
+on-arrival: {!
+Q['curriculum_timer'] = 50;
+Q['major_curriculum'] = "traditional";
+Q['fdp_relation'] = (Q['fdp_relation'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['z_relation'] = (Q['z_relation'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+Q['rural_spd'] = (Q['rural_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+ if (((Q['pacifism'] || 0) > 0) ) { Q['pacifism'] = (Q['pacifism'] || 0) - 1; } 
+Q['pro_republic'] = (Q['pro_republic'] || 0) - 5;
+Q['education_science'] = (Q['education_science'] || 0) + 0.2;
+!}
+go-to: .education_science.curriculum_minor
+title: Traditional curriculum
+subtitle: Classics, discipline, and nationalism
+
+The traditional curriculum had a focus on ancient history and language (particularly Latin and Greek), as well as rigid discipline and some level of militarism.
+
+@trad_minor
+view-if: (major_curriculum != "traditional")
+on-arrival: minor_curriculum = "traditional"; fdp_relation = fdp_relation + (2 * (1 - dissent)); z_relation = z_relation + (2 * (1 - dissent)); national_spd = national_spd + (2 * (1 - dissent)); rural_spd = rural_spd + (2 * (1 - dissent)); pro_republic = pro_republic - 3
+title: Traditional curriculum
+subtitle: Classics, discipline, and nationalism
+
+The traditional curriculum had a focus on ancient history and language (particularly Latin and Greek), as well as rigid discipline.
+
+@vocational_major
+on-arrival: curriculum_timer = 50; major_curriculum = "vocational"; fdp_relation = fdp_relation + (3 * (1 - dissent)); greens_relation = greens_relation + (3 * (1 - dissent)); urban_spd = urban_spd + (4 * (1 - dissent)); rural_spd = rural_spd + (2 * (1 - dissent)); national_spd = national_spd + (3 * (1 - dissent)); national_spd = national_spd - 1; unemployed = unemployed - 0.1; education_science = education_science + 0.5
+go-to: .education_science.curriculum_minor
+title: Vocational curriculum
+subtitle: Useful technical skills for future careers
+
+Education should be focused on providing a useful hands-on education, and teach the skills that will be most useful for students' future lives.
+
+@vocational_minor
+view-if: (major_curriculum != "vocational")
+on-arrival: minor_curriculum = "vocational"; education_science = education_science + 0.3; urban_spd = urban_spd + (3 * (1 - dissent)); national_spd = national_spd + (2 * (1 - dissent))
+title: Vocational curriculum
+subtitle: Useful technical skills for future careers
+
+Education should be focused on providing a useful hands-on education, and teach the skills that will be most useful for students' future lives.

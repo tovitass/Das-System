@@ -1,0 +1,87 @@
+is-hand: true
+new-page: true
+on-arrival: {!
+if (Q.advisor_action_timer <= 0) {
+    Q.pinnedCardsDescription = 'Advisors - an action is available.';
+} else if (Q.advisor_action_timer == 1) {
+    Q.pinnedCardsDescription = 'Advisors - next action available in 1 month.';
+} else {
+    Q.pinnedCardsDescription = 'Advisors - next action available in ' + Q.advisor_action_timer + ' months.';
+}
+var governmentMonthIndex = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); if (Q.spd_in_government) { if (Q.government_affairs_last_action_month == null || Q.government_affairs_last_action_month <= 0) { Q.government_affairs_last_action_month = governmentMonthIndex; } } else { Q.government_affairs_last_action_month = null; Q.government_affairs_last_event_month = 0; }
+Q.modern_union_future_eligible = window.partySystem.shouldShowUnionFuture(Q) ? 1 : 0;
+if (Q.modern_union_future_eligible) {
+  if (!Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = [];
+  if (Q.pending_event_queue.indexOf("union_future_conference") === -1) Q.pending_event_queue.push("union_future_conference");
+}
+!}
+max-cards: 3
+title: 
+
+A federal election is approaching. Prepare the SPD’s campaign and review the coalition’s record.
+
+- @.main.party
+- @.main.govt
+- @.main.crises: Crisis Management
+- #advisor
+
+@govt
+is-deck: true
+card-image: img/Gov_affairs.jpg
+title: Government Affairs
+
+- #govt_affairs
+
+@crises
+is-deck: true
+view-if: {!
+var currentIndex = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
+var activeCrises = Array.isArray(Q.active_crises) ? Q.active_crises : [];
+var resolvedCrises = Q.crisis_responses || {};
+return Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.spd_in_government) === 1 && activeCrises.some(function(crisis) {
+  if (!crisis || Number(crisis.expiresAt) < currentIndex) return false;
+  if (crisis.id === 'covid19') return !Q.covid_response_done;
+  return !resolvedCrises[crisis.id];
+});
+!}
+new-page: true
+card-image: img/Coalition Negotiations.jpg
+title: Crisis Management
+
+Active crisis cards are available here. Inactive or already-resolved crises remain visible but cannot be selected.
+
+- #crisis_deck
+
+@main_easy
+is-hand: true
+new-page: true
+title: Next month
+
+A federal election is approaching. Prepare the SPD’s campaign and review the coalition’s record.
+
+on-arrival: {!
+if (Q.advisor_action_timer <= 0) { Q.pinnedCardsDescription = 'Advisors - an action is available.'; } else if (Q.advisor_action_timer == 1) { Q.pinnedCardsDescription = 'Advisors - next action available in 1 month.'; } else { Q.pinnedCardsDescription = 'Advisors - next action available in ' + Q.advisor_action_timer + ' months.'; }
+var governmentMonthIndex = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); if (Q.spd_in_government) { if (Q.government_affairs_last_action_month == null || Q.government_affairs_last_action_month <= 0) { Q.government_affairs_last_action_month = governmentMonthIndex; } } else { Q.government_affairs_last_action_month = null; Q.government_affairs_last_event_month = 0; }
+Q.modern_union_future_eligible = window.partySystem.shouldShowUnionFuture(Q) ? 1 : 0;
+if (Q.modern_union_future_eligible) {
+  if (!Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = [];
+  if (Q.pending_event_queue.indexOf("union_future_conference") === -1) Q.pending_event_queue.push("union_future_conference");
+}
+!}
+max-cards: 3
+
+[? {!
+return ((Q.year || 0) === 2017 && (Q.month || 0) === 2);
+!}: The current bourgeois-right government has fallen. The next elections are slated for May of this year. ?]
+
+- @.main.party
+- @.main.govt
+- @.main.crises: Crisis Management
+- #advisor
+
+@party
+is-deck: true
+card-image: img/party_affairs.jpg
+title: Party Affairs
+
+- #party_affairs

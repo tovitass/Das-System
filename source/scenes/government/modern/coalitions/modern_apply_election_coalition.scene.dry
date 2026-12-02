@@ -1,0 +1,56 @@
+on-arrival: {! 
+var coalitionById = {
+  grand: {name: "Grand Coalition", parts: ["spd", "cdu", "csu"], chancellor: "Angela Merkel", party: "CDU", spd: 1},
+  deutschland: {name: "Deutschland Coalition", parts: ["cdu", "csu", "spd", "fdp"], chancellor: "Angela Merkel", party: "CDU", spd: 1},
+  kenya: {name: "Kenya Coalition", parts: ["cdu", "csu", "spd", "greens"], chancellor: "Angela Merkel", party: "CDU", spd: 1},
+  traffic: {name: "Traffic Light Coalition", parts: ["spd", "greens", "fdp"], chancellor: "Olaf Scholz", party: "SPD", spd: 1},
+  spd_greens: {name: "Red-Green Coalition", parts: ["spd", "greens"], chancellor: "Olaf Scholz", party: "SPD", spd: 1},
+  spd_linke: {name: "Red–Pink Coalition", parts: ["spd", "die_linke"], chancellor: "Olaf Scholz", party: "SPD", spd: 1},
+  left: {name: "Left Coalition", parts: ["spd", "greens", "die_linke"], chancellor: "Olaf Scholz", party: "SPD", spd: 1},
+  jamaica: {name: "Jamaica Coalition", parts: ["cdu", "csu", "greens", "fdp"], chancellor: "Angela Merkel", party: "CDU", spd: 0},
+  right: {name: "Right Coalition", parts: ["cdu", "csu", "afd"], chancellor: "Angela Merkel", party: "CDU", spd: 0},
+  bourgeoisie: {name: "Bourgeoisie Coalition", parts: ["fdp", "cdu", "csu", "afd"], chancellor: "Friedrich Merz", party: "CDU", spd: 0}
+};
+var id = Q.modern_selected_coalition;
+var coalition = coalitionById[id];
+if (coalition) {
+  Q.government_parties = coalition.parts.slice();
+  Q.modern_spd_coalition_has_partner = coalition.spd && coalition.parts.length > 1 ? 1 : 0;
+  Q.chancellor = coalition.chancellor;
+  Q.chancellor_party = coalition.party;
+  Q.government_type = coalition.name;
+  Q.spd_in_government = coalition.spd;
+  Q.spd_toleration = 0;
+  Q.in_grand_coalition = id === "grand" ? 1 : 0;
+  Q.in_weimar_coalition = 0;
+  Q.in_popular_front = id === "left" ? 1 : 0;
+  Q.in_left_front = id === "left" ? 1 : 0;
+  Q.in_minority_government = 0;
+  Q.spd_caretaker = 0;
+  Q.caretaker_party = null;
+  Q.caretaker_parties = [];
+  Q.government_formation_pending = 1;
+  Q.government_active = 1;
+  Q.spd_ministries_selected = [];
+  Q.government_toleration_parties = [];
+  Q.modern_election_flow = coalition.spd ? "ministries" : "formed";
+  if (id === "left") {
+    Q.pragmatists_dissent = (Number(Q.pragmatists_dissent) || 0) + 20;
+    Q.reformists_dissent = (Number(Q.reformists_dissent) || 0) + 20;
+    window.partySystem.adjustRelation(Q, "spd", "cdu", -25);
+    window.partySystem.adjustRelation(Q, "spd", "csu", -25);
+    window.partySystem.adjustRelation(Q, "spd", "fdp", -25);
+    if (!Q.left_coalition_formed_before) {
+      Q.party_rightwing = Q.party_rightwing || {};
+      ["fdp", "cdu", "csu"].forEach(function(party) {
+        Q.party_rightwing[party] = Math.min(100, (Number(Q.party_rightwing[party]) || 0) + 5);
+      });
+      Q.left_coalition_formed_before = 1;
+      if (window.partySystem.recalculateFirewall) window.partySystem.recalculateFirewall(Q);
+    }
+  }
+}
+!}
+go-to: modern_federal_election
+title: Apply coalition choice
+is-special: true

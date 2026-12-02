@@ -1,0 +1,12 @@
+go-to: modern_form_right
+choose-if: modern_can_form_right = 1
+view-if: show_non_spd_coalitions
+title: Form a Right Coalition
+subtitle: CDU/CSU + AfD
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.

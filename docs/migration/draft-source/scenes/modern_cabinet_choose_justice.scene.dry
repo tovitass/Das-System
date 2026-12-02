@@ -1,0 +1,49 @@
+title: Choose Justice Minister
+
+Choose which coalition party receives this portfolio.
+
+- @modern_cabinet_choose_justice.spd
+- @modern_cabinet_choose_justice.cdu
+- @modern_cabinet_choose_justice.greens
+- @modern_cabinet_choose_justice.fdp
+- @modern_cabinet_choose_justice.die_linke
+
+@cdu
+go-to: modern_cabinet_set_justice_cdu
+title: CDU/CSU
+
+@die_linke
+go-to: modern_cabinet_set_justice_die_linke
+title: Die Linke
+
+@fdp
+go-to: modern_cabinet_set_justice_fdp
+title: FDP
+
+@greens
+go-to: modern_cabinet_set_justice_greens
+title: Greens
+
+@spd
+go-to: modern_cabinet_set_justice_spd
+title: SPD
+
+@cdu
+go-to: modern_cabinet_set_justice_cdu
+title: CDU/CSU
+
+@die_linke
+go-to: modern_cabinet_set_justice_die_linke
+title: Die Linke
+
+@fdp
+go-to: modern_cabinet_set_justice_fdp
+title: FDP
+
+@greens
+go-to: modern_cabinet_set_justice_greens
+title: Greens
+
+@spd
+go-to: modern_cabinet_set_justice_spd
+title: SPD

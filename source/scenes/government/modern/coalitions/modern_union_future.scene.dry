@@ -1,0 +1,10 @@
+new-page: true
+tags: event
+view-if: false
+title: The Future of the Union
+
+Weak polling and the Union's political direction have reopened the question of whether the CDU and CSU should remain together. Their left-right score is the average of the CDU and CSU positions. A score of 70 marks the threshold for a potential Union-AfD coalition; relations above 60 are considered cooperative.
+
+- @.modern_union_future.status_quo: Maintain the status quo
+- @.modern_union_future.unify: Unify the CDU and CSU
+- @.modern_union_future.split: Split the Union

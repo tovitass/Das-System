@@ -1,0 +1,69 @@
+face-image: img/portraits/Heiko_Maas.png
+card-image: img/portraits/Heiko_Maas.png
+is-pinned-card: true
+tags: advisor pragmatists
+new-page: true
+view-if: (heiko_maas_advisor =1)
+title: Heiko Maas
+
+= Heiko Maas
+
+Heiko Maas advises on foreign policy, diplomacy, and Germany’s European partnerships.
+
+
+- @.heiko_maas.breitscheid_international
+- @.heiko_maas.breitscheid_foreign
+- @.heiko_maas.ministry_affairs: Foreign Affairs
+- @root: Return to main
+
+@breitscheid_foreign
+choose-if: (((advisor_action_timer  == 0)  and  ((spd_in_government ) != 0))  and  (foreign_minister_party == "SPD"))
+on-arrival: advisor_action_timer = 6; foreign_policy_timer = foreign_policy_timer - 8; last_advisor_action = 1
+title: Foreign Policy Advice
+subtitle: Heiko Maas sets a diplomatic priority as Foreign Minister.
+unavailable-subtitle: Requirements for this action have not been met.
+
+@breitscheid_international
+choose-if: (advisor_action_timer  == 0)
+on-arrival: advisor_action_timer = 6; international_relations_timer = international_relations_timer - 12; last_advisor_action = 1
+go-to: international_relations
+title: International Party Relations
+subtitle: Heiko Maas is one of our contacts with international socialist parties.
+unavailable-subtitle: Requirements for this action have not been met.
+
+@party_discipline
+choose-if: (advisor_action_timer =0)
+on-arrival: advisor_action_timer = 6; demsocs_dissent = demsocs_dissent - 5; demsocs_dissent = demsocs_dissent - 10; pragmatists_dissent = pragmatists_dissent - 10; reformists_dissent = reformists_dissent - 10; pragmatists_dissent = pragmatists_dissent - 5
+title: Party Discipline
+subtitle: Reduce dissent across the party.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have enforced party discipline to reduce dissent across all factions.
+
+@snap_election
+choose-if: ((advisor_action_timer  == 0)  and  (chancellor == "Heiko Maas"))
+on-arrival: {!
+Q['advisor_action_timer'] = 6;
+ if (((Q['next_election_time'] || 0) > ((Q['time'] || 0) + 3)) ) { Q['next_election_time'] = ((Q['time'] || 0) + 3); } 
+ if (((Q['next_election_time'] || 0) >= ((Q['time'] || 0) + 3)) ) { Q['next_election_month'] = ((Q['month'] || 0) + 3); } 
+ if (((Q['next_election_time'] || 0) >= ((Q['time'] || 0) + 3)) ) { Q['next_election_year'] = (Q['year'] || 0); } 
+ if (((Q['next_election_month'] || 0) > 12) ) { Q['next_election_year'] = (Q['next_election_year'] || 0) + 1; } 
+ if (((Q['next_election_month'] || 0) > 12) ) { Q['next_election_month'] = (Q['next_election_month'] || 0) - 12; }
+!}
+title: Snap Election
+subtitle: Call a snap election.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have called for new elections, set for [+ {!
+return (Q['next_election_month'] || 0);
+!} +] [+ {!
+return (Q['next_election_year'] || 0);
+!} +].
+
+@ministry_affairs
+choose-if: (foreign_minister_party == "SPD")
+unavailable-subtitle: We don't have the Foreign Ministry.
+go-to: foreign_policy
+title: Foreign Affairs
+subtitle: Open the ministry
+

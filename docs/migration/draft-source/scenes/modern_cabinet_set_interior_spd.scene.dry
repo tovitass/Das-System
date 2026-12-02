@@ -1,0 +1,7 @@
+on-arrival: {!
+Q.interior_minister_party="SPD"; Q.interior_minister="SPD Minister";
+!}
+go-to: modern_cabinet_formation
+title: SPD minister appointed
+
+SPD will hold Interior.

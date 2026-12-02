@@ -1,0 +1,16 @@
+tags: event
+priority: 3
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2030 and month = 12)
+max-visits: 1
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2030_end"; });
+!}
+new-page: true
+go-to: game_over_2030
+count-visits-max: 1
+title: A New Chapter for German Social Democracy
+subtitle: The campaign reaches its 2030 review
+
+= A New Chapter for German Social Democracy
+
+Germany’s democratic future remains open. The choices made since 2017 have shaped the SPD, its coalition partners, and the strength of democratic institutions. The work now is to turn social justice, climate action, and security into a credible programme that can win public trust.

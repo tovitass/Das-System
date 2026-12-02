@@ -1,0 +1,13 @@
+on-arrival: {! 
+window.electionSystem.scheduleEarlyElection(Q, 3);
+window.electionSystem.installCaretaker(Q);
+Q.government_trust = Math.max(0, (Number(Q.government_trust) || 60) - 8);
+Q.political_polarization = Math.min(100, (Number(Q.political_polarization) || 25) + 5);
+Q.government_formation_pending = 0;
+Q.modern_election_flow = "coalitions";
+Q.modern_selected_coalition = null;
+Q.government_formed_summary_time = Number(Q.time) || 0;
+!}
+go-to: modern_government_return
+title: Call another federal election
+is-special: true

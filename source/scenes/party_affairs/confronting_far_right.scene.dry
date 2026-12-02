@@ -1,0 +1,68 @@
+new-page: true
+is-card: true
+view-if: (((((afd_r  >= 10)  and  (far_right_urgency  > 1)))  and  (confronting_far_right_timer  == 0))  and  (iron_front_formed  == 0))
+on-arrival: confronting_far_right_seen = confronting_far_right_seen + 1; confronting_far_right_timer = 5; month_actions = month_actions + 1
+tags: party_affairs antifascism
+title: Countering Far-Right Extremism
+
+= Countering Far-Right Extremism
+
+Protect targeted communities and democratic institutions while addressing far-right recruitment, intimidation, and political violence.
+
+- @.confronting_far_right.not_a_big_deal: Monitor the threat and avoid unnecessary escalation
+- @.confronting_far_right.major_crisis: Respond decisively to organized political violence
+- @.confronting_far_right.iron_front: Build a broad democratic alliance against far-right extremism
+- @easy_discard: Set this issue aside for now
+
+@all
+go-to: .confronting_far_right.if_end
+
+@anti
+go-to: .confronting_far_right.if_end
+
+@if_end
+
+The Iron Front has given a new energy to our party.
+
+@iron_front
+view-if: ((far_right_urgency  >= 3)  and  (iron_front_formed  == 0))
+on-arrival: iron_front_formed = 1; radicalization = radicalization + 1; far_right_urgency = far_right_urgency + 1; urban_spd = urban_spd + (5 * (1 - dissent)); pro_republic = pro_republic + (5 * (1 - dissent)); demsocs_dissent = demsocs_dissent - 8; pragmatists_dissent = pragmatists_dissent - 10; pragmatists_strength = pragmatists_strength + 5
+achievement: eiserne_front
+title: Defend Democracy Against Extremism
+subtitle: Build a peaceful alliance against authoritarianism and political violence.
+
+The far-right extremist threat can no longer be ignored. We must build a new organization to confront them - the Iron Front - consisting of the SPD, the ADGB trade union federation, and the *democratic civic network Schwarz-Rot-Gold*. We have a new symbol - the Three Arrows, pointing down towards the left.
+
+What do the three arrows stand for?
+
+- @.confronting_far_right.unity: Unity, Activity, and Discipline.
+- @.confronting_far_right.anti: Opposition to Fascism, Stalinism, and Monarchism.
+- @.confronting_far_right.orgs: The SPD, ADGB, and democratic civic network.
+- @.confronting_far_right.all: All of the above.
+
+@major_crisis
+view-if: (far_right_urgency  < 5)
+on-arrival: far_right_urgency = far_right_urgency + 1; pragmatists_dissent = pragmatists_dissent - 5; pragmatists_strength = pragmatists_strength + 5
+
+The far-right extremist are one of the foremost threats to the German republic. However, we are still formulating a strategy to confront them, and still trying to build up consensus within our party for action. Check back on this later.
+
+@not_a_big_deal
+on-arrival: far_right_urgency = far_right_urgency - 1; demsocs_dissent = demsocs_dissent + 5; pragmatists_dissent = pragmatists_dissent + 15
+view-if: (((mierendorff_advisor =0)  and  (leber_advisor =0))  and  (schumacher_advisor =0))
+
+The far-right extremist are just another far-right movement that will die of its own contradictions sooner or later; we do not need to build a specific policy to combat them.
+
+@orgs
+go-to: .confronting_far_right.if_end
+
+@unity
+go-to: .confronting_far_right.if_end
+
+@wtb
+view-if: (wtb_adopted  == 1)
+go-to: .confronting_far_right.if_end
+
+@economic_crisis
+view-if: ((economic_plan  == 0)  and  (black_thursday_seen  == 1))
+go-to: crisis_program
+title: We must address the economic crisis first.

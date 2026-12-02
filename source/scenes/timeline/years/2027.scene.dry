@@ -1,0 +1,12 @@
+tags: event
+priority: 2
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2027 and month = 1)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2027"; });
+!}
+title: 2027 — Delivering on the Coalition’s Promises
+subtitle: A governing programme meets the pressures of daily life
+
+The government enters a demanding year. Household costs, secure work, public services, migration, climate policy, and European security all shape the political debate. The SPD must show what it can achieve in government while keeping its coalition together and rebuilding public trust.

@@ -1,0 +1,108 @@
+new-page: true
+is-card: true
+card-image: img/straßenpolitik.jpg
+tags: party_affairs
+view-if: ((historical_mode  = 0)  and  (street_organising_timer  <= 0))
+on-arrival: {!
+Q['month_actions'] = (Q['month_actions'] || 0) + 1; Q['street_organising_timer'] = 6;
+!}
+count-visits-max: 10
+max-visits: 10
+title: Street Politics
+
+= Street Politics
+
+Build peaceful community networks, support people facing intimidation, and organize inclusive counter-protests and civic events.
+
+- @street_organising.union_network: Organize union and community networks
+- @street_organising.counter_rallies: Coordinate peaceful counter-protests
+- @street_organising.radical_activists: Support inclusive, non-violent civic participation
+- @street_organising.security_dialogue: Coordinate with public-safety agencies while protecting civil liberties
+- @easy_discard: Set this issue aside for now
+- @cancel_advisor_action: Cancel
+
+@counter_rallies
+on-arrival: {!
+Q.resources = Math.max(0, (Q.resources || 0) - 1); var counterCapacity = 2 + Math.floor((Q.grassroots_mobilization || 0) / 12); Q.right_wing_agitation = Math.max(0, (Q.right_wing_agitation || 0) - counterCapacity); Q.grassroots_mobilization = Math.max(0, (Q.grassroots_mobilization || 0) - 2); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1);
+!}
+title: Coordinate peaceful counter-protests
+
+Our organizers can challenge far-right rallies most effectively when the wider grassroots network is already strong. The effort takes a small toll on volunteer capacity.
+
+@radical_activists
+on-arrival: {!
+Q.resources = Math.max(0, (Q.resources || 0) - 1); Q.left_wing_militancy = Math.min(100, (Q.left_wing_militancy || 0) + 15); Q.right_wing_agitation = Math.max(0, (Q.right_wing_agitation || 0) - 6); var oldFocus = Number(Q.verfassungsschutz_focus) || 0; Q.verfassungsschutz_focus = Math.max(-100, oldFocus - 12); window.partySystem.updatePoliceLoyaltyForFocus(Q, Q.verfassungsschutz_focus - oldFocus); if (Q.spd_in_government) Q.coalition_dissent = (Q.coalition_dissent || 0) + 1; Q.political_polarization = Math.min(100, (Number(Q.political_polarization) || 25) + 6);
+!}
+max-visits: 2
+count-visits-max: 2
+title: Empower radical activists
+
+Militant direct action disrupts far-right organizing, but increases scrutiny of the left and risks backlash from moderate voters and coalition partners.
+
+@security_dialogue
+choose-if: (resources  > 0)
+on-arrival: {!
+Q.resources = Math.max(0, (Q.resources || 0) - 1); var securityShift = Q.interior_minister_party === 'SPD' ? 24 : ((Q.interior_minister_party === 'CDU' || Q.interior_minister_party === 'CSU') ? 14 : 18); var oldFocus = Number(Q.verfassungsschutz_focus) || 0; Q.verfassungsschutz_focus = Math.min(100, oldFocus + securityShift); window.partySystem.updatePoliceLoyaltyForFocus(Q, Q.verfassungsschutz_focus - oldFocus); Q.right_wing_agitation = Math.max(0, (Q.right_wing_agitation || 0) - Math.floor(securityShift / 6)); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1);
+!}
+go-to: reichsbanner.homosexual if ((((trans_rights ) != 0)  or  ((repealed_175 ) != 0))  or  ((reformed_183 ) != 0))
+max-visits: 1
+achievement: women_democratic civic network
+count-visits-max: 1
+title: Build police and Verfassungsschutz relationships
+subtitle: -1 resources - This might cause a backlash from existing members.
+
+The Interior Ministry’s cooperation shapes how strongly security institutions focus on far-right networks. The current cabinet limits how far the SPD can shift that focus.
+
+@union_network
+choose-if: (resources  >= rb_militarization_cost )
+on-arrival: {!
+Q.resources = Math.max(0, (Q.resources || 0) - 1); Q.grassroots_mobilization = Math.min(100, (Q.grassroots_mobilization || 0) + 12); Q.left_wing_militancy = Math.max(0, (Q.left_wing_militancy || 0) - 2); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 2);
+!}
+title: Organize labor union and civic networks
+subtitle: {'content': ['-', {'type': 'insert', 'insert': 0}, ' resources'], 'stateDependencies': [{'type': 'insert', 'fn': {'$code': "return (Q['rb_militarization_cost'] || 0);"}}]}
+unavailable-subtitle: {'content': ['Not enough resources (', {'type': 'insert', 'insert': 0}, ' needed).'], 'stateDependencies': [{'type': 'insert', 'fn': {'$code': "return (Q['rb_militarization_cost'] || 0);"}}]}
+
+A stronger network of unions and civic groups makes it easier to turn people out for peaceful democratic action.
+
+@counter_rallies
+on-arrival: {!
+Q.resources = Math.max(0, (Q.resources || 0) - 1); var counterCapacity = 2 + Math.floor((Q.grassroots_mobilization || 0) / 12); Q.right_wing_agitation = Math.max(0, (Q.right_wing_agitation || 0) - counterCapacity); Q.grassroots_mobilization = Math.max(0, (Q.grassroots_mobilization || 0) - 2); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1);
+!}
+title: Coordinate peaceful counter-protests
+
+Our organizers can challenge far-right rallies most effectively when the wider grassroots network is already strong. The effort takes a small toll on volunteer capacity.
+
+@radical_activists
+on-arrival: {!
+Q.resources = Math.max(0, (Q.resources || 0) - 1); Q.left_wing_militancy = Math.min(100, (Q.left_wing_militancy || 0) + 15); Q.right_wing_agitation = Math.max(0, (Q.right_wing_agitation || 0) - 6); var oldFocus = Number(Q.verfassungsschutz_focus) || 0; Q.verfassungsschutz_focus = Math.max(-100, oldFocus - 12); window.partySystem.updatePoliceLoyaltyForFocus(Q, Q.verfassungsschutz_focus - oldFocus); if (Q.spd_in_government) Q.coalition_dissent = (Q.coalition_dissent || 0) + 1; Q.political_polarization = Math.min(100, (Number(Q.political_polarization) || 25) + 6);
+!}
+max-visits: 2
+count-visits-max: 2
+title: Empower radical activists
+
+Militant direct action disrupts far-right organizing, but increases scrutiny of the left and risks backlash from moderate voters and coalition partners.
+
+@security_dialogue
+choose-if: (resources  > 0)
+on-arrival: {!
+Q.resources = Math.max(0, (Q.resources || 0) - 1); var securityShift = Q.interior_minister_party === 'SPD' ? 24 : ((Q.interior_minister_party === 'CDU' || Q.interior_minister_party === 'CSU') ? 14 : 18); var oldFocus = Number(Q.verfassungsschutz_focus) || 0; Q.verfassungsschutz_focus = Math.min(100, oldFocus + securityShift); window.partySystem.updatePoliceLoyaltyForFocus(Q, Q.verfassungsschutz_focus - oldFocus); Q.right_wing_agitation = Math.max(0, (Q.right_wing_agitation || 0) - Math.floor(securityShift / 6)); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1);
+!}
+go-to: reichsbanner.homosexual if ((((trans_rights ) != 0)  or  ((repealed_175 ) != 0))  or  ((reformed_183 ) != 0))
+max-visits: 1
+achievement: women_democratic civic network
+count-visits-max: 1
+title: Build police and Verfassungsschutz relationships
+subtitle: -1 resources - This might cause a backlash from existing members.
+
+The Interior Ministry’s cooperation shapes how strongly security institutions focus on far-right networks. The current cabinet limits how far the SPD can shift that focus.
+
+@union_network
+choose-if: (resources  >= rb_militarization_cost )
+on-arrival: {!
+Q.resources = Math.max(0, (Q.resources || 0) - 1); Q.grassroots_mobilization = Math.min(100, (Q.grassroots_mobilization || 0) + 12); Q.left_wing_militancy = Math.max(0, (Q.left_wing_militancy || 0) - 2); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 2);
+!}
+title: Organize labor union and civic networks
+subtitle: {'content': ['-', {'type': 'insert', 'insert': 0}, ' resources'], 'stateDependencies': [{'type': 'insert', 'fn': {'$code': "return (Q['rb_militarization_cost'] || 0);"}}]}
+unavailable-subtitle: {'content': ['Not enough resources (', {'type': 'insert', 'insert': 0}, ' needed).'], 'stateDependencies': [{'type': 'insert', 'fn': {'$code': "return (Q['rb_militarization_cost'] || 0);"}}]}
+
+A stronger network of unions and civic groups makes it easier to turn people out for peaceful democratic action.

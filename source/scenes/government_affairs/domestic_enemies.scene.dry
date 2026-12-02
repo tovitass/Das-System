@@ -1,0 +1,117 @@
+on-arrival: month_actions += 1
+view-if: ((spd_in_government =1)  and  (interior_minister_party == "SPD"))
+title: Investigating Violent Extremism
+
+= Investigating Violent Extremism
+
+With responsibility for public safety, the government can investigate organizations that promote political violence, while protecting civil liberties, free association, and due process.
+
+- @.domestic_enemies.ban_sa: Restrict a violent extremist organization through due process.
+- @.domestic_enemies.unban_sa: Review restrictions on an extremist organization.
+- @.domestic_enemies.persecute_sa: Investigate violent extremist organizers under the law.
+- @.domestic_enemies.ban_sh: Restrict a far-right extremist organization through due process.
+- @.domestic_enemies.unban_sh: Review restrictions on a far-right extremist organization.
+- @.domestic_enemies.persecute_sh: Investigate far-right organizers under the law.
+- @.domestic_enemies.ban_rfb: Restrict an organization promoting political violence through due process.
+- @.domestic_enemies.unban_rfb: Review restrictions on the organization.
+- @.domestic_enemies.persecute_rfb: Investigate its organizers under the law.
+- @root: Take no action for now.
+
+@ban_rfb
+view-if: ((communist_coalition  < 3)  and  (rfb_banned =0))
+on-arrival: {!
+Q['die_linke_relation'] = (Q['die_linke_relation'] || 0) - 15;
+Q['rfb_strength'] = (Q['rfb_strength'] || 0) - 50;
+Q['rfb_banned'] = 1;
+Q['communist_coalition'] = (Q['communist_coalition'] || 0) - 1;
+Q['z_relation'] = (Q['z_relation'] || 0) + 5;
+Q['fdp_relation'] = (Q['fdp_relation'] || 0) + 5;
+Q['prussian_police_loyalty'] = (Q['prussian_police_loyalty'] || 0) + 0.1;
+Q['interior_police_loyalty'] = (Q['interior_police_loyalty'] || 0) + 0.1;
+Q['die_linke_coalition_dissent'] = (Q['die_linke_coalition_dissent'] || 0) + 2;
+ if ((((Q['coalition_dissent'] || 0) > 0) && ((Q['n_rfb_banned'] || 0)===0)) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) - 1; } 
+Q['n_rfb_banned'] = (Q['n_rfb_banned'] || 0) + 1;
+!}
+
+The ban is enthusiastically carried out by the police, perhaps too enthusiastically. The left-wing groups take this as one more reason why the Socialists are traitors to the left. However, the moderate and center-right parties approve, as do the police.
+
+@ban_sa
+view-if: ((far_right_urgency  >= 3)  and  (sa_banned  == 0))
+on-arrival: sa_strength = sa_strength * 0.85; sa_strength = sa_strength * 0.7 if (interior_police_loyalty  >= 0.7); sa_banned = 1; fdp_relation = fdp_relation - 3; prussian_police_loyalty = prussian_police_loyalty - 0.05; interior_police_loyalty = interior_police_loyalty - 0.05; sa_militancy = sa_militancy - 0.05; sa_ban_timer = 6
+
+The investigation finds that violent extremist organizers have supporters inside parts of the police and public administration. This weakens public trust and makes enforcement difficult. Restrictions must be applied fairly and subject to independent oversight.
+
+@ban_sh
+on-arrival: sh_strength = sh_strength * 0.85; sh_strength = sh_strength * 0.7 if (interior_police_loyalty  >= 0.7); sh_banned = 1; fdp_relation = fdp_relation - 5; prussian_police_loyalty = prussian_police_loyalty - 0.1; interior_police_loyalty = interior_police_loyalty - 0.05; coalition_dissent = coalition_dissent + 1 if (((spd_in_government =1)  and  (in_grand_coalition =1))  and  (president == "Hindenburg")); sh_ban_timer = 6
+view-if: (sh_banned  == 0)
+
+[? {!
+return (Q['president'] == "Hindenburg");
+!}: Banning the far-right nationalist group weakens our relationship with Federal President, as well as the political right and the police.  ?][? {!
+return (Q['president'] != "Hindenburg");
+!}: Banning the far-right nationalist group weakens our relationship with the political right and the police.  ?] [? {!
+return ((((Q['spd_in_government'] || 0)===1) && ((Q['in_grand_coalition'] || 0)===1)) && (Q['president'] == "Hindenburg"));
+!}: It also weakens our coalition due to the influence of Federal President on the right wing of our coalition.  ?] In addition, the far-right nationalist group still operates out of public sight.
+
+@persecute_rfb
+view-if: (rfb_banned =1)
+on-arrival: {!
+Q['rfb_strength'] = (Q['rfb_strength'] || 0) * 0.7;
+Q['rfb_militancy'] = (Q['rfb_militancy'] || 0) - 0.05;
+Q['die_linke_relation'] = (Q['die_linke_relation'] || 0) - 10;
+Q['die_linke_coalition_dissent'] = (Q['die_linke_coalition_dissent'] || 0) + 1;
+Q['z_relation'] = (Q['z_relation'] || 0) + 5;
+Q['fdp_relation'] = (Q['fdp_relation'] || 0) + 5;
+Q['prussian_police_loyalty'] = (Q['prussian_police_loyalty'] || 0) + 0.1;
+Q['interior_police_loyalty'] = (Q['interior_police_loyalty'] || 0) + 0.1;
+ if ((((Q['coalition_dissent'] || 0) > 0) && ((Q['n_rfb_persecuted'] || 0)===0)) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) - 1; } 
+Q['n_rfb_persecuted'] = (Q['n_rfb_persecuted'] || 0) + 1;
+!}
+title: Further persecute the left-wing extremist network.
+
+We have arrested more of the left-wing extremist network's leaders and confiscated their weapons.
+
+@persecute_sa
+view-if: (sa_banned =1)
+choose-if: ((judicial_reform  >= 3)  and  (interior_police_loyalty  >= 0.7))
+on-arrival: sa_strength = sa_strength * 0.7; sa_militancy = sa_militancy - 0.05
+title: Investigate Violent Extremist Organizers
+subtitle: Investigate organizers suspected of planning political violence, with due process.
+unavailable-subtitle: The judiciary would not allow this. 
+
+ 
+
+The police are too disloyal to be trusted with this.
+
+Authorities have investigated additional organizers suspected of planning political violence, following due process and independent review.
+
+@persecute_sh
+view-if: (sh_banned =1)
+choose-if: ((judicial_reform  >= 4)  and  (interior_police_loyalty  >= 0.7))
+on-arrival: sh_strength = sh_strength * 0.7; sh_militancy = sh_militancy - 0.05; fdp_relation = fdp_relation - 5; prussian_police_loyalty = prussian_police_loyalty - 0.1; interior_police_loyalty = interior_police_loyalty - 0.05; coalition_dissent = coalition_dissent + 1 if (((spd_in_government =1)  and  (in_grand_coalition =1))  and  (president == "Hindenburg"))
+title: Further persecute the far-right nationalist group.
+unavailable-subtitle: The judiciary would not allow this. 
+
+ 
+
+The police are too disloyal to be trusted with this.
+
+We have arrested more of the far-right nationalist group's leaders and confiscated their weapons.
+
+@unban_rfb
+view-if: (rfb_banned =1)
+on-arrival: rfb_banned = 0; die_linke_relation = die_linke_relation + 5; rfb_strength = rfb_strength + 50; prussian_police_loyalty = prussian_police_loyalty - 0.05; interior_police_loyalty = interior_police_loyalty - 0.05
+
+The left-wing left-wing extremist network is no longer banned.
+
+@unban_sa
+view-if: (sa_banned =1)
+on-arrival: sa_banned = 0; sa_strength = sa_strength + 100; sa_militancy = sa_militancy + 0.05
+
+Restrictions on the organization have ended. The government will monitor any credible threat of political violence while protecting lawful speech and association.
+
+@unban_sh
+view-if: (sh_banned =1)
+on-arrival: sh_banned = 0; sh_strength = sh_strength + 100
+
+The far-right nationalist group is no longer banned.

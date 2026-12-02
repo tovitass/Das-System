@@ -1,0 +1,9 @@
+title: Choose Justice Minister
+
+Choose which coalition party receives this portfolio.
+
+- @.modern_cabinet_choose_justice.spd
+- @.modern_cabinet_choose_justice.cdu
+- @.modern_cabinet_choose_justice.greens
+- @.modern_cabinet_choose_justice.fdp
+- @.modern_cabinet_choose_justice.die_linke

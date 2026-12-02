@@ -1,0 +1,325 @@
+new-page: true
+is-special: true
+go-to: .library.menu
+title: Library
+
+@menu
+title: Library
+new-page: true
+
+= Library
+
+Choose between political lore and a spoiler-free explanation of the game systems.
+
+- @.library.lore: Lore
+- @.library.gameplay: How the game works
+- @backSpecialScene: Return to the game
+
+@lore
+title: Lore
+new-page: true
+
+= Lore
+
+Background knowledge about Germany and the modern German political system.
+
+- @.library.germany: Germany
+- @.library.constitution: Federal institutions
+- @.library.elections_lore: Elections and the 5% threshold
+- @.library.parties: German parties
+- @.library.spd_factions: SPD factions
+- @.library.government_lore: Government and coalition politics
+- @.library.modern_history: Germany from 2017 onward
+- @.library.menu: Back to the Library
+
+@germany
+title: Germany
+new-page: true
+
+= Germany
+
+Germany is a federal parliamentary republic in Central Europe. Its capital is Berlin, and it is divided into sixteen Länder (states). The Länder are responsible for important areas such as education, policing, cultural policy, and much of the administration of federal law.
+
+Germany's population is diverse, with major differences between regions, cities and rural areas, age groups, social classes, and the eastern and western parts of the country.
+
+The Federal Republic is a founding member of the European Union and is one of its largest economies. Germany is a member of NATO and plays an influential role in European and international affairs.
+
+- @.library.lore: Back to Lore
+
+@constitution
+title: Federal Institutions
+new-page: true
+
+= Federal Institutions
+
+The **Bundestag** is Germany's parliament. It makes federal laws, scrutinizes the government, approves the federal budget, and elects the Federal Chancellor. The Federal Chancellor leads the federal government and proposes cabinet ministers.
+
+The **Federal President** is the head of state. The office is largely ceremonial: the President represents Germany, formally appoints and dismisses officials, and has constitutional reserve powers.
+
+The **Federal Council** represents the sixteen Länder at the federal level. Its approval is required for some legislation, particularly laws that affect state competences or administration.
+
+Germany's federal structure means that national, state, and local governments share responsibility. Elections and policy-making do not take place only in Berlin.
+
+- @.library.lore: Back to Lore
+
+@elections_lore
+title: Elections and the 5% Threshold
+new-page: true
+
+= Elections and the 5% Threshold
+
+Voters elect the Bundestag through a mixed-member proportional system. Each voter has two votes: one for a constituency candidate and one for a party list.
+
+The party-list vote is the main basis for the party composition of the Bundestag. Parties normally need at least five percent of the national second-vote share to receive list seats. German law also provides an exception for parties that win at least three constituency seats.
+
+The **5% threshold** is intended to prevent extreme fragmentation in the Bundestag and make stable parliamentary majorities easier to form. It can nevertheless exclude parties with significant regional or local support.
+
+The Bundestag does not have a fixed simple majority unless the total number of seats is known. A government must ordinarily command a majority of members for major decisions and must maintain support in parliament.
+
+- @.library.lore: Back to Lore
+
+@parties
+title: German Parties
+new-page: true
+
+= German Parties
+
+**SPD** - the Social Democratic Party of Germany, traditionally associated with social justice, workers, collective bargaining, the welfare state, and democratic socialism.
+
+**CDU** - the centre-right Christian Democratic Union, strong across most of Germany outside Bavaria.
+
+**CSU** - the Christian Social Union, the CDU's sister party and a Bavarian party that does not compete outside Bavaria.
+
+**Greens** - a progressive party emphasizing environmental protection, civil rights, European cooperation, and a socially fair transition.
+
+**FDP** - the liberal Free Democratic Party, associated with personal freedom, civil rights, market economics, and fiscal responsibility.
+
+**Die Linke** - a left-wing party associated with social welfare, economic democracy, peace, and opposition to social inequality.
+
+**AfD** - a right-wing to far-right party associated with national-conservative, anti-EU, and anti-immigration positions.
+
+The CDU and CSU normally act together in the Bundestag as the **Union**. The CSU traditionally receives one or more federal ministries in governments formed with the Union.
+
+- @.library.lore: Back to Lore
+
+@spd_factions
+title: SPD Factions
+new-page: true
+
+= SPD Factions
+
+The SPD contains organized currents of opinion that influence policy and leadership. This game represents three of them.
+
+**Parlamentarische Linke (DemSocs)** favors stronger social protections, public investment, worker participation, economic democracy, and a clearly social-democratic course.
+
+**Netzwerk Berlin (Reformists)** is associated with policy modernization, progressive reforms, education, and building broader coalition partnerships.
+
+**Seeheimer Kreis (Pragmatists)** emphasizes governing credibility, public trust, economic responsibility, and workable agreements with coalition partners.
+
+These factions are not rigid blocks, and individual SPD members may move between or outside these currents. Their strength and satisfaction can affect policy choices and the party's ability to cooperate.
+
+- @.library.lore: Back to Lore
+
+@government_lore
+title: Government and Coalition Politics
+new-page: true
+
+= Government and Coalition Politics
+
+After a federal election, the President appoints a Chancellor candidate and the Bundestag must confirm the Chancellor. Coalition negotiations determine who will govern and how cabinet ministries are divided.
+
+Common coalition patterns include:
+
+**Grand coalition** - SPD and CDU/CSU.
+
+**Traffic-light coalition** - SPD, Greens, and FDP.
+
+**Jamaica coalition** - CDU/CSU, Greens, and FDP.
+
+**Kenya coalition** - CDU/CSU, SPD, and Greens.
+
+**Red-Green coalition** - SPD and Greens.
+
+**Minority or tolerated government** - a government that lacks an outright coalition majority and depends on outside support or abstentions.
+
+Cabinet positions are allocated through negotiation. Coalition partners seek to divide responsibility between finance, foreign policy, justice, social affairs, economic policy, and the other federal ministries.
+
+- @.library.lore: Back to Lore
+
+@modern_history
+title: Germany from 2017 onward
+new-page: true
+
+= Germany from 2017 onward
+
+Angela Merkel led the CDU/CSU and served as Chancellor from 2005 until 2021. The 2017 federal election produced difficult coalition negotiations, eventually resulting in a renewed CDU/CSU-SPD grand coalition.
+
+The period that follows includes the 2019 European elections, the rise of the Greens in public polling, the COVID-19 pandemic, the 2021 federal election, the end of the Merkel era, and major challenges in European and international politics.
+
+This scenario is set after 2017 and represents an alternate course of events. The guide describes real-world institutions and starting conditions without revealing future developments or outcomes from a playthrough.
+
+- @.library.lore: Back to Lore
+
+@gameplay
+title: How the game works
+new-page: true
+
+= How the Game Works
+
+These explanations cover interfaces and systems without revealing future events or scenario outcomes.
+
+- @.library.turns: Turns, cards, and actions
+- @.library.resources: Resources and dues
+- @.library.polling: Public support and polling
+- @.library.party_mechanics: Party strength and faction dissent
+- @.library.advisors: Advisors and card timing
+- @.library.relationships: Relations and coalition dissent
+- @.library.government_mechanics: Government and cabinet ministries
+- @.library.elections_mechanics: Elections and coalition formation
+- @.library.status_mechanics: Status, economy, and crises
+- @.library.difficulty_mechanics: Difficulty and campaign settings
+- @.library.menu: Back to the Library
+
+@turns
+title: Turns, cards, and actions
+new-page: true
+
+= Turns, Cards, and Actions
+
+The campaign advances in monthly turns. Each turn presents a hand of political cards representing actions, problems, or opportunities.
+
+Playing a card usually performs one action and may advance action counters or reduce available actions for the month. Information can also arrive between cards; a turn does not always mean that only one decision has occurred.
+
+Some cards belong to party affairs, government affairs, advisor actions, or special events. Cards may be limited by cooldowns, prerequisites, your position in government or opposition, or faction and coalition conditions.
+
+- @.library.gameplay: Back to How the Game Works
+
+@resources
+title: Resources and dues
+new-page: true
+
+= Resources and Dues
+
+Party resources are spent on organizing, campaigning, and strengthening the party apparatus. The exact cost and benefit of an action appear as part of that action.
+
+Dues and regular party income provide recurring resources. Fundraising actions can strengthen finances but may have political costs or restrictions.
+
+High costs can prevent an action from appearing or being usable. Managing resources is important when several demands compete for attention.
+
+- @.library.gameplay: Back to How the Game Works
+
+@polling
+title: Public support and polling
+new-page: true
+
+= Public Support and Polling
+
+The SPD's support is shown as party support across national polling, regions, cities and rural areas, and demographic groups. No single result is guaranteed: policy choices, campaigns, crises, and competing-party actions influence support.
+
+An election forecast uses polling and turnout assumptions to estimate seats. Polling changes before an election can shift the composition of possible governments.
+
+The 5% threshold applies when projected seats are allocated. Parties below the threshold receive no standard list seats in the modern election system.
+
+- @.library.gameplay: Back to How the Game Works
+
+@party_mechanics
+title: Party strength and faction dissent
+new-page: true
+
+= Party Strength and Faction Dissent
+
+The three SPD factions have separate **strength** and **dissent** values.
+
+Strength indicates how influential a faction is inside the party. Dissent indicates how dissatisfied its members are with party policy or leadership.
+
+Policy choices can increase or decrease both values. Raising one faction's influence may reduce or aggravate another faction. Very high dissent can trigger internal crises and reduce unity.
+
+Faction strength can unlock or restrict policy and coalition choices. Faction dissent can affect internal discipline and the effectiveness of party actions.
+
+- @.library.gameplay: Back to How the Game Works
+
+@advisors
+title: Advisors and card timing
+new-page: true
+
+= Advisors and Card Timing
+
+Advisors are prominent SPD figures or specialists associated with one of the party factions. Each advisor offers actions that reflect their political role.
+
+Advisors may become available or unavailable as the roster changes. Many advisor actions have cooldown timers before they can be used again.
+
+Advisor actions can affect faction strength, public support, inter-party relations, government policy, or internal dissent. The advisor’s faction and the current political situation may make an action more or less effective.
+
+- @.library.gameplay: Back to How the Game Works
+
+@relationships
+title: Relations and coalition dissent
+new-page: true
+
+= Relations and Coalition Dissent
+
+Relations measure how willing the SPD and another party are to cooperate. Higher relations generally make negotiations and joint actions easier; lower relations make cooperation and coalition commitments harder.
+
+Coalition dissent represents disagreement from the current governing coalition. Persistent conflict can trigger government crises, limit policies, or create pressure to change or end the coalition.
+
+Some coalition options require sufficient relations or faction support. Cabinet appointments and government decisions may also raise or reduce dissent.
+
+- @.library.gameplay: Back to How the Game Works
+
+@government_mechanics
+title: Government and cabinet ministries
+new-page: true
+
+= Government and Cabinet Ministries
+
+When the SPD is in government, federal cabinet portfolios are divided among coalition partners. The party holding a ministry influences which government actions are available and how strongly the SPD can advance a policy area.
+
+Important ministries include Foreign Affairs, Interior, Justice, Labour and Social Affairs, Economic Affairs, Finance, Health, Climate/Energy/Transportation, Defence, and Education and Research.
+
+The Union allocates CDU and CSU portfolios together, while the CSU generally receives at least one Bavarian ministry in a CDU/CSU coalition. Cabinet choices can affect government approval, coalition relations, and policy implementation.
+
+- @.library.gameplay: Back to How the Game Works
+
+@elections_mechanics
+title: Elections and coalition formation
+new-page: true
+
+= Elections and Coalition Formation
+
+The next election is tracked by month and year. The SPD can campaign before the election, influence its programme, and respond to national developments.
+
+The election allocation calculates party seats. It considers the 5% threshold and determines whether a coalition or parliamentary arrangement can command a majority.
+
+After an election, possible coalitions are selected from the parties represented in the Bundestag. The largest party in a Union coalition is treated as the Union group for leader and cabinet calculations.
+
+Coalition formation may require the SPD to choose cabinet ministries and negotiate an agreement. No coalition is possible if the required partners do not hold a majority or are not willing to cooperate.
+
+- @.library.gameplay: Back to How the Game Works
+
+@status_mechanics
+title: Status, economy, and crises
+new-page: true
+
+= Status, Economy, and Crises
+
+The Status screen summarizes the date, resources, government position, cabinet, Bundestag composition, economic indicators, and coalition conditions.
+
+Economic variables include unemployment, inflation, and economic growth. These variables respond to policy choices and national events. Government approval and political polarization measure wider political conditions.
+
+Some events become active crises. Crises can add special cards, temporary constraints, or changes to approval and party support. Responding to a crisis is separate from ordinary monthly policy actions.
+
+- @.library.gameplay: Back to How the Game Works
+
+@difficulty_mechanics
+title: Difficulty and campaign settings
+new-page: true
+
+= Difficulty and Campaign Settings
+
+Difficulty settings alter the starting challenge by changing resources, opposition, support, or political conditions. Check the selected settings before starting a campaign.
+
+The game begins in a modern scenario with choices for 2017 or 2020. Later timeline phases advance monthly, and elections may occur at scheduled dates or be called earlier under special conditions.
+
+Use of saves, difficulty options, and other setup choices is controlled by the current campaign mode. The menu and Status screen provide the relevant campaign information.
+
+- @.library.gameplay: Back to How the Game Works

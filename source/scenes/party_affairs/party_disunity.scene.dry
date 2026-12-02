@@ -1,0 +1,50 @@
+new-page: true
+is-card: true
+view-if: (modern_scenario = 1 and not historical_mode and party_disunity_timer = 0 and (demsocs_dissent >= 80 or reformists_dissent >= 80 or pragmatists_dissent >= 80))
+on-arrival: month_actions = month_actions + 1; party_disunity_timer = 6
+frequency: 200
+tags: party_affairs
+title: Internal Party Democracy
+
+= Internal Party Democracy
+
+Resolve internal disputes through open debate, fair procedures, and shared commitments.
+
+- @.party_disunity.concessions_demsocs: Address DemSocs’ concerns
+- @.party_disunity.concessions_reformists: Address Reformists’ concerns
+- @.party_disunity.concessions_pragmatists: Address Pragmatists’ concerns
+- @.party_disunity.enforce_unity: Set shared priorities across the party
+- @.party_disunity.do_nothing: Leave disagreements unresolved for now
+
+@concessions_demsocs
+view-if: (demsocs_dissent >= 80)
+on-arrival: demsocs_dissent = demsocs_dissent - 7; reformists_dissent = reformists_dissent + 3; pragmatists_dissent = pragmatists_dissent + 3
+title: Address DemSocs’ concerns
+
+We have committed to stronger social protections, worker participation, and public investment.
+
+@concessions_reformists
+view-if: (reformists_dissent >= 80)
+on-arrival: reformists_dissent = reformists_dissent - 7; demsocs_dissent = demsocs_dissent + 3; pragmatists_dissent = pragmatists_dissent + 3
+title: Address Reformists’ concerns
+
+We have committed to modernization, progressive reform, and a credible plan for government.
+
+@concessions_pragmatists
+view-if: (pragmatists_dissent >= 80)
+on-arrival: pragmatists_dissent = pragmatists_dissent - 7; demsocs_dissent = demsocs_dissent + 3; reformists_dissent = reformists_dissent + 3
+title: Address Pragmatists’ concerns
+
+We have committed to practical policies and workable coalition agreements.
+
+@do_nothing
+on-arrival: demsocs_dissent = demsocs_dissent + 1; reformists_dissent = reformists_dissent + 1; pragmatists_dissent = pragmatists_dissent + 1
+title: Leave disagreements unresolved
+
+We have allowed the factions to continue debating their differences.
+
+@enforce_unity
+on-arrival: demsocs_dissent = demsocs_dissent - 5; reformists_dissent = reformists_dissent - 5; pragmatists_dissent = pragmatists_dissent - 5
+title: Agree on shared priorities
+
+We have agreed on shared priorities while keeping internal debate open.

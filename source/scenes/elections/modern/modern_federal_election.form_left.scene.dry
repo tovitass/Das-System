@@ -1,0 +1,12 @@
+go-to: modern_form_left
+choose-if: modern_can_form_left = 1
+view-if: not show_non_spd_coalitions
+title: Form a Leftist Coalition
+subtitle: SPD + Greens + Die Linke
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.

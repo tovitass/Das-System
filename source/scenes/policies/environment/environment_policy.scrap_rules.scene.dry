@@ -1,0 +1,15 @@
+on-arrival: {!
+Q.environment_policy_timer = 6;
+window.partySystem.adjustRelation(Q, "spd", "cdu", 2);
+window.partySystem.adjustRelation(Q, "spd", "csu", 2);
+window.partySystem.adjustRelation(Q, "spd", "greens", -2);
+window.partySystem.adjustRelation(Q, "spd", "fdp", 1);
+Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1;
+Q.inflation = (Number(Q.inflation) || 0) - 0.1;
+Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.1);
+!}
+max-visits: 999
+title: Roll Back Heating and Climate Rules
+subtitle: Looser heating rules may ease pressure on households and businesses, but make climate targets harder to meet.
+
+We will repeal heating and climate rules, giving households and businesses more freedom to choose how they use energy. That may ease near-term pressures, but it will make emissions cuts harder and weaken cooperation with environmental allies.

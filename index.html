@@ -6,15 +6,16 @@
     <meta prefix="ifiction: http://babel.ifarchive.org/protocol/iFiction/"
         property="ifiction:ifid" content="7FCDF039-2B77-4179-B795-CBAFA65253AA">
     <title>Social Democracy: Das System — Original game by Autumn Chen, mod by Tovitas</title>
-    <link rel="stylesheet" type="text/css" href="game.css?v=39">
+    <link rel="stylesheet" type="text/css" href="game.css?v=77">
     <script src="jquery-1.11.1.min.js"></script>
     <script src="d3.v7.min.js"></script>
     <script src="d3-linegraph.js"></script>
-    <script src="parties.js?v=52"></script>
-    <script src="elections.js?v=11"></script>
-    <script src="parliament.js?v=7"></script>
-    <script src="core.js?v=105"></script>
-    <script src="game.js?v=50"></script>
+    <script src="parties.js?v=63"></script>
+    <script src="elections.js?v=25"></script>
+    <script src="parliament.js?v=8"></script>
+    <script src="core.js?v=126"></script>
+    <script src="game.js?v=83"></script>
+    <script src="scene-source-paths.js"></script>
   </head>
   <body>
     <div class="background" id="bg2">
@@ -124,6 +125,16 @@
                     <td colspan="5"> <hr> </td>
                 </tr>
                 <tr>
+                    <td>Menu Location</td>
+                    <td><label for="utility_location_legacy">Legacy</label></td>
+                    <td><input type="radio" id="utility_location_legacy" name="utility_location" value="legacy" onclick="window.setUtilityLinksLocation('legacy');"></td>
+                    <td><label for="utility_location_mod">Mod</label></td>
+                    <td><input type="radio" id="utility_location_mod" name="utility_location" value="mod" onclick="window.setUtilityLinksLocation('mod');"></td>
+                </tr>
+                <tr>
+                    <td colspan="5"> <hr> </td>
+                </tr>
+                <tr>
                     <td>
                         Color scheme:
                     </td>
@@ -139,6 +150,11 @@
                     <td>
                         <input type="radio" id="dark_mode" name="ld_mode" value="0" onclick="window.enableDarkMode();">
                     </td>
+                </tr>
+                <tr>
+                    <td><label for="debug_mode">Debug mode: show scene source path</label></td>
+                    <td colspan="3"></td>
+                    <td><input type="checkbox" id="debug_mode" onchange="window.setDebugMode(this.checked);"></td>
                 </tr>
                 <tr>
                     <td>
@@ -314,8 +330,10 @@
     <div id="page">
         <div id="mid_panel">
             <header>
-                <h1 id="game-title">Social Democracy: Das System</h1>
-                <h2 id="game-author">Original game by Autumn Chen · Mod by Tovitas</h2>
+                <div class="game-brand">
+                    <h1 id="game-title">Social Democracy: Das System</h1>
+                    <h2 id="game-author">Original game by Autumn Chen · Mod by Tovitas</h2>
+                </div>
 
                 <div id="header-links">
                     <a id="stats-link" onclick="window.showStats();" href="#">Library</a>
@@ -326,24 +344,26 @@
             <div id="tools_wrapper">
                 <div id="stats_sidebar" class="tools left">
                     <div class="tab_container">
-                        <button class="tab_button active" id="main_tab" onclick="window.changeTab('status', 'main_tab');">Main</button>
-                        <button class="tab_button" id="politics_tab" onclick="window.changeTab('status.politics', 'politics_tab');">Politics</button>
-                        <button class="tab_button" id="street_tab" onclick="window.changeTab('status.street', 'street_tab');">Street</button>
-                        <button class="tab_button" id="poll_tab" onclick="window.changeTab('status.polls', 'poll_tab');">Polls</button>
-                        <button class="tab_button" id="economy_tab" onclick="window.changeTab('status.economy', 'economy_tab');">Econ</button>
+                        <button class="tab_button" id="game_view_tab" aria-label="Play" title="Play" onclick="window.showMobileGameTab();"><span class="mobile-tab-icon" aria-hidden="true">🎮</span><span class="desktop-tab-label">Play</span></button>
+                        <button class="tab_button active" id="main_tab" aria-label="Overview" title="Overview" onclick="window.changeTab('status', 'main_tab');"><span class="mobile-tab-icon" aria-hidden="true">🏠</span><span class="desktop-tab-label">Main</span></button>
+                        <button class="tab_button" id="politics_tab" aria-label="Politics" title="Politics" onclick="window.changeTab('status.politics', 'politics_tab');"><span class="mobile-tab-icon" aria-hidden="true">🏛️</span><span class="desktop-tab-label">Politics</span></button>
+                        <button class="tab_button" id="street_tab" aria-label="Street" title="Street" onclick="window.changeTab('status.street', 'street_tab');"><span class="mobile-tab-icon" aria-hidden="true">✊</span><span class="desktop-tab-label">Street</span></button>
+                        <button class="tab_button" id="poll_tab" aria-label="Polls" title="Polls" onclick="window.changeTab('status.polls', 'poll_tab');"><span class="mobile-tab-icon" aria-hidden="true">📊</span><span class="desktop-tab-label">Polls</span></button>
+                        <button class="tab_button" id="economy_tab" aria-label="Economy" title="Economy" onclick="window.changeTab('status.economy', 'economy_tab');"><span class="mobile-tab-icon" aria-hidden="true">💶</span><span class="desktop-tab-label">Econ</span></button>
                     </div>
                     <div id="qualities">
                     </div>
                 </div>
-            </div>
+                <div id="content">
 
-            <div id="content">
-
+                </div>
+                <div id="events_sidebar" class="tools right"><div id="event_qualities"></div></div>
             </div>
 
             <footer>
             </footer>
         </div>
     </div>
+    <div id="debug_scene_path" role="status" aria-live="polite" hidden></div>
   </body>
 </html>

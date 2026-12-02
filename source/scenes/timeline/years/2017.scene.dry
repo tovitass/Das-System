@@ -1,0 +1,15 @@
+tags: event
+priority: 2
+max-visits: 1
+count-visits-max: 1
+view-if: (year  = 2017  and  month  = 1)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2017"; }); }
+Q.economic_growth = Q.economic_growth || 0;
+!}
+new-page: true
+title: 2017 — A Choice for Social Democracy
+
+= 2017 — A Choice for Social Democracy
+
+Germany enters an election year under Angela Merkel’s CDU/CSU–SPD grand coalition. The SPD must decide what it wants to offer voters: defend the record of government, draw a clearer social-democratic alternative, or prepare to rebuild in opposition. The Bundestag election is expected in September.

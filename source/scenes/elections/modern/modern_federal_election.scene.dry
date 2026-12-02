@@ -1,0 +1,94 @@
+tags: event
+priority: -1
+view-if: (modern_scenario  = 1  and  not historical_mode   and  (time  >= next_election_time  or  year  > next_election_year  or  (year  = next_election_year  and  month  >= next_election_month)))
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "modern_federal_election"; }); }
+if (!Q.modern_election_result || !Q.government_formation_pending) { Q.show_non_spd_coalitions=0; var result=window.electionSystem.calculate(Q); window.electionSystem.recordResult(Q,result); }
+var election = Q.modern_election_result;
+var seats = election && election.seats ? election.seats : {};
+var totalSeats = Number(election && election.seatTotal) || 0;
+var majority = Math.floor(totalSeats / 2) + 1;
+function seatCount(parties) {
+  return parties.reduce(function(sum, id) { return sum + (Number(seats[id]) || 0); }, 0);
+}
+var spdSeats = Number(seats.spd) || 0;
+var unionSeats = seatCount(["cdu", "csu"]);
+var allOtherPartiesTrailSpd = Object.keys(seats).filter(function(id) {
+  return id !== "spd" && id !== "cdu" && id !== "csu" && id !== "other";
+}).every(function(id) { return spdSeats > (Number(seats[id]) || 0); });
+Q.modern_spd_can_lead_minority = spdSeats > unionSeats && allOtherPartiesTrailSpd ? 1 : 0;
+var coalitionRules = {
+  grand: {parts: ["spd", "cdu", "csu"], spd: true},
+  deutschland: {parts: ["cdu", "csu", "spd", "fdp"], spd: true},
+  kenya: {parts: ["cdu", "csu", "spd", "greens"], spd: true},
+  traffic: {parts: ["spd", "greens", "fdp"], spd: true},
+  spd_greens: {parts: ["spd", "greens"], spd: true},
+  spd_linke: {parts: ["spd", "die_linke"], spd: true},
+  left: {parts: ["spd", "greens", "die_linke"], spd: true},
+  minority: {parts: ["spd"], spd: true, minority: true},
+  jamaica: {parts: ["cdu", "csu", "greens", "fdp"], spd: false},
+  right: {parts: ["cdu", "csu", "afd"], spd: false},
+  bourgeoisie: {parts: ["fdp", "cdu", "csu", "afd"], spd: false}
+};
+var hasViableMajority = false;
+Object.keys(coalitionRules).forEach(function(id) {
+  var rule = coalitionRules[id];
+  var hasMajority = totalSeats > 0 && seatCount(rule.parts) >= majority;
+  var compatible = window.partySystem.canFormCoalition(Q, rule.parts, "national");
+  var relationsOkay = !rule.spd || rule.parts.every(function(party) {
+    return party === "spd" || window.partySystem.relationValue(Q, "spd", party) > 50;
+  });
+  Q["modern_coalition_majority_" + id] = hasMajority ? 1 : 0;
+  Q["modern_coalition_compatible_" + id] = compatible ? 1 : 0;
+  Q["modern_coalition_relations_" + id] = relationsOkay ? 1 : 0;
+  Q["modern_can_offer_coalition_" + id] = (rule.minority || hasMajority) && compatible && relationsOkay ? 1 : 0;
+  if (id !== "minority" && hasMajority && compatible && relationsOkay) hasViableMajority = true;
+});
+var afdPolling = Number(election && election.shares && election.shares.afd) || 0;
+var afdThreatUrgency = Math.max(Number(Q.far_right_urgency) || 0, Math.floor(afdPolling / 5));
+var redGreenSeats = seatCount(["spd", "greens"]);
+var redGreenLinkeSeats = seatCount(["spd", "greens", "die_linke"]);
+var redGreenHasMinorityMajority = totalSeats > 0 && redGreenSeats < majority && redGreenLinkeSeats >= majority;
+Q.modern_red_green_toleration_majority = redGreenHasMinorityMajority ? 1 : 0;
+function setTolerationAvailability(id, support, base, relationThreshold, needsAfDThreat, ignoreSeatParity) {
+  var supportSeats = seatCount(support);
+  var baseSeats = seatCount(base);
+  var hasSeats = supportSeats > 0 && baseSeats + supportSeats >= majority;
+  var relationsOkay = support.every(function(party) {
+    return window.partySystem.relationValue(Q, "spd", party) > relationThreshold;
+  });
+  var wouldSeekCabinet = !ignoreSeatParity && supportSeats >= baseSeats;
+  var threatOkay = !needsAfDThreat || afdThreatUrgency >= 3;
+  Q["modern_toleration_has_seats_" + id] = hasSeats ? 1 : 0;
+  Q["modern_toleration_relations_" + id] = relationsOkay ? 1 : 0;
+  Q["modern_toleration_seeks_cabinet_" + id] = wouldSeekCabinet ? 1 : 0;
+  Q["modern_toleration_threat_" + id] = threatOkay ? 1 : 0;
+  Q["modern_toleration_available_" + id] = hasSeats && relationsOkay && !wouldSeekCabinet && threatOkay ? 1 : 0;
+  return hasSeats && relationsOkay && !wouldSeekCabinet && threatOkay;
+}
+var viableMinorityToleration = false;
+viableMinorityToleration = setTolerationAvailability("union", ["cdu", "csu"], ["spd"], 50, false) || viableMinorityToleration;
+viableMinorityToleration = setTolerationAvailability("greens", ["greens"], ["spd"], 50, false) || viableMinorityToleration;
+viableMinorityToleration = setTolerationAvailability("fdp", ["fdp"], ["spd"], 50, false) || viableMinorityToleration;
+viableMinorityToleration = setTolerationAvailability("die_linke", ["die_linke"], ["spd"], 60, false) || viableMinorityToleration;
+if (redGreenHasMinorityMajority) {
+  setTolerationAvailability("red_green_linke", ["die_linke"], ["spd", "greens"], 60, true, true);
+  var redGreenLinkeRelationsOkay = window.partySystem.relationValue(Q, "spd", "die_linke") > 60;
+  var redGreenLinkeThreatOkay = afdThreatUrgency >= 3;
+  viableMinorityToleration = (redGreenLinkeRelationsOkay && redGreenLinkeThreatOkay) || viableMinorityToleration;
+} else {
+  setTolerationAvailability("red_green_linke", ["die_linke"], ["spd", "greens"], 60, true, true);
+}
+Q.modern_has_viable_majority_coalition = hasViableMajority ? 1 : 0;
+Q.modern_has_viable_minority_toleration = viableMinorityToleration ? 1 : 0;
+Object.keys(coalitionRules).forEach(function(id) {
+  var nativeKey = "modern_can_form_" + (id === "traffic" ? "traffic_light" : id);
+  Q[nativeKey] = !rule.minority && Q["modern_coalition_majority_" + id] && Q["modern_coalition_compatible_" + id] ? 1 : 0;
+});
+!}
+title: Federal Election
+subtitle: The federal election result reshapes the Bundestag.
+
+= Federal Election
+
+Projected vote shares are recorded for the new Bundestag. The result will shape coalition negotiations and the SPD’s position in parliament.

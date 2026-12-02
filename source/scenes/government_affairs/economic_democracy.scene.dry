@@ -1,0 +1,128 @@
+
+is-card: true
+new-page: true
+on-arrival: economic_democracy_timer = economic_democracy_timer + 10; month_actions = month_actions + 1
+view-if: (((((spd_in_government) != 0) and ((economic_minister_party == "SPD") or (finance_minister_party == "SPD"))) and (labor_minister_party == "SPD")) and (economic_democracy_timer <= 0))
+max-visits: 8
+tags: govt_affairs cabinet
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+count-visits-max: 8
+card-image: img/Strengthen-Co-Determination.jpg
+title: Modernise Economic Democracy
+
+**= Modernise Economic Democracy**
+
+Strengthen Germany's existing system of workplace representation, collective bargaining and employee participation in corporate governance.
+
+- @.economic_democracy.expand_councils: Protect and strengthen works councils
+- @.economic_democracy.expand_councils_2: Strengthen collective bargaining
+- @.economic_democracy.expand_councils_3: Expand corporate co-determination
+- @.economic_democracy.cooperatives_1: Support worker cooperatives
+- @.economic_democracy.nationalize_1: Expand municipal ownership of essential services
+- @return: End the turn without a policy change
+- @easy_discard: Set this issue aside for now
+- @cancel_advisor_action: Cancel
+
+@cooperatives_1
+on-arrival: {!
+Q['economic_democracy'] = (Q['economic_democracy'] || 0) + 1;
+Q['cooperatives'] = (Q['cooperatives'] || 0) + 1;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['budget'] = (Q['budget'] || 0) - 1;
+if ((Q['unemployed'] || 0) > 9) { Q['unemployed'] = (Q['unemployed'] || 0) - 1; }
+Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.2;
+!}
+choose-if: (budget >= 1)
+max-visits: 3
+count-visits-max: 3
+title: Support Worker Cooperatives
+subtitle: -1 Budget
+
+We are expanding access to financing, advice and public support for worker-owned enterprises. Cooperative businesses will receive better access to development loans and existing support programmes, making it easier for employees to establish or take over businesses collectively.
+
+@expand_councils
+view-if: (works_councils == 0)
+on-arrival: {!
+Q['economic_democracy'] = (Q['economic_democracy'] || 0) + 1;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (7 * (1 - (Q['dissent'] || 0)));
+Q['works_councils'] = (Q['works_councils'] || 0) + 1;
+Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) - 6;
+Q['demsocs_strength'] = (Q['demsocs_strength'] || 0) + 8;
+Q['fdp_relation'] = (Q['fdp_relation'] || 0) - 5;
+if ((Q['in_grand_coalition'] || 0) != 0) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1; }
+!}
+max-visits: 1
+count-visits-max: 1
+title: Protect and Strengthen Works Councils
+subtitle: Make it easier for employees to establish and operate workplace representation.
+
+We are strengthening protections for employees who organise works council elections and those who serve as elected representatives. Employers who obstruct elections or unlawfully interfere with works councils will face stronger enforcement. We will also improve access to legal advice and support for employees seeking to establish workplace representation.
+
+@expand_councils_2
+view-if: (works_councils == 1)
+on-arrival: {!
+Q['economic_democracy'] = (Q['economic_democracy'] || 0) + 1;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (7 * (1 - (Q['dissent'] || 0)));
+Q['works_councils'] = (Q['works_councils'] || 0) + 1;
+Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) - 6;
+Q['demsocs_strength'] = (Q['demsocs_strength'] || 0) + 8;
+Q['fdp_relation'] = (Q['fdp_relation'] || 0) - 5;
+if ((Q['in_grand_coalition'] || 0) != 0) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1; }
+if ((Q['economic_growth'] || 0) < 3) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.1; }
+!}
+max-visits: 1
+count-visits-max: 1
+title: Strengthen Collective Bargaining
+subtitle: Increase the coverage of collective agreements and support trade union negotiations.
+
+We are working to increase the number of employees covered by collective bargaining agreements. Public procurement rules will give preference to companies that respect collective agreements, while the government will make it easier to extend agreements across entire industries where appropriate. This will help prevent companies from undercutting competitors through poor wages and working conditions.
+
+@expand_councils_3
+view-if: (works_councils == 2)
+on-arrival: {!
+Q['economic_democracy'] = (Q['economic_democracy'] || 0) + 1;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (7 * (1 - (Q['dissent'] || 0)));
+Q['works_councils'] = (Q['works_councils'] || 0) + 1;
+Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) - 6;
+Q['demsocs_strength'] = (Q['demsocs_strength'] || 0) + 8;
+Q['fdp_relation'] = (Q['fdp_relation'] || 0) - 5;
+if ((Q['in_grand_coalition'] || 0) != 0) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1; }
+if ((Q['unemployed'] || 0) > 5) { Q['unemployed'] = (Q['unemployed'] || 0) - 1; }
+Q['workers'] = (Q['workers'] || 0) + 2;
+if ((Q['economic_growth'] || 0) < 3) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.1; }
+!}
+max-visits: 1
+count-visits-max: 1
+title: Expand Corporate Co-Determination
+subtitle: Strengthen employee representation in major corporate decisions.
+
+We are updating Germany's co-determination framework to close legal loopholes that allow some large companies to avoid employee representation on their supervisory boards. We will also strengthen employee participation in decisions concerning major restructuring, digitalisation and the long-term direction of their companies.
+
+@nationalize_1
+on-arrival: {!
+Q['economic_democracy'] = (Q['economic_democracy'] || 0) + 1;
+Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 1;
+Q['budget'] = (Q['budget'] || 0) - 1;
+Q['socializations'] = (Q['socializations'] || 0) + 1;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (6 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+if ((Q['in_grand_coalition'] || 0) != 0) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1; }
+if ((Q['unemployed'] || 0) > 9) { Q['unemployed'] = (Q['unemployed'] || 0) - 1; }
+if ((Q['economic_growth'] || 0) < 5) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.2; }
+!}
+choose-if: (budget >= 1 and government_has_cdu == 0 and government_has_fdp == 0 and demsocs_strength > (pragmatists_strength + (reformists_strength * 0.5)))
+max-visits: 3
+count-visits-max: 3
+title: Expand Municipal Ownership
+subtitle: -1 Budget. Strengthen public ownership of essential local services.
+
+unavailable-subtitle: [? {!
+return ((Q['government_has_cdu'] || 0) === 1) || ((Q['government_has_fdp'] || 0) === 1);
+!}: Our coalition partners would oppose this proposal. ?][? {!
+return (Q['demsocs_strength'] || 0) <= ((Q['pragmatists_strength'] || 0) + ((Q['reformists_strength'] || 0) * 0.5));
+!}: Our party is not prepared to pursue this policy. ?][? {!
+return (Number(Q['budget']) || 0) < 1;
+!}: We do not have enough budget. ?]
+
+We will support municipalities seeking to bring essential local services back into public ownership. This may include water supply, waste management and other locally significant services where public ownership offers greater accountability, long-term investment and reliable provision. Decisions will be made on a case-by-case basis, with fair compensation and appropriate financial planning.

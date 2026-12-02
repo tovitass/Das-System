@@ -1,0 +1,13 @@
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2021"; }); }
+if (Q.works_program >= 2) { Q.unemployed -= 1; Q.inflation += 1; Q.economic_growth += 1; } if (!Q.works_program) { Q.unemployed += 5; Q.inflation -= 2; Q.economic_growth -= 1; }
+!}
+tags: event
+view-if: (year  = 2021  and  month  = 1)
+priority: 2
+max-visits: 1
+count-visits-max: 1
+title: 2021
+subtitle: Happy new year!
+
+Germany faces another difficult year of the pandemic. A federal election is scheduled for September. The SPD campaigns on social security, fair work, climate action, and competent government; the result will decide whether it can lead a new coalition after sixteen years of Angela Merkel as chancellor.

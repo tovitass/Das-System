@@ -1,0 +1,5 @@
+on-arrival: economic_minister_party = "DIE_LINKE"; economic_minister = "Die Linke Minister"
+go-to: modern_cabinet_formation
+title: Die Linke minister appointed
+
+Die Linke will hold Economic Affairs.

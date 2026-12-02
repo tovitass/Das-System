@@ -1,0 +1,43 @@
+face-image: img/portraits/Saskia_Esken.png
+card-image: img/portraits/Saskia_Esken.png
+is-pinned-card: true
+tags: advisor demsocs
+view-if: (saskia_esken_advisor =1)
+new-page: true
+title: Saskia Esken
+
+= Saskia Esken
+
+Saskia Esken advises on Party strategy and strengthening social-democratic priorities.
+
+
+- @.saskia_esken.building_the_left
+- @.saskia_esken.die_linke_cooperation
+- @.saskia_esken.ministry_affairs: Education and Research Affairs
+- @root: Return to main
+
+@building_the_left
+choose-if: (advisor_action_timer =0)
+on-arrival: advisor_action_timer = 6; demsocs_strength = demsocs_strength + 10; demsocs_dissent = demsocs_dissent - 8; reformists_dissent = reformists_dissent + 3
+title: Building the Left
+subtitle: Push the SPD to the left.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have increased the DemSocs’ influence in the SPD. This raised concern among the Reformists.
+
+@die_linke_cooperation
+choose-if: (advisor_action_timer =0)
+on-arrival: advisor_action_timer = 6; demsocs_strength = demsocs_strength + 5; die_linke_relation = die_linke_relation + (6 * (1 - dissent)); reformists_dissent = reformists_dissent + 3; communist_coalition = communist_coalition + 1 if (die_linke_cooperation_seen  <= 1); die_linke_cooperation_seen = die_linke_cooperation_seen + 1
+title: Cooperation with the Die Linke
+subtitle: Any cooperation between the parties requires compromise from the Die Linke as well as the SPD.
+unavailable-subtitle: Requirements for this action have not been met.
+
+Saskia Esken attempts to reach out to his former colleagues to dissuade the Die Linke from their current extreme Stalinist path. Some concessions are extracted.
+
+@ministry_affairs
+choose-if: (education_minister_party == "SPD")
+unavailable-subtitle: We don't have the Education and Research Ministry.
+go-to: education_science
+title: Education and Research Affairs
+subtitle: Open the ministry
+

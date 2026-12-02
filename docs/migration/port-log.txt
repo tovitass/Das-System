@@ -1,0 +1,3 @@
+Dendry source scene inventory is complete for the current game. Missing historical, policy, and event scenes have been restored to authored `.dry` groups. `npm run compile` resolves all scene references. No generated or draft scene files are build inputs.
+
+The migration comparison reports all 1,294 retained reference scenes and 31 Dendry-native additions in `out/game.json`. The 12 omitted IDs belong to the two intentionally removed card groups (`kellogg_briand` and `panzerkreuzer`).

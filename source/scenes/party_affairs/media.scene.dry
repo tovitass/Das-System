@@ -1,0 +1,110 @@
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: (media_timer  <= 0)
+on-arrival: month_actions = month_actions + 1; media_timer = media_timer + 6
+card-image: img/social_media.jpg
+title: Media and Journalism
+
+= Media and Journalism
+
+Support independent journalism, communicate clearly, and respond quickly to false claims and online manipulation.
+
+- @.media.commercial: We should diversify our outreach more
+- @.media.campaign: Run a public information and media-literacy campaign.
+- @.media.ideological: Make our media a place for open debate across the party.
+- @.media.radio: Start a podcast or YouTube channel!
+- @.media.radio_2: Engage in Memes and Trends on Social Media
+- @.media.radio_3: Train spokespeople to respond to misinformation
+- @.media.radio_4: Invest in digital outreach and online safety
+- @easy_discard: Set this issue aside for now.
+- @return: We have other priorities right now.
+- @cancel_advisor_action: Cancel
+
+@campaign
+on-arrival: campaign_media = campaign_media + 1; urban_spd = urban_spd + (4 * (1 - dissent)); national_spd = national_spd + (2 * (1 - dissent))
+title: Focus our media on reaching voters and winning elections.
+subtitle: Use our media outreach to make the case for the SPD.
+
+Our campaign content is mostly reaching people already close to us. We need to find ways to break through to voters who are not yet paying attention, but at least the message is out there.
+
+@commercial
+title: We should diversify our outreach more.
+subtitle: No resources or support are spent or gained.
+
+More accessible coverage brings in additional funding and reaches beyond our usual audience. Some members worry that the party’s core message is getting diluted.
+
+@ideological
+on-arrival: demsocs_dissent = demsocs_dissent - 6; pragmatists_dissent = pragmatists_dissent - 6; reformists_dissent = reformists_dissent - 6
+title: Make our media a place for open debate across the party.
+subtitle: Give members and different currents room to argue their case and hear one another.
+
+Open debate across our media helps members feel heard and gives different parts of the party a stake in our shared direction.
+
+@radio
+choose-if: (resources  >= 2)
+view-if: (radio =0)
+on-arrival: radio = radio + 1; resources = resources - 2; national_spd = national_spd + (4 * (1 - dissent)); national_spd = national_spd + (3 * (1 - dissent)); urban_spd = urban_spd + (2 * (1 - dissent)); demsocs_dissent = demsocs_dissent + 5; socialism = socialism + (3 * (1 - dissent)); nationalism = nationalism - (3 * (1 - dissent)) if (pacifism  > 1); pro_republic = pro_republic + (3 * (1 - dissent)) if (democratization  > 1)
+title: Launch a podcast or a video channel!
+subtitle: -2 resources
+unavailable-subtitle: Not enough resources.
+
+A new podcast or video channel let us explain our ideas in depth and reach people in a more direct, accessible way.
+
+@radio_2
+choose-if: (resources  >= 2)
+view-if: ((radio  > 0)  and  (radio  <= 3))
+on-arrival: {!
+Q['radio'] = (Q['radio'] || 0) + 1;
+Q['resources'] = (Q['resources'] || 0) - 2;
+Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+Q['socialism'] = (Q['socialism'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+ if (((Q['pacifism'] || 0) > 2) ) { Q['nationalism'] = (Q['nationalism'] || 0) - ((3 * (1 - (Q['dissent'] || 0))) * (Q['pacifism-2'] || 0)); } 
+ if (((Q['democratization'] || 0) > 2) ) { Q['pro_republic'] = (Q['pro_republic'] || 0) + ((3 * (1 - (Q['dissent'] || 0))) * (Q['democratization-2'] || 0)); }
+!}
+title: Expand our podcast and video network.
+subtitle: -2 resources
+unavailable-subtitle: Not enough resources.
+
+Our growing mix of podcasts, short videos, and livestreams is reaching a wider audience with both political discussion and popular content.
+
+@radio_3
+view-if: (((radio  > 3)  and  (radio  <= 5))  and  (year  <= 2020))
+on-arrival: {!
+Q['radio'] = (Q['radio'] || 0) + 1;
+Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['rural_spd'] = (Q['rural_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
+Q['socialism'] = (Q['socialism'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+ if (((Q['pacifism'] || 0) > 2) ) { Q['nationalism'] = (Q['nationalism'] || 0) - ((3 * (1 - (Q['dissent'] || 0))) * (Q['pacifism-2'] || 0)); } 
+ if (((Q['democratization'] || 0) > 2) ) { Q['pro_republic'] = (Q['pro_republic'] || 0) + ((3 * (1 - (Q['dissent'] || 0))) * (Q['democratization-2'] || 0)); }
+!}
+title: Expand our podcast and video network.
+subtitle: The channels now attract enough support to cover their costs.
+
+Our digital channels have built a steady audience and become an effective way to explain our program and respond to current events.
+
+@radio_4
+choose-if: (resources  >= 1)
+view-if: (((radio  > 3)  and  (((radio  >= 6)  or  (year  >= 2021))))  and  (radio  <= 9))
+on-arrival: {!
+Q['radio'] = (Q['radio'] || 0) + 1;
+Q['resources'] = (Q['resources'] || 0) - 1;
+Q['national_spd'] = (Q['national_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+Q['rural_spd'] = (Q['rural_spd'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
+Q['national_spd'] = (Q['national_spd'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
+Q['socialism'] = (Q['socialism'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
+ if (((Q['pacifism'] || 0) > 2) ) { Q['nationalism'] = (Q['nationalism'] || 0) - ((2 * (1 - (Q['dissent'] || 0))) * (Q['pacifism-2'] || 0)); } 
+ if (((Q['democratization'] || 0) > 2) ) { Q['pro_republic'] = (Q['pro_republic'] || 0) + ((2 * (1 - (Q['dissent'] || 0))) * (Q['democratization-2'] || 0)); }
+!}
+title: Keep investing in our digital channels.
+subtitle: -1 Resources. Online attention is crowded, so it takes sustained work to make our message stand out.
+unavailable-subtitle: Not enough resources.
+
+We are continuing to invest in our online channels. With more organizations competing for attention, consistent and engaging work is needed to reach people.

@@ -1,0 +1,29 @@
+new-page: true
+tags: event
+priority: 4
+max-visits: 1
+count-visits-max: 1
+view-if: (new_program_opened = 1)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "new_program_crisis"; });
+Q.new_program_opened = 0;
+!}
+title: A new Program for dire Times
+subtitle: The SPD has fallen below 15% in the polls
+
+The SPD’s support has fallen below 15%. The party must decide whether to write a new programme for these difficult times or stand by its current course.
+
+- @.new_program_crisis.yes: Yes, we need a new program
+- @.new_program_crisis.no: No, we need to stick to our current course
+
+@yes
+on-arrival: {! Q.new_program_decided = 1; Q.new_program_scheduled = 1; Q.new_program_due_time = (Number(Q.time) || 0) + 6; !}
+title: Convene a programme conference in six months
+
+The SPD will spend the next six months preparing a party conference. Every faction will bring forward a programme, and the delegates will choose which direction the party should take.
+
+@no
+on-arrival: {! Q.new_program_decided = 1; Q.new_program_scheduled = 0; !}
+title: Stay the course
+
+The SPD will defend its current programme and continue its work without opening a new internal programme process.

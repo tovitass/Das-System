@@ -1,0 +1,8 @@
+title: Choose a toleration partner
+
+Choose which party will tolerate an SPD minority government. The SPD remains in government; the selected party supports it from outside the cabinet.
+
+- @modern_form_minority_tolerated_union: Form an SPD minority government with CDU/CSU toleration
+- @modern_form_minority_tolerated_greens: Form an SPD minority government with Greens toleration
+- @modern_form_minority_tolerated_fdp: Form an SPD minority government with FDP toleration
+- @modern_form_minority_tolerated_left: Form an SPD minority government with Die Linke toleration

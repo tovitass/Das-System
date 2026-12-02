@@ -1,0 +1,83 @@
+new-page: true
+is-card: true
+tags: govt_affairs cabinet
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+on-arrival: police_timer = police_timer + 6; month_actions = month_actions + 1
+view-if: spd_in_government = 1 and interior_minister_party = "SPD" and police_timer <= 0
+title: Internal Affairs
+
+= Internal Affairs
+
+Support capable, accountable policing that protects rights, prevents violence, and earns public trust.
+
+- @.police.loyalty: Strengthen professional standards and democratic oversight
+- @.police.investigate_corruption: Investigate corruption and organized financial crime
+- @.police.investigate_far_right: Investigate far-right threats and political violence
+- @domestic_enemies: Address violent extremist networks under the rule of law
+- @root: Take no new policing action
+- @easy_discard: Set this issue aside for now
+- @cancel_advisor_action: Cancel
+
+@investigate_corruption
+go-to: .police.investigate_corruption_success if (interior_police_loyalty  >= 0.5); .police.investigate_corruption_failure if (interior_police_loyalty  < 0.5)
+
+@investigate_corruption_failure
+
+Unfortunately, our investigations have failed to turn up anything. Rumors are that the targets of our investigation were tipped off by infiltrators within the police.
+
+@investigate_corruption_success
+on-arrival: {!
+Q['investigate_corruption'] = (Q['investigate_corruption'] || 0) + 1;
+Q['urban_spd'] = (Q['urban_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
+ if (((Q['inflation'] || 0) > 3) ) { Q['inflation'] = (Q['inflation'] || 0) - 0.1; } 
+ if (((Q['inflation'] || 0) >= 8) ) { Q['inflation'] = (Q['inflation'] || 0) - 0.2; }
+!}
+
+Corruption in big business is rampant, of course. We have uncovered a number of scandals, and publicizing them brings new attention to the work of Interior Minister [+ {!
+return (Q['interior_minister'] || 0);
+!} +], building up his popular appeal and that of the SPD.
+
+@investigate_far_right
+go-to: .police.investigate_far_right_success if (interior_police_loyalty  >= 0.55); .police.investigate_far_right_failure if (interior_police_loyalty  < 0.55)
+
+@investigate_far_right_failure
+
+Unfortunately, our investigations have failed to turn up anything. Rumors are that the targets of our investigation were tipped off by infiltrators within the police.
+
+@investigate_far_right_success
+on-arrival: {!
+Q['investigate_far_right'] = (Q['investigate_far_right'] || 0) + 1;
+Q['sa_strength'] = (Q['sa_strength'] || 0) - 20;
+Q['urban_afd'] = (Q['urban_afd'] || 0) - 3;
+Q['national_afd'] = (Q['national_afd'] || 0) - 3;
+ if (((Q['investigate_far_right'] || 0) == 2) ) { Q['far_right_urgency'] = (Q['far_right_urgency'] || 0) + 1; } 
+ if (((Q['investigate_far_right'] || 0) == 3) ) { Q['far_right_urgency'] = (Q['far_right_urgency'] || 0) + 2; } 
+ if (((Q['investigate_far_right'] || 0) == 3) ) { Q['urban_afd'] = (Q['urban_afd'] || 0) - 3; } 
+ if (((Q['investigate_far_right'] || 0) == 3) ) { Q['national_afd'] = (Q['national_afd'] || 0) - 3; } 
+ if (((Q['investigate_far_right'] || 0) == 3) ) { Q['national_afd'] = (Q['national_afd'] || 0) - 3; } 
+ if (((Q['investigate_far_right'] || 0) == 3) ) { Q['national_spd'] = (Q['national_spd'] || 0) - 3; } 
+ if (((Q['coup_progress'] || 0) >= 7) ) { Q['coup_progress'] = (Q['coup_progress'] || 0) - 1; }
+!}
+
+[? {!
+return ((Q['investigate_far_right'] || 0) == 1);
+!}: We have discovered collusion between Hjalmar Schacht, president of the Reichsbank, and the far-right extremist. This is very useful information.  ?] [? {!
+return ((Q['investigate_far_right'] || 0) == 2);
+!}: We have discovered illegal arms smuggling by the [+ {! return window.partySystem.streetGroupName(Q); !} +].  ?] [? {!
+return ((Q['investigate_far_right'] || 0) == 3);
+!}: We have discovered a secret cache of documents from the AfD detailing their plan to violently take over the country if they enter into power. This is an anti-constitutional plot, and will be publicized and persecuted.  ?] [? {!
+return ((Q['investigate_far_right'] || 0) > 3);
+!}: Of course the far-right extremist are doing crimes; everyone knows that. Now, we finally have proof.  ?]
+
+[? {!
+return ((Q['coup_progress'] || 0) >= 6);
+!}: There are reports of an imminent coup by the far-right. We have attempted to disrupt some of these plans, but the threat is still present. ?]
+
+@loyalty
+on-arrival: interior_police_loyalty += 0.1
+
+As with the federal-state state police, there are measures we can take to root out reactionary and anti-democratic sentiment in the police. We can improve training and recruiting procedures, and identify and remove known far-right extremists and the like.
+
+Current interior police loyalty: [+ {!
+return (Q['interior_police_loyalty'] || 0);
+!} +]

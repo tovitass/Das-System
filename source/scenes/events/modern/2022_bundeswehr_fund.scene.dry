@@ -1,0 +1,37 @@
+new-page: true
+tags: event
+priority: 3
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2022 and month = 6)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2022_bundeswehr_fund"; });
+!}
+title: The Bundeswehr Special Fund
+subtitle: June 2022 — parliament approves a €100 billion investment fund
+
+Russia’s invasion of Ukraine has prompted a major reassessment of German defense policy. The government proposes a €100 billion special fund for the Bundeswehr, financed through borrowing and requiring a constitutional amendment.
+
+- @.2022_bundeswehr_fund.approve: Support the fund and the constitutional amendment.
+- @.2022_bundeswehr_fund.oversight: Support the fund with parliamentary oversight and clear procurement goals.
+- @.2022_bundeswehr_fund.reject: Oppose the fund and prioritize diplomacy and conventional budgeting.
+
+@approve
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'cdu', 5); window.partySystem.adjustRelation(Q, 'spd', 'greens', 2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 0.5; Q.inflation += 0.1; !}
+subtitle: -0.5 Budget.
+title: Approve the special fund
+
+The fund passes with broad support. It signals a substantial commitment to defense readiness, while borrowing and procurement capacity remain long-term challenges.
+
+@oversight
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 4); window.partySystem.adjustRelation(Q, 'spd', 'cdu', 2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 0.5; Q.inflation += 0.1; !}
+subtitle: -0.5 Budget.
+title: Tie funding to scrutiny
+
+The SPD supports the fund while demanding transparent contracts and regular parliamentary review. This reassures coalition partners who want stronger safeguards.
+
+@reject
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'cdu', -5); window.partySystem.adjustRelation(Q, 'spd', 'greens', 1); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) - 2; !}
+title: Reject the borrowing plan
+
+The SPD argues for funding defense through ordinary budgets and diplomacy. The position appeals to fiscal and pacifist concerns but puts the party at odds with much of parliament.

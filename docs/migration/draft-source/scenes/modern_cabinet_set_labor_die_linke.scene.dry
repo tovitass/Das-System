@@ -1,0 +1,7 @@
+on-arrival: {!
+Q.labor_minister_party="DIE_LINKE"; Q.labor_minister="Die Linke Minister";
+!}
+go-to: modern_cabinet_formation
+title: Die Linke minister appointed
+
+Die Linke will hold Labour & Social Affairs.

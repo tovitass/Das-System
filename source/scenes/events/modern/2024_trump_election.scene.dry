@@ -1,0 +1,14 @@
+new-page: true
+tags: event
+priority: 3
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1  and  not historical_mode  and  year  = 2024  and  month  = 11)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2024_trump_election"; });
+if (Q.modern_scenario === 1 && !Q.historical_mode) { Q.economic_growth -= 0.5; Q.national_spd -= 1; Q.national_afd += 1; }
+!}
+title: Donald Trump Wins the US Election
+subtitle: A major international crisis reshapes the political debate
+
+Donald Trump wins the US presidential election, raising uncertainty about NATO, trade, and continued US support for Ukraine. German parties debate how to strengthen European security and protect export-dependent industries. Uncertainty weighs slightly on growth, and voters reward opposition parties that turn anxiety into a clear message.

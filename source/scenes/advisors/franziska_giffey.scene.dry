@@ -1,0 +1,61 @@
+face-image: img/portraits/Franziska_Giffey.png
+card-image: img/portraits/Franziska_Giffey.png
+is-pinned-card: true
+tags: advisor
+view-if: (franziska_giffey_advisor =1)
+new-page: true
+title: Franziska Giffey
+
+= Franziska Giffey
+
+Franziska Giffey advises on Families, local services, and social participation.
+
+
+- @.franziska_giffey.womens_rights_
+- @.franziska_giffey.science_funding
+- @.franziska_giffey.ministry_affairs: Economic Affairs
+- @root: Return to main
+
+@homosexual_rights_
+choose-if: ((((advisor_action_timer =0)  and  ((spd_in_government ) != 0))  and  (progressive_coalition  >= 50))  and  (same_sex_marriage_legalized = 0))
+on-arrival: advisor_action_timer = 6; homosexual_rights_timer = homosexual_rights_timer - 11; last_advisor_action = 1
+go-to: womens_rights.same_sex_marriage
+title: Homosexual rights
+subtitle: Enact policy that supports homosexual rights.
+unavailable-subtitle: Requirements for this action have not been met.
+
+The SPD is not currently in government. 
+
+We do not have the votes to enact these policies.
+
+@science_funding
+choose-if: ((((advisor_action_timer =0)  and  ((spd_in_government ) != 0))  and  (economic_minister_party == "SPD"))  and  (chancellor_party == "SPD"))
+on-arrival: advisor_action_timer = 6; last_advisor_action = 1
+go-to: .education_science.increase_science
+title: Science funding
+subtitle: Increase funding for scientific research.
+unavailable-subtitle: Requirements for this action have not been met.
+
+The SPD is not currently in government. 
+
+This requires the Economic Ministry. 
+
+The Chancellor must be an SPD member.
+
+@womens_rights_
+choose-if: ((advisor_action_timer =0)  and  ((spd_in_government ) != 0))
+on-arrival: advisor_action_timer = 6; womens_rights_timer = womens_rights_timer - 10; last_advisor_action = 1
+go-to: womens_rights
+title: Women's rights
+subtitle: Enact policy with regards to women's rights.
+unavailable-subtitle: Requirements for this action have not been met.
+
+The SPD is not currently in government.
+
+@ministry_affairs
+choose-if: (economic_minister_party == "SPD")
+unavailable-subtitle: We don't have the Economic Affairs Ministry.
+go-to: economic_policy
+title: Economic Affairs
+subtitle: Open the ministry
+

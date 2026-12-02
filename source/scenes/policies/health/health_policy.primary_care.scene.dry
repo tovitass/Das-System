@@ -1,0 +1,7 @@
+choose-if: budget  >= 1
+on-arrival: health_policy_timer = 6; budget -= 1; health_system_capacity += 1; national_spd += 1; national_spd += 0.5
+max-visits: 999
+title: Expand primary care and local health services
+subtitle: -1 budget
+
+Invest in accessible primary care and prevention, especially where services are difficult to reach.

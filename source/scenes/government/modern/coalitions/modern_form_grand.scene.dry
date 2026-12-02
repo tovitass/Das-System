@@ -1,0 +1,9 @@
+view-if: modern_can_form_grand = 1
+on-arrival: {!
+Q.government_parties=['spd','cdu','csu']; Q.modern_spd_coalition_has_partner=1; Q.chancellor='Angela Merkel'; Q.chancellor_party='CDU'; Q.in_grand_coalition=1; Q.in_weimar_coalition=0; Q.in_popular_front=0; Q.in_left_front=0; Q.in_minority_government=0; Q.spd_in_government=1; Q.spd_toleration=0; Q.government_formation_pending=1; Q.government_type='Grand Coalition'; Q.spd_caretaker=0; Q.caretaker_party=null; Q.caretaker_parties=[]; Q.government_active=1;
+!}
+title: Grand Coalition formed
+
+The SPD, CDU and CSU form a parliamentary majority. Angela Merkel remains Chancellor.
+
+- @.modern_form_grand.choose_ministers

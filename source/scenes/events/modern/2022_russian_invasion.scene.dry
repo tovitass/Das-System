@@ -1,0 +1,28 @@
+new-page: true
+tags: event
+priority: 3
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1  and  not historical_mode  and  year  = 2022  and  month  = 2)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2022_russian_invasion"; });
+Q.ukraine_invasion_event_done = 1;
+if (Q.modern_scenario === 1 && !Q.historical_mode) { Q.inflation += 2.5; Q.economic_growth -= 1.5; Q.unemployed += 0.5; Q.government_trust = Math.max(0, (Number(Q.government_trust) || 60) - 1); Q.political_polarization = Math.min(100, (Number(Q.political_polarization) || 25) + 2); }
+if (Q.modern_scenario === 1 && !Q.historical_mode) {var crises = Array.isArray(Q.active_crises) ? Q.active_crises : (Q.active_crises = []);if (!crises.some(function(crisis) { return crisis.id === "ukraine_invasion"; })) {crises.push({id:"ukraine_invasion",title:"Russia’s invasion of Ukraine",topic:"War, European security, energy prices, and support for Ukraine remain central campaign issues.",expiresAt:(Number(Q.year)||0)*12+(Number(Q.month)||1)+47});}}
+if (window.startCrisisSuperEvent) window.startCrisisSuperEvent('2022_russian_invasion');
+!}
+on-departure: {!
+if (window.endCrisisSuperEvent) window.endCrisisSuperEvent('2022_russian_invasion');
+!}
+title: Die Zeitenwende
+subtitle: February 2022 — Russia launches its full-scale invasion of Ukraine
+
+= Die Zeitenwende
+
+**The old order is over. Russia has launched a full-scale invasion of Ukraine. Nothing can return to the way it was.**
+
+Russian forces attack across Ukraine. Cities are bombarded, families flee, and millions face danger. Germany and its allies impose sanctions and begin supporting Ukraine.
+
+Germany’s dependence on Russian energy turns the war into a domestic economic shock. Gas and electricity prices surge. Inflation rises, growth slows, and households and industry feel the cost.
+
+The government announces a "Zeitenwende", a Turning point, in security policy. The SPD must balance solidarity with Ukraine, economic protection, and public support. The AfD tries to turn anger over prices and uncertainty into votes.

@@ -1,0 +1,20 @@
+tags: event
+priority: 3
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2018 and month = 12)
+max-visits: 1
+count-visits-max: 1
+new-page: true
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2018_cdu_leadership"; });
+Q.cdu_leader = "Annegret Kramp-Karrenbauer";
+window.partySystem.adjustRelation(Q, "spd", "cdu", 5);
+window.partySystem.adjustRightWing(Q, "cdu", -5);
+!}
+title: A New Face at the Top of the CDU
+subtitle: Angela Merkel steps down as CDU chairwoman
+
+= Angela Merkerl steps down
+
+Angela Merkel has announced that she will no longer lead the CDU. Annegret Kramp-Karrenbauer — AKK — wins the chairmanship. We are relieved: her election suggests the CDU may be more willing to work with us than it was under Merkel’s party leadership.
+
+We welcome the result and make a point of building a better relationship with our coalition partner. The CDU moves a bit to the left.

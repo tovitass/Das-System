@@ -1,0 +1,46 @@
+face-image: img/portraits/Kevin_Kühnert.png
+card-image: img/portraits/Kevin_Kühnert.png
+is-pinned-card: true
+tags: advisor demsocs
+view-if: (kevin_kuehnert_advisor =1)
+new-page: true
+title: Kevin Kühnert
+
+= Kevin Kühnert
+
+Kevin Kühnert advises on Youth engagement, party organization, and movement building.
+
+
+- @.kevin_kuehnert.faction_unity
+- @.kevin_kuehnert.youth_wing
+- @root: Return to main
+
+@faction_unity
+choose-if: (advisor_action_timer =0)
+on-arrival: advisor_action_timer = 6; demsocs_dissent = demsocs_dissent - 10; demsocs_dissent = demsocs_dissent - 5; pragmatists_dissent = pragmatists_dissent - 10; reformists_dissent = reformists_dissent - 10; pragmatists_dissent = pragmatists_dissent - 5
+title: Faction Unity
+subtitle: Encourage cooperation between DemSocs and Pragmatists.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have reduced dissent among the party's factions.
+
+@youth_wing
+choose-if: (advisor_action_timer =0)
+on-arrival: {! Q.party_organization_strength = Math.min(100, (Number(Q.party_organization_strength) || 0) + 2); Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 4 * (1 - (Number(Q.dissent) || 0)); Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 4 * (1 - (Number(Q.dissent) || 0)); Q.advisor_action_timer = 6; !}
+title: Strengthen the youth wing
+subtitle: Organize young members and bring younger voters into the party.
+unavailable-subtitle: Requirements for this action have not been met.
+
+Kevin Kühnert draws on his experience leading the Jusos to recruit young members, give them a stronger role in the party, and reach young workers and first-time voters.
+
+[? {!
+return ((Q['spd_r'] || 0) < 50);
+!}: Unfortunately, The Kids still preffer Fortnite over Politics. ?]
+
+@crisis
+choose-if: ((((advisor_action_timer  <= 0)  and  (nationalization_adopted  == 0))  and  (black_thursday_seen  == 1))  and  (nationalization_support  <= 3))
+on-arrival: advisor_action_timer = 6
+go-to: .crisis_program.support_demsocs
+title: Addressing the crisis
+subtitle: Kevin Kühnert can help support a left-wing program.
+unavailable-subtitle: Requirements for this action have not been met.

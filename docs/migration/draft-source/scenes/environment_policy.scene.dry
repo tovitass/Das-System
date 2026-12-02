@@ -1,0 +1,38 @@
+tags: govt_affairs cabinet
+go-to: environment_policy.menu
+card-image: img/Strengthen-Co-Determination.jpg
+title: Environment and Climate Affairs
+
+= Environment and Climate Affairs
+
+Cut emissions while protecting nature, creating secure jobs, and making the transition fair for workers and communities.
+
+@clean_energy
+choose-if: budget  >= 1
+on-arrival: {!
+Q.environment_policy_timer = 3; Q.budget -= 1; Q.clean_energy_capacity = (Q.clean_energy_capacity || 0) + 1; Q.economic_growth += 0.2; Q.new_middle_spd += 1;
+!}
+max-visits: 999
+title: Accelerate clean energy and efficiency
+subtitle: -1 budget
+
+Invest in clean power and energy efficiency to reduce emissions and dependence on fossil fuels.
+
+@fair_transition
+choose-if: budget  >= 1
+on-arrival: {!
+Q.environment_policy_timer = 3; Q.budget -= 1; Q.clean_energy_capacity = (Q.clean_energy_capacity || 0) + 1; Q.workers_spd += 1; Q.unemployed_spd += 1; Q.unemployed = Math.max(1, Q.unemployed - 0.2);
+!}
+max-visits: 999
+title: Support workers through the climate transition
+subtitle: -1 budget
+
+Pair environmental standards with retraining and support for workers and regions adapting to industrial change.
+
+@menu
+
+- @environment_policy.clean_energy: Accelerate clean energy and efficiency
+- @environment_policy.fair_transition: Support workers through the climate transition
+- @root: Make no new changes for now.
+- @easy_discard
+- @cancel_advisor_action

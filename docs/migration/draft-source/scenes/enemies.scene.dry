@@ -1,0 +1,31 @@
+title: enemies
+
+Migration draft for scene group `enemies`.
+
+@afd_linke
+on-arrival: {!
+Q.enemies = "AfD and Die Linke"; Q.enemy_targets = ["afd", "die_linke"]; window.partySystem.adjustRelation(Q, "spd", "afd", -10); window.partySystem.adjustRelation(Q, "spd", "die_linke", -10);
+!}
+
+We have chosen to challenge both the AfD and Die Linke.
+
+@afd_only
+on-arrival: {!
+Q.enemies = "AfD"; Q.enemy_targets = ["afd"]; window.partySystem.adjustRelation(Q, "spd", "afd", -12); window.partySystem.adjustRelation(Q, "spd", "die_linke", 3);
+!}
+
+We have focused our opposition on the AfD, while leaving room for cooperation with Die Linke.
+
+@conservative_afd
+on-arrival: {!
+Q.enemies = "CDU/CSU and AfD"; Q.enemy_targets = ["cdu", "csu", "afd"]; window.partySystem.adjustRelation(Q, "spd", "afd", -10); window.partySystem.adjustRelation(Q, "spd", "cdu", -8); window.partySystem.adjustRelation(Q, "spd", "csu", -8);
+!}
+
+We have challenged the AfD and the conservative CDU/CSU.
+
+@fdp_conservative
+on-arrival: {!
+Q.enemies = "FDP and CDU/CSU"; Q.enemy_targets = ["fdp", "cdu", "csu"]; window.partySystem.adjustRelation(Q, "spd", "fdp", -8); window.partySystem.adjustRelation(Q, "spd", "cdu", -8); window.partySystem.adjustRelation(Q, "spd", "csu", -8);
+!}
+
+We have challenged the FDP and the conservative CDU/CSU.

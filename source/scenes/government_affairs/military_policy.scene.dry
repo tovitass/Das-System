@@ -1,0 +1,76 @@
+new-page: true
+is-card: true
+tags: govt_affairs cabinet
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+on-arrival: military_policy_timer = military_policy_timer + 6; month_actions = month_actions + 1
+view-if: spd_in_government = 1 and ((defense_minister_party = "SPD") or (not defense_minister_party and reichswehr_minister_party = "SPD")) and military_policy_timer <= 0
+title: Defence Policy
+
+= Defence Policy
+
+Set a responsible Bundeswehr policy with democratic oversight, credible readiness, transparent procurement, and respect for international law.
+
+- @.military_policy.increase_funding: Fund necessary defense readiness with transparent oversight
+- @.military_policy.decrease_funding: Redirect avoidable defense spending to social priorities
+- @.military_policy.reform: Strengthen democratic oversight and professional standards
+- @root: Keep current defense policy
+- @easy_discard: Set this issue aside for now
+- @cancel_advisor_action: Cancel
+
+@decrease_funding
+choose-if: (reichswehr_strength  > 0)
+on-arrival: {!
+Q['budget'] = (Q['budget'] || 0) + 1;
+ if (((Q['in_grand_coalition'] || 0) == 1) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1; } 
+Q['fdp_relation'] = (Q['fdp_relation'] || 0) - 8;
+Q['reichswehr_militancy'] = (Q['reichswehr_militancy'] || 0) - 1;
+Q['reichswehr_strength'] = (Q['reichswehr_strength'] || 0) - 20;
+Q['sh_strength'] = (Q['sh_strength'] || 0) + 15;
+Q['sa_strength'] = (Q['sa_strength'] || 0) + 5;
+Q['sh_militancy'] = (Q['sh_militancy'] || 0) + 0.05;
+ if (((Q['reichswehr_loyalty'] || 0) > 0) ) { Q['reichswehr_loyalty'] = (Q['reichswehr_loyalty'] || 0) - 0.05; } 
+Q['coup_progress'] = (Q['coup_progress'] || 0) + 1;
+ if (((Q['reichswehr_loyalty'] || 0) < 0.2) ) { Q['coup_progress'] = (Q['coup_progress'] || 0) + 1; } 
+ if (((Q['reichswehr_loyalty'] || 0) < 0.1) ) { Q['coup_progress'] = (Q['coup_progress'] || 0) + 1; } 
+ if (((Q['reichswehr_loyalty'] || 0) <= 0) ) { Q['coup_progress'] = (Q['coup_progress'] || 0) + 1; } 
+Q['reichswehr_goal_completed'] = 1;
+Q['economic_growth'] = (Q['economic_growth'] || 0) - 0.1;
+!}
+subtitle: +1 Budget. Reduce defense spending.
+unavailable-subtitle: There is nothing left to cut.
+
+Reducing defense spending may limit readiness and support for service members transitioning to civilian life. The government must also account for equipment and security risks.
+
+@increase_funding
+choose-if: (budget  >= 1)
+on-arrival: {!
+Q['budget'] = (Q['budget'] || 0) - 1;
+ if (((Q['coalition_dissent'] || 0) > 0) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) - 1; } 
+ if (((Q['reichswehr_loyalty'] || 0) < 1) ) { Q['reichswehr_loyalty'] = (Q['reichswehr_loyalty'] || 0) + 0.07; } 
+Q['reichswehr_strength'] = (Q['reichswehr_strength'] || 0) + 20;
+Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) + 5;
+Q['die_linke_coalition_dissent'] = (Q['die_linke_coalition_dissent'] || 0) + 1;
+Q['west_relation'] = (Q['west_relation'] || 0) - 1;
+Q['east_relation'] = (Q['east_relation'] || 0) - 1;
+Q['reparations_negotiation'] = (Q['reparations_negotiation'] || 0) - 1;
+Q['eu_progress'] = (Q['eu_progress'] || 0) - 1;
+Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.1;
+!}
+subtitle: -1 budget
+unavailable-subtitle: We do not have the budget.
+
+The military and the center-right parties are pleasantly surprised that we would increase military funding. Our membership tends to be anti-military, and is less enthused. Germany's neighbors are watching our military buildup with worry. [? {!
+return ((Q['reparations'] || 0) >= 0);
+!}: This is not good for the public-budget constraints negotiations. ?]
+
+@reform
+choose-if: ((budget  >= 1)  and  (reichswehr_loyalty  < 1))
+on-arrival: coalition_dissent = coalition_dissent + 1 if (in_grand_coalition  == 1); reichswehr_loyalty = reichswehr_loyalty + 0.15; reichswehr_militancy = reichswehr_militancy - 0.5 if (reichswehr_loyalty  < 0.5); budget = budget - 1; coup_progress = coup_progress + 1; fdp_relation = fdp_relation - 5; pacifism = pacifism + 1; democratization = democratization + 1
+subtitle: -1 budget
+unavailable-subtitle: We do not have the budget. 
+
+The Bundeswehr is already fully loyal to the democratic government.
+
+Our efforts are at least somewhat successful; we have changed the recruiting and training patterns so that more soldiers from non-reactionary backgrounds can join, hopefully changing the culture of the forces. We have also removed some of the officers who supported the previous Kapp putsch.
+
+The center-right parties are committed to the military and deeply suspicious of our efforts to reform it.

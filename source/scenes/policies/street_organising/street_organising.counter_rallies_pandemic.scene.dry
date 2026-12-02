@@ -1,0 +1,7 @@
+view-if: {! var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1); return Array.isArray(Q.active_crises) && Q.active_crises.some(function(crisis) { return crisis && crisis.id === 'covid19' && Number(crisis.expiresAt) >= now; }); !}
+choose-if: false
+title: Coordinate peaceful counter-protests
+subtitle: This is not possible during the Pandemic
+unavailable-subtitle: This is not possible during the Pandemic
+
+Organizing counter-protests is not possible while COVID-19 restrictions are active.

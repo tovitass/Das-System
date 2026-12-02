@@ -1,0 +1,35 @@
+new-page: true
+tags: event
+priority: 3
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2022 and month = 2)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2022_nord_stream"; });
+!}
+title: The Nord Stream Controversy
+subtitle: February 2022 — the government halts Nord Stream 2 certification
+
+Russia’s recognition of separatist areas in eastern Ukraine prompts the German government to halt certification of the Nord Stream 2 pipeline. The decision exposes the tension between energy dependence, European security, and the cost of replacing Russian gas.
+
+- @.2022_nord_stream.diversify: Back the halt and accelerate energy diversification.
+- @.2022_nord_stream.review: Support a coordinated European review before any future certification.
+- @.2022_nord_stream.resume: Argue for resuming certification if supply safeguards are met.
+
+@diversify
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 4); window.partySystem.adjustRelation(Q, 'spd', 'cdu', 2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.economic_growth -= 0.2; Q.inflation += 0.3; !}
+title: Reduce dependence
+
+The government stands behind the halt and expands efforts to secure other energy sources. Diversification strengthens resilience over time, while near-term energy prices and costs remain high.
+
+@review
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 2); window.partySystem.adjustRelation(Q, 'spd', 'cdu', 2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1); !}
+title: Keep the decision European
+
+The SPD supports the halt and asks European partners to coordinate on energy security and future pipeline policy. A shared approach eases domestic division but cannot quickly replace supplies.
+
+@resume
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'fdp', 3); window.partySystem.adjustRelation(Q, 'spd', 'greens', -4); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) - 2; Q.economic_growth += 0.2; Q.inflation -= 0.2; !}
+title: Reconsider the pipeline
+
+The SPD calls for keeping the option open if strict safeguards can be met. The proposal appeals to those worried about energy prices but deepens disagreement over dependence on Russia.

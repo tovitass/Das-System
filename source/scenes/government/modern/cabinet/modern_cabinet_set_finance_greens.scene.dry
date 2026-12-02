@@ -1,0 +1,5 @@
+on-arrival: finance_minister_party = "GREENS"; finance_minister = "Greens Minister"
+go-to: modern_cabinet_formation
+title: Greens minister appointed
+
+Greens will hold Finance.

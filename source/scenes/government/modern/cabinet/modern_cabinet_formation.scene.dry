@@ -1,0 +1,20 @@
+on-arrival: {!
+var parties = Array.isArray(Q.government_parties) ? Q.government_parties.map(function(id) { return String(id).toLowerCase(); }) : [];
+Q.government_has_spd = parties.indexOf("spd") !== -1 ? 1 : 0;
+Q.government_has_cdu = parties.indexOf("cdu") !== -1 || parties.indexOf("csu") !== -1 ? 1 : 0;
+Q.government_has_greens = parties.indexOf("greens") !== -1 ? 1 : 0;
+Q.government_has_fdp = parties.indexOf("fdp") !== -1 ? 1 : 0;
+Q.government_has_die_linke = parties.indexOf("die_linke") !== -1 ? 1 : 0;
+!}
+
+title: Choose your ministers
+
+Assign the main cabinet portfolios to coalition parties. You can revisit any portfolio before confirming the government.
+
+- @.modern_cabinet.Choose_foreign
+- @.modern_cabinet.Choose_interior
+- @.modern_cabinet.Choose_justice
+- @.modern_cabinet.Choose_labor
+- @.modern_cabinet.Choose_finance
+- @.modern_cabinet.Choose_economic
+- @.modern_cabinet.confirm

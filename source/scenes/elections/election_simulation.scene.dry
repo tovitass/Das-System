@@ -1,0 +1,9 @@
+title: Federal Election
+tags: elections
+go-to: modern_federal_election
+
+This starts a federal election using the current party roster and present-day
+political conditions.
+
+- @modern_federal_election: Hold the election
+- @root.start_menu_2: Return to the main menu

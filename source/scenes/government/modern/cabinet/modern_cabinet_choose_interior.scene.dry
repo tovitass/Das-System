@@ -1,0 +1,9 @@
+title: Choose Interior Minister
+
+Choose which coalition party receives this portfolio.
+
+- @.modern_cabinet_choose_interior.spd
+- @.modern_cabinet_choose_interior.cdu
+- @.modern_cabinet_choose_interior.greens
+- @.modern_cabinet_choose_interior.fdp
+- @.modern_cabinet_choose_interior.die_linke

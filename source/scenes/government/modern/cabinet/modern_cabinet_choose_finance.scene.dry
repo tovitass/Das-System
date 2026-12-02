@@ -1,0 +1,9 @@
+title: Choose Finance Minister
+
+Choose which coalition party receives this portfolio.
+
+- @.modern_cabinet_choose_finance.spd
+- @.modern_cabinet_choose_finance.cdu
+- @.modern_cabinet_choose_finance.greens
+- @.modern_cabinet_choose_finance.fdp
+- @.modern_cabinet_choose_finance.die_linke

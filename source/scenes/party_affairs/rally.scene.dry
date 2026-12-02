@@ -1,0 +1,240 @@
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: (rally_timer <= 0)
+on-arrival: {!
+var activeRallyCrises = (Array.isArray(Q.active_crises) ? Q.active_crises : []).filter(function(crisis) { return Number(crisis.expiresAt) >= (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1); });
+Q.modern_rally_covid = activeRallyCrises.some(function(crisis) { return crisis.id === 'covid19'; }) ? 1 : 0;
+Q.modern_rally_ukraine = activeRallyCrises.some(function(crisis) { return crisis.id === 'ukraine_invasion'; }) ? 1 : 0;
+if (!Q.modern_rally_covid) {
+  Q.month_actions = (Number(Q.month_actions) || 0) + 1;
+  Q.rally_timer = 6;
+  Q.modern_rally_blocked = Math.random() < window.partySystem.streetRallyBlockChance(Q) ? 1 : 0;
+}
+!}
+go-to: .rally.covid_closed if (modern_rally_covid = 1); .rally.ukraine_theme if (modern_rally_ukraine = 1); .rally.rally_disrupted if (modern_rally_blocked = 1); .rally.rally_theme
+card-image: img/public_rally.jpg
+title: Public Rally
+
+= Public Rally
+
+Bring members, unions, and local supporters together around a clear programme and a peaceful, accessible public event.
+
+@covid_closed
+new-page: true
+title: Public gatherings suspended
+
+Due to COVID-19, we cannot hold any rallies right now. We can return to public events when restrictions allow.
+
+- @.rally.covid_closed_notice: Due to COVID-19, we cannot hold any rallies right now.
+- @easy_discard
+
+@covid_closed_notice
+choose-if: false
+unavailable-subtitle: Public gatherings are suspended during the COVID-19 crisis.
+title: Rally suspended
+
+No rally is held while COVID-19 restrictions are active.
+
+@rally_disrupted
+new-page: true
+title: Rally Interrupted
+
+A far-right group is disrupting access to the venue. Organisers must protect attendees and keep the response peaceful.
+
+- @.rally.rally_stewards: Coordinate trained stewards with local community groups.
+- @.rally.rally_police: Ask the police to keep entrances open and protect attendees.
+- @.rally.rally_relocate: Move the event to a nearby venue and stream it online.
+
+@rally_stewards
+on-arrival: {!
+Q.rally_response_score = window.partySystem.streetRallyDefenseScore(Q) + 10;
+!}
+go-to: .rally.rally_stewards_success if (rally_response_score >= 0); .rally.rally_stewards_failure
+
+@rally_stewards_success
+on-arrival: {!
+Q.grassroots_mobilization = Math.min(100, (Number(Q.grassroots_mobilization) || 0) + 3);
+Q.right_wing_agitation = Math.max(0, (Number(Q.right_wing_agitation) || 0) - 1);
+!}
+go-to: .rally.rally_theme
+
+The stewards keep the entrances open and prevent the disruption from escalating. The rally can proceed.
+
+@rally_stewards_failure
+on-arrival: {!
+Q.political_polarization = Math.min(100, (Number(Q.political_polarization) || 25) + 1);
+Q.grassroots_mobilization = Math.max(0, (Number(Q.grassroots_mobilization) || 45) - 1);
+!}
+
+The stewards cannot safely reopen the venue. The rally is moved online, limiting turnout but avoiding a confrontation.
+
+@rally_police
+on-arrival: {!
+var q = Q;
+q.rally_response_score = (Number(q.interior_police_loyalty) || 0.45) * 50 +
+  (Number(q.grassroots_mobilization) || 45) * 0.1 -
+  (Number(q.right_wing_agitation) || 45) * 0.35 +
+  (Number(q.verfassungsschutz_focus) || 0) * 0.05;
+!}
+go-to: .rally.rally_police_success if (rally_response_score >= 0); .rally.rally_police_failure
+
+@rally_police_success
+on-arrival: {!
+Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1);
+Q.grassroots_mobilization = Math.min(100, (Number(Q.grassroots_mobilization) || 45) + 1);
+!}
+go-to: .rally.rally_theme
+
+The police keep the event safe and accessible. Their measured response reassures attendees, and the rally goes ahead.
+
+@rally_police_failure
+on-arrival: {!
+Q.government_trust = Math.max(0, (Number(Q.government_trust) || 60) - 1);
+Q.political_polarization = Math.min(100, (Number(Q.political_polarization) || 25) + 2);
+!}
+
+The police cannot secure the venue without escalating tensions. Organisers move the event online and avoid putting attendees at risk.
+
+@rally_relocate
+on-arrival: {!
+Q.resources = Math.max(0, (Number(Q.resources) || 0) - 1);
+Q.grassroots_mobilization = Math.min(100, (Number(Q.grassroots_mobilization) || 45) + 2);
+Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1);
+!}
+subtitle: -1 resource.
+go-to: .rally.rally_theme
+
+The move costs time and resources, but the stream lets supporters take part safely from across the country.
+
+@rally_theme
+new-page: true
+title: Public Rally
+on-arrival: {!
+Q.left_wing_militancy = Math.max(0, (Number(Q.left_wing_militancy) || 0) - 4);
+window.partySystem.prepareStreetRally(Q);
+!}
+
+What should the SPD put at the centre of its message?
+
+- @.rally.rally_cost_of_living: Make housing, energy, and childcare more affordable.
+- @.rally.rally_fair_work: Deliver fair pay, secure jobs, and a stronger voice at work.
+- @.rally.rally_industry: Lead the shift to clean industry and create good jobs in the process.
+- @.rally.rally_services: Guarantee reliable services in every town and neighbourhood.
+- @.rally.rally_democracy: Defend democracy and equal rights, online and in our communities.
+- @easy_discard
+
+@rally_cost_of_living
+subtitle: Put rent, bills, and family budgets first.
+on-arrival: {!
+Q.urban_spd = (Number(Q.urban_spd) || 0) + 1.5;
+Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 1.2;
+Q.age_40_59_spd = (Number(Q.age_40_59_spd) || 0) + 0.5;
+Q.national_spd = (Number(Q.national_spd) || 0) + 1.2;
+Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1);
+Q.grassroots_mobilization = Math.min(100, (Number(Q.grassroots_mobilization) || 45) + 2);
+window.partySystem.applyStreetRallyEffectiveness(Q);
+!}
+
+Speakers connect the cost of rent, energy, and childcare to practical action: more affordable homes, fair bills, and services families can rely on.
+
+@rally_fair_work
+subtitle: Strengthen wages, job security, and collective bargaining.
+on-arrival: {!
+Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 1;
+Q.age_40_59_spd = (Number(Q.age_40_59_spd) || 0) + 1.4;
+Q.rural_spd = (Number(Q.rural_spd) || 0) + 0.5;
+Q.east_spd = (Number(Q.east_spd) || 0) + 0.5;
+Q.national_spd = (Number(Q.national_spd) || 0) + 1.2;
+Q.demsocs_strength = (Number(Q.demsocs_strength) || 0) + 3;
+Q.grassroots_mobilization = Math.min(100, (Number(Q.grassroots_mobilization) || 45) + 3);
+window.partySystem.applyStreetRallyEffectiveness(Q);
+!}
+
+The SPD calls for fair wages, secure work, and stronger collective bargaining, with unions and workers shaping the future of their industries.
+
+@rally_industry
+subtitle: Pair climate action with good jobs and investment.
+on-arrival: {!
+Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 1.2;
+Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.8;
+Q.east_spd = (Number(Q.east_spd) || 0) + 0.8;
+Q.urban_spd = (Number(Q.urban_spd) || 0) + 0.8;
+Q.national_spd = (Number(Q.national_spd) || 0) + 1;
+Q.reformists_strength = (Number(Q.reformists_strength) || 0) + 3;
+Q.reformists_dissent = Math.max(0, (Number(Q.reformists_dissent) || 0) - 2);
+window.partySystem.applyStreetRallyEffectiveness(Q);
+!}
+
+The rally links climate targets to investment, retraining, and secure industrial jobs, making the transition fair for workers and their communities.
+
+@rally_services
+subtitle: Focus on healthcare, schools, transport, and local infrastructure.
+on-arrival: {!
+Q.rural_spd = (Number(Q.rural_spd) || 0) + 1.4;
+Q.age_60_79_spd = (Number(Q.age_60_79_spd) || 0) + 0.8;
+Q.age_80_plus_spd = (Number(Q.age_80_plus_spd) || 0) + 1;
+Q.east_spd = (Number(Q.east_spd) || 0) + 0.5;
+Q.national_spd = (Number(Q.national_spd) || 0) + 1;
+Q.pragmatists_strength = (Number(Q.pragmatists_strength) || 0) + 2;
+Q.grassroots_mobilization = Math.min(100, (Number(Q.grassroots_mobilization) || 45) + 2);
+window.partySystem.applyStreetRallyEffectiveness(Q);
+!}
+
+Speakers promise dependable doctors, schools, public transport, and digital infrastructure in rural areas and city neighbourhoods alike.
+
+@rally_democracy
+subtitle: Stand up for equal rights and democratic institutions.
+on-arrival: {!
+Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 1;
+Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.6;
+Q.urban_spd = (Number(Q.urban_spd) || 0) + 1;
+Q.east_spd = (Number(Q.east_spd) || 0) + 0.6;
+Q.national_spd = (Number(Q.national_spd) || 0) + 1;
+Q.grassroots_mobilization = Math.min(100, (Number(Q.grassroots_mobilization) || 45) + 4);
+Q.right_wing_agitation = Math.max(0, (Number(Q.right_wing_agitation) || 45) - 2);
+Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1);
+window.partySystem.applyStreetRallyEffectiveness(Q);
+!}
+
+A broad coalition of neighbours, unions, and civic groups rejects political violence and stands up for equal rights, democratic institutions, and respectful public debate.
+
+@ukraine_theme
+new-page: true
+title: Rally in support of Ukraine
+
+The Russian invasion has made support for Ukraine a central public issue. Choose whether to dedicate this rally to Ukraine or hold a general campaign event.
+
+- @.rally.ukraine_support: Rally for supporting Ukraine
+- @.rally.rally_theme: Choose a regular rally theme
+- @easy_discard
+
+@ukraine_support
+on-arrival: {!
+Q.national_spd = (Number(Q.national_spd) || 0) + 1;
+Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.6;
+Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1);
+window.partySystem.applyStreetRallyEffectiveness(Q);
+!}
+go-to: .rally.ukraine_support_outcome
+
+@ukraine_support_outcome
+title: Rally for Ukraine
+
+Speakers call for continued military and humanitarian support for Ukraine, alongside diplomacy and protection for civilians.
+
+- @easy_discard
+
+@pacifism
+subtitle: Make peace, diplomacy, and civilian protection part of the SPD’s message.
+on-arrival: {!
+window.partySystem.prepareStreetRally(Q);
+Q.national_spd = (Number(Q.national_spd) || 0) + 1;
+Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.8;
+Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.5;
+Q.demsocs_strength = (Number(Q.demsocs_strength) || 0) + 2;
+Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1);
+window.partySystem.applyStreetRallyEffectiveness(Q);
+!}
+
+The rally calls for diplomacy, humanitarian protection, and a European security policy that keeps people safe without glorifying war.

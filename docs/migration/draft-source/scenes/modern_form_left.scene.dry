@@ -1,0 +1,18 @@
+on-arrival: {!
+Q.government_parties=['spd','greens','die_linke']; Q.chancellor='Olaf Scholz'; Q.chancellor_party='SPD'; Q.in_grand_coalition=0; Q.in_weimar_coalition=0; Q.in_popular_front=1; Q.in_left_front=1; Q.in_minority_government=0; Q.spd_in_government=1; Q.spd_toleration=0; Q.government_formation_pending=1; Q.government_type='Leftist Coalition'; Q.spd_caretaker=0; Q.caretaker_party=null; Q.caretaker_parties=[]; Q.government_active=1;
+!}
+title: Leftist Coalition formed
+
+The SPD, Greens and Die Linke form a Leftist Coalition with a parliamentary majority.
+
+- @modern_form_left.choose_ministers
+
+@choose_ministers
+go-to: modern_cabinet_formation
+title: Choose Ministries
+subtitle: Allocate the coalition ministries
+
+@choose_ministers
+go-to: modern_cabinet_formation
+title: Choose Ministries
+subtitle: Allocate the coalition ministries

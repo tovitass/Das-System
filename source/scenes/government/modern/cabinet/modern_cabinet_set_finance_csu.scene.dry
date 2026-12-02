@@ -1,0 +1,6 @@
+on-arrival: finance_minister_party = "CDU/CSU"; finance_minister = "CDU/CSU Minister"
+title: CDU/CSU minister appointed
+
+CDU/CSU will hold Finance.
+
+- @modern_cabinet_formation: Return to cabinet formation

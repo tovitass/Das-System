@@ -1,0 +1,10 @@
+view-if: {! var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1); return !(Array.isArray(Q.active_crises) && Q.active_crises.some(function(crisis) { return crisis && crisis.id === 'covid19' && Number(crisis.expiresAt) >= now; })); !}
+choose-if: (resources >= 1)
+on-arrival: {!
+Q.resources = Math.max(0, (Q.resources || 0) - 1); var counterCapacity = 2 + Math.floor((Q.grassroots_mobilization || 0) / 12); Q.right_wing_agitation = Math.max(0, (Q.right_wing_agitation || 0) - counterCapacity); Q.grassroots_mobilization = Math.max(0, (Q.grassroots_mobilization || 0) - 2); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1);
+!}
+title: Coordinate peaceful counter-protests
+subtitle: Costs 1 resource.
+unavailable-subtitle: Not enough resources (need 1).
+
+Our organizers can challenge Identitarian Movement rallies most effectively when the wider grassroots network is already strong. The effort takes a small toll on volunteer capacity.

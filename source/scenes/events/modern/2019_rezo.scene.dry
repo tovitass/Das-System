@@ -1,0 +1,28 @@
+new-page: true
+tags: event
+priority: 3
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2019 and month = 5)
+face-image: img/rezo.jpg
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2019_rezo"; });
+!}
+title: Die Zerstörung der CDU
+subtitle: May 2019 — a YouTube video becomes a national political event
+
+= The Destruction of the CDU
+
+A political earthquake has begun in Germany. Popular German YouTuber Rezo has released a nearly hour-long video titled **„Die Zerstörung der CDU“**. Initially dismissed by parts of the government as the work of an inexperienced internet personality, the video quickly becomes impossible to ignore.
+
+Within weeks, roughly one in four Germans has watched it, with young people making up much of its audience. Its influence soon spreads beyond YouTube: newspapers, television networks, and political commentators debate its arguments, turning an online controversy into a national political debate.
+
+Rezo attacks the CDUs record on climate change, education, inequality, and foreign policy, arguing that the CDU has failed to represent younger generations. The Party’s dismissive response only fuels the controversy. The video becomes a symbol of generational frustration with the political establishment, and its impact begins to reach voters.
+
+- @.2019_rezo.neuland: Ist das Internet wirklich noch Neuland?
+
+@neuland
+on-arrival: {! Q.age_16_19_cdu -= 4; Q.age_20_39_cdu -= 4; Q.age_16_19_greens += 4; Q.age_20_39_greens += 4; !}
+title: Ist das Internet wirklich noch Neuland?
+
+The government’s response makes clear that it has underestimated online political debate. Younger voters turn toward parties promising stronger climate action and a greater say in politics. The CDU’s polling falls by four percentage points, while the Greens gain four.

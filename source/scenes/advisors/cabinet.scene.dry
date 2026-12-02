@@ -1,0 +1,17 @@
+is-pinned-card: true
+tags: advisor
+view-if: (((difficulty  < 0)  and  ((spd_in_government ) != 0))  and  (chancellor_party == "SPD"))
+on-arrival: last_cabinet_action = 1
+new-page: true
+title: Cabinet
+
+= Cabinet
+
+Coordinate the SPD’s ministers, agree on common priorities, and resolve disputes before they weaken the government.
+
+- #cabinet
+- @.cabinet.back: Return to main
+
+@back
+on-arrival: last_cabinet_action = 0
+go-to: root

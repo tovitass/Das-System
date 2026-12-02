@@ -1,0 +1,12 @@
+go-to: modern_form_jamaica
+choose-if: modern_can_form_jamaica = 1
+view-if: not show_non_spd_coalitions
+title: Form a Jamaica Coalition
+subtitle: CDU/CSU + Greens + FDP
+unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.
+
+Projected seat share: 
+
+
+
+% of the Bundestag.

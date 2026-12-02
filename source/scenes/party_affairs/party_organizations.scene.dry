@@ -1,0 +1,70 @@
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: (party_organizations_timer  <= 0)
+on-arrival: month_actions = month_actions + 1; party_organizations_timer = 6; party_organizations_timer = 0 if (spd_in_government = 0)
+max-visits: 6
+count-visits-max: 6
+card-image: img/SPD_Party_orgs.jpg
+title: Party Organisations
+
+= Party Organisations
+
+Strengthen local branches, welcome new members, and make internal decisions more open and participatory.
+
+- @.party_organizations.newspapers: Support independent local journalism and media literacy
+- @.party_organizations.welfare: Expand mutual aid and community support
+- @.party_organizations.culture: Invest in local culture, education, and meeting spaces
+- @.party_organizations.rb: Train volunteers to support safe democratic events
+- @.party_organizations.youth: Bring more young people into party decision-making
+- @.party_organizations.nothing: Maintain current organizational funding
+- @easy_discard: Set this issue aside for now
+
+@culture
+choose-if: (resources  > 0)
+on-arrival: resources = resources - 1; cultural_organizations = cultural_organizations + 1; demsocs_dissent = demsocs_dissent - 6; pragmatists_dissent = pragmatists_dissent - 6; reformists_dissent = reformists_dissent - 6
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+The SPD needs to be part of everyday life, not only election campaigns. Local sports clubs, cultural groups, political education, and welcoming spaces help members build lasting ties across the party.
+
+[? {!
+return ((Q['sa_strength'] || 0) > 500);
+!}: When anti-democratic intimidation is rising, some members may feel that community programs are less urgent than protecting people and organizing a response. ?]
+
+@newspapers
+choose-if: (resources  > 0)
+on-arrival: resources = resources - 1; media_timer = 0
+go-to: media
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+@nothing
+
+We will keep the current level of support for party organizations.
+
+- @return: Continue...
+
+@rb
+choose-if: (resources  > 0)
+on-arrival: resources = resources - 1; rb_strength = rb_strength + 100; rb_militancy = rb_militancy + 0.01; reichsbanner_timer = 0; funded_reichsbanner = funded_reichsbanner + 1
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+More volunteers are ready to steward events, support local branches, and help keep democratic gatherings safe.
+
+@welfare
+choose-if: (resources  > 0)
+on-arrival: resources = resources - 1; urban_aid = urban_aid + 1; national_spd = national_spd + (5 * (1 - dissent))
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+We have expanded the SPD’s mutual aid and community support. This can help people facing rising costs and make the party more present in their everyday lives.
+
+@youth
+choose-if: (resources  > 0)
+on-arrival: resources = resources - 1; rb_strength = rb_strength + 50; rb_militancy = rb_militancy + 0.02; young_socialists = young_socialists + 1; demsocs_strength = demsocs_strength + 5; pragmatists_strength = pragmatists_strength + 5; radicalization = radicalization + 1; age_16_19_spd = age_16_19_spd + 4; age_20_39_spd = age_20_39_spd + 4
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+More young members are bringing fresh ideas, energy, and new connections to the party’s local organizing.

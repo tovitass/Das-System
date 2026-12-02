@@ -1,0 +1,94 @@
+new-page: true
+is-card: true
+card-image: img/gender-equality.jpg
+tags: govt_affairs cabinet
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+view-if: (((spd_in_government = 1) and (womens_rights_timer = 0)) and (chancellor_party == "SPD"))
+on-arrival: {!
+Q.womens_rights_timer = (Number(Q.womens_rights_timer) || 0) + 10;
+Q.month_actions = (Number(Q.month_actions) || 0) + 1;
+if (Number(Q.polling_start_year) >= 2020) {
+  Q.same_sex_marriage_legalized = 1;
+  Q.same_sex_adoption_legalized = 1;
+}
+!}
+frequency: 50
+max-visits: 6
+count-visits-max: 6
+title: Social Equality
+
+= Social Equality
+
+[? if visits = 1 : A modern social democracy is measured by whether everyone enjoys the same rights, opportunities, and security—regardless of gender, family structure, or background. From closing the gender pay gap to modernizing family law, our cabinet can push forward overdue social reforms. ?]
+[? if visits = 2 : Progress on social equality requires sustained political will. Advocacy groups, unions, and our own party base are looking to the Chancellery to take the next step in dismantling structural barriers in the workplace and at home. ?]
+[? if visits >= 3 : The debate over social modernization continues to shape public life. Every reform we pass strengthens equal participation in society, though conservative critics and traditionalists warn we are moving too fast. ?]
+
+- @.womens_rights.labor: Close the gender pay gap
+- @.womens_rights.family: Modernize family law and share care work
+- @.womens_rights.welfare: Expand support for parents and caregivers
+- @.womens_rights.same_sex_marriage: Legalize same-sex marriage
+- @.womens_rights.same_sex_adoption: Grant same-sex couples equal adoption rights
+- @return: Review other government priorities
+- @easy_discard: Set this issue aside for now
+- @cancel_advisor_action: Cancel
+
+@family
+on-arrival: {!
+var support = 1 - (Number(Q.dissent) || 0);
+Q.family_law = (Number(Q.family_law) || 0) + 1;
+Q.womens_rights = (Number(Q.womens_rights) || 0) + 1;
+Q.national_spd = (Number(Q.national_spd) || 0) + 2 * support;
+Q.urban_spd = (Number(Q.urban_spd) || 0) + 3 * support;
+Q.national_spd = (Number(Q.national_spd) || 0) - 2;
+Q.rural_spd = (Number(Q.rural_spd) || 0) - 2;
+Q.national_spd = (Number(Q.national_spd) || 0) - 4;
+Q.coalition_dissent = (Number(Q.coalition_dissent) || 0) + 1;
+if (Q.modern_scenario === 1 && !Q.historical_mode && window.partySystem) {
+  window.partySystem.adjustRelation(Q, "spd", "cdu", -4);
+  window.partySystem.adjustRelation(Q, "spd", "csu", -4);
+} else {
+  Q.z_relation = (Number(Q.z_relation) || 0) - 4;
+}
+!}
+max-visits: 2
+count-visits-max: 2
+subtitle: Reform outdated marriage and custody laws while incentivizing shared caregiving.
+
+We pass sweeping reforms to modernize German family law—updating maintenance rules, expanding *Elterngeld* incentives for fathers to take parental leave, and recognizing diverse family models. Urban voters welcome the step forward, though traditionalists and conservative commentators complain we are undermining classic family structures.
+
+@labor
+on-arrival: womens_work = womens_work + 1; womens_rights = womens_rights + 1; urban_spd = urban_spd - 4 if (unemployed > 15); national_spd = national_spd + (4 * (1 - dissent)); urban_spd = urban_spd + (4 * (1 - dissent)); economic_growth = economic_growth + 0.1
+max-visits: 3
+count-visits-max: 3
+subtitle: Strengthen pay transparency and enforce equal pay.
+
+We tighten pay transparency laws, expand binding leadership quotas, and strengthen protections against workplace discrimination. Working women and trade unions hail the move as a concrete step toward economic independence. [? {!
+return ((Q['unemployed'] || 0) > 15);
+!}: However, with unemployment high, some laid-off workers feel overlooked by the government's workplace reforms. ?]
+
+@same_sex_adoption
+choose-if: (same_sex_marriage_legalized = 1 and same_sex_adoption_legalized = 0)
+on-arrival: {!
+Q.same_sex_adoption_legalized = 1; Q.womens_rights = (Number(Q.womens_rights) || 0) + 1;
+!}
+subtitle: Grant same-sex couples full, equal adoption rights.
+
+Same-sex couples may now adopt children jointly on fully equal terms. The law finally grants legal security to rainbow families already raising children across Germany, even as conservative critics warn that the debate over traditional family policy is far from over.
+
+@same_sex_marriage
+choose-if: (same_sex_marriage_legalized = 0)
+on-arrival: {!
+Q.same_sex_marriage_legalized = 1; Q.womens_rights = (Number(Q.womens_rights) || 0) + 1;
+!}
+subtitle: Open civil marriage to same-sex couples.
+
+Civil marriage is now open to all couples regardless of gender. Outside the Bundestag, crowds wave rainbow flags to celebrate *Ehe für alle* becoming law—a historic victory for equal dignity, even if religious and conservative opponents remain unreconciled.
+
+@welfare
+choose-if: (budget > 0)
+on-arrival: welfare = welfare + 1; urban_spd = urban_spd + (5 * (1 - dissent)); national_spd = national_spd + (5 * (1 - dissent)); budget = budget - 1; womens_rights = womens_rights + 1; coalition_dissent = coalition_dissent + 1 if ((welfare >= 1) and (unemployed >= 15)); unemployed = unemployed - 0.4; inflation = inflation + 0.2; economic_growth = economic_growth + 0.3
+subtitle: -1 budget
+
+We expand public funding for childcare infrastructure, family allowances, and support programs for single parents and caregivers. The investment eases pressure on household budgets and boosts domestic demand. [? {!
+return (((Q['welfare'] || 0) >= 1) && ((Q['unemployed'] || 0) >= 15));
+!}: Our more budget-conscious coalition partners warn that expanding social spending amid high unemployment risks straining public finances. ?]

@@ -1,0 +1,11 @@
+tags: event
+priority: 2
+max-visits: 1
+count-visits-max: 1
+view-if: (year  = 2022  and  month  = 1)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2022"; }); }
+!}
+title: 2022 — A New Year Under Strain
+
+Another year begins in the most chaotic decade of this century. Worrying reports arrive from Eastern Europe: Russia is conducting large-scale military exercises near Ukraine, raising fears of a wider conflict. Germany faces urgent questions about diplomacy and European security, even as the coalition works to manage the pandemic and mounting pressure on households and industry.

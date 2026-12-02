@@ -1,0 +1,19 @@
+new-page: true
+tags: event
+view-if: modern_scenario = 1 and not historical_mode and modern_union_future_eligible = 1
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== 'union_future_conference'; });
+Q.union_future_trigger = window.partySystem.unionFutureStatus(Q).triggerReason;
+!}
+title: The CDU and CSU Debate Their Future
+subtitle: The Union’s direction and alliance are under review
+
+The CDU and CSU face a debate about their political direction and their long-standing alliance. The parties will decide whether to stay together, change course, or separate.
+
+- @.union_future_conference.notice: Continue
+
+@notice
+on-arrival: union_future_scheduled = 1; union_future_due_time = time + 1
+title: The decision is pending
+
+The CDU and CSU have concluded their meeting. Their decision will be reported next month.

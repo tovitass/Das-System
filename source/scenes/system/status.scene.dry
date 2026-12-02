@@ -1,0 +1,330 @@
+new-page: true
+is-special: true
+on-arrival: {!
+if (Q.unemployed) {
+    Q.unemployed_2 = Q.unemployed.toFixed(1);
+}
+if (Q.inflation) {
+    Q.inflation_2 = Q.inflation.toFixed(1);
+}
+Q.economic_growth_2 = '0';
+if (Q.economic_growth) {
+    Q.economic_growth_2 = Q.economic_growth.toFixed(1);
+}
+!}
+title: Status
+
+= Status
+
+[+ {!
+return (Q['month'] || 0);
+!} +] [+ {!
+return (Q['year'] || 0);
+!} +]
+
+Resources available: [+ {!
+return (Q['resources'] || 0);
+!} +]
+
+SPD position: [? {!
+return (((Q['spd_toleration'] || 0)) !== 0);
+!}: toleration  ?][? {!
+return (((Q['spd_in_government'] || 0)) !== 0);
+!}: in government -  ?][? {!
+return ((((Q['spd_toleration'] || 0) == 0) && ((Q['spd_in_government'] || 0) == 0)) && ((Q['spd_caretaker'] || 0) == 0));
+!}: opposition  ?][? {!
+return (((Q['spd_caretaker'] || 0)) !== 0);
+!}: caretaker government  ?] [? {!
+return ((((Q['in_weimar_coalition'] || 0)) !== 0) && (((Q['spd_in_government'] || 0)) !== 0));
+!}: Federal Republic Coalition  ?][? {!
+return ((((Q['in_grand_coalition'] || 0)) !== 0) && (((Q['spd_in_government'] || 0)) !== 0));
+!}: Grand Coalition  ?][? {!
+return ((((Q['in_popular_front'] || 0)) !== 0) && (((Q['spd_in_government'] || 0)) !== 0));
+!}: Popular Front  ?][? {!
+return ((((Q['in_left_front'] || 0)) !== 0) && (((Q['spd_in_government'] || 0)) !== 0));
+!}: Left Front  ?][? {!
+return ((((Q['in_spd_majority'] || 0)) !== 0) && (((Q['spd_in_government'] || 0)) !== 0));
+!}: SPD majority  ?][? {!
+return ((((Q['in_minority_government'] || 0)) !== 0) && (((Q['spd_in_government'] || 0)) !== 0));
+!}: minority government  ?][? {!
+return ((((Q['in_emergency_government'] || 0)) !== 0) && (((Q['spd_in_government'] || 0)) !== 0));
+!}: emergency government  ?]
+
+[? {!
+return (((((Q['spd_in_government'] || 0)) !== 0) && (!(((Q['in_spd_majority'] || 0)) !== 0))) && (!(((Q['in_left_front'] || 0)) !== 0)));
+!}: Coalition dissent: [+ {!
+return (Q['coalition_dissent'] || 0);
+!} +]  ?]
+
+[? {!
+return ((((Q['spd_in_government'] || 0)) !== 0) && (((((Q['in_left_front'] || 0)) !== 0) || (((Q['in_popular_front'] || 0)) !== 0))));
+!}: Die Linke coalition dissent: [+ {!
+return (Q['die_linke_coalition_dissent'] || 0);
+!} +]  ?]
+
+Internal dissent: [+ {!
+return (Q['dissent_percent'] || 0);
+!} +]
+
+= Government
+
+President: [+ {!
+return (Q['president'] || 0);
+!} +]
+
+Chancellor: [+ {!
+return (Q['chancellor'] || 0);
+!} +] ([+ {!
+return (Q['chancellor_party'] || 0);
+!} +])
+
+Bundestag composition:
+
+[+ {!
+return "<span class=\"tooltip-text\" title=\"Social Democratic Party of Germany\">SPD</span>";
+!} +]: [+ {!
+return (Q['spd_r'] || 0);
+!} +]% [? {!
+return ((((Q['spd_formed'] || 0)) !== 0) && ((Q['spd_r'] || 0) > 0));
+!}: far-right street networDie Linke: [+ {!
+return (Q['spd_r'] || 0);
+!} +]%  ?] [+ {!
+return "<span class=\"tooltip-text\" title=\"CDU/CSU + Bavarian People's Party\">Z + CSU</span>";
+!} +]: [+ {!
+return (Q['z_r'] || 0);
+!} +]% [+ {!
+return "<span class=\"tooltip-text\" title=\"Die Linke\">Die Linke</span>";
+!} +]: [+ {!
+return (Q['die_linke_r'] || 0);
+!} +]% [+ {!
+return "<span class=\"tooltip-text\" title=\"German Democratic Party\">";
+!} +][? {!
+return (!(((Q['greens_name'] || 0)) !== 0));
+!}: Greens ?][? {!
+return ((Q['greens_name'] || 0) != 0);
+!}: [+ {!
+return (Q['greens_name'] || 0);
+!} +] ?][+ {!
+return "</span>";
+!} +]: [+ {!
+return (Q['greens_r'] || 0);
+!} +]% [+ {!
+return "<span class=\"tooltip-text\" title=\"German People's Party\">FDP</span>";
+!} +]: [+ {!
+return (Q['fdp_r'] || 0);
+!} +]% [+ {!
+return "<span class=\"tooltip-text\" title=\"German National People's Party\">AfD</span>";
+!} +]: [+ {!
+return (Q['cdu_r'] || 0);
+!} +]% [+ {!
+return "<span class=\"tooltip-text\" title=\"Alternative für Deutschland\">AfD</span>";
+!} +]: [+ {!
+return (Q['afd_r'] || 0);
+!} +]% Others: [+ {!
+return (Q['other_r'] || 0);
+!} +]%
+
+[? {!
+return ((Q['spd_in_government'] || 0)===1);
+!}: Budget: [+ {!
+return (Q['budget'] || 0);
+!} +]  ?]
+
+Next election: [+ {!
+return (Q['next_election_month'] || 0);
+!} +] [+ {!
+return (Q['next_election_year'] || 0);
+!} +]
+
+= Economics
+
+Inflation: [+ {!
+return (Q['inflation_2'] || 0);
+!} +]%
+
+[? {!
+return ((Q['black_thursday_seen'] || 0)===1);
+!}: Unemployment: [+ {!
+return (Q['unemployed_2'] || 0);
+!} +]%  ?]
+
+Economic growth: [+ {!
+return (Q['economic_growth_2'] || 0);
+!} +]%
+
+@paramilitaries
+on-arrival: {!
+if (Q.rb_strength) {
+    Q.rb_strength_2 = Q.rb_strength.toFixed(1);
+}
+if (Q.rfb_strength) {
+    Q.rfb_strength_2 = Q.rfb_strength.toFixed(1);
+}
+if (Q.sh_strength) {
+    Q.sh_strength_2 = Q.sh_strength.toFixed(1);
+}
+if (Q.sa_strength) {
+    Q.sa_strength_2 = Q.sa_strength.toFixed(1);
+}
+!}
+
+= extremist street network
+
+[+ {!
+return "<span class=\"tooltip-text\" title=\"The democratic civic network Schwarz-Rot-Gold is a popular organization for defending democracy, mostly affiliated with the SPD.\">democratic civic network</span>";
+!} +] Strength: [+ {!
+return (Q['rb_strength_2'] || 0);
+!} +] thousand
+
+democratic civic network Militarization: [+ {!
+return (Q['rb_militancy'] || 0);
+!} +]
+
+[+ {!
+return "<span class=\"tooltip-text\" title=\"The RFB (Rotfrontkämpferbund) is a left-wing group associated with the Die Linke.\">RFB</span>";
+!} +] Strength: [+ {!
+return (Q['rfb_strength_2'] || 0);
+!} +] thousand
+
+RFB Militarization: [+ {!
+return (Q['rfb_militancy'] || 0);
+!} +]
+
+[+ {!
+return "<span class=\"tooltip-text\" title=\"The far-right nationalist group is a right-wing organization of war veterans associated with the AfD.\">far-right nationalist group</span>";
+!} +] Strength: [+ {!
+return (Q['sh_strength_2'] || 0);
+!} +] thousand
+
+far-right nationalist group Militarization: [+ {!
+return (Q['sh_militancy'] || 0);
+!} +]
+
+[+ {!
+return "<span class=\"tooltip-text\" title=\"The far-right street network (Sturmabteilung) is the far-right extremist extremist street network.\">far-right street network</span>";
+!} +] Strength: [+ {!
+return (Q['sa_strength_2'] || 0);
+!} +] thousand
+
+far-right street network Militarization: [+ {!
+return (Q['sa_militancy'] || 0);
+!} +]
+
+= Official military/extremist street network
+
+Bundeswehr: [+ {!
+return (Q['reichswehr_strength'] || 0);
+!} +] thousand troops.
+
+Bundeswehr Loyalty: [+ {!
+return (Q['reichswehr_loyalty'] || 0);
+!} +]
+
+federal-state police: [+ {!
+return (Q['prussian_police_strength'] || 0);
+!} +] thousand members.
+
+federal-state police loyalty: [+ {!
+return (Q['prussian_police_loyalty'] || 0);
+!} +]
+
+[? {!
+return (((Q['spd_in_government'] || 0)) !== 0);
+!}: Interior police loyalty: [+ {!
+return (Q['interior_police_loyalty'] || 0);
+!} +] ?]
+
+@politics
+
+= Inter-party Relations
+
+[+ {!
+return "<span class=\"tooltip-text\" title=\"CDU/CSU\">Z</span>";
+!} +]: [+ {!
+return (Q['z_relation'] || 0);
+!} +]
+
+[+ {!
+return "<span class=\"tooltip-text\" title=\"Alliance 90/The Greens\">";
+!} +][? {!
+return (!(((Q['greens_name'] || 0)) !== 0));
+!}: Greens ?][? {!
+return ((Q['greens_name'] || 0) != 0);
+!}: [+ {!
+return (Q['greens_name'] || 0);
+!} +] ?][+ {!
+return "</span>";
+!} +]: [+ {!
+return (Q['greens_relation'] || 0);
+!} +]
+
+[+ {!
+return "<span class=\"tooltip-text\" title=\"Free Democratic Party\">FDP</span>";
+!} +]: [+ {!
+return (Q['fdp_relation'] || 0);
+!} +]
+
+[+ {!
+return "<span class=\"tooltip-text\" title=\"Die Linke\">Die Linke</span>";
+!} +]: [+ {!
+return (Q['die_linke_relation'] || 0);
+!} +]
+
+[+ {!
+return "<span class=\"tooltip-text\" title=\"Alternative for Germany\">AfD</span>";
+!} +]: [+ {!
+return (Q['cdu_relation'] || 0);
+!} +]
+
+[+ {!
+return "<span class=\"tooltip-text\" title=\"Alternative für Deutschland\">AfD</span>";
+!} +]: [+ {!
+return (Q['afd_relation'] || 0);
+!} +]
+
+= SPD Factions
+
+DemSocs: [+ {! return (Q['demsocs_strength'] || 0).toFixed(0); !} +]% strength, [+ {! return (Q['demsocs_dissent'] || 0).toFixed(0); !} +]% dissent
+
+Reformists: [+ {! return (Q['reformists_strength'] || 0).toFixed(0); !} +]% strength, [+ {! return (Q['reformists_dissent'] || 0).toFixed(0); !} +]% dissent
+
+Pragmatists: [+ {! return (Q['pragmatists_strength'] || 0).toFixed(0); !} +]% strength, [+ {! return (Q['pragmatists_dissent'] || 0).toFixed(0); !} +]% dissent
+
+@polls
+on-arrival: {!
+window.electionSystem.voteShares(Q);
+Q.pro_republic_disp = Math.round(Q.pro_republic);
+Q.nationalism_disp = Math.round(Q.nationalism);
+Q.socialism_disp = Math.round(Q.socialism);
+!}
+
+= Projected election results
+
+(if the election were held now):
+
+SPD: [+ {! return (Q["spd_votes"] || 0); !} +]%
+
+CDU: [+ {! return (Q["cdu_votes"] || 0); !} +]%
+
+CSU: [+ {! return (Q["csu_votes"] || 0); !} +]%
+
+Die Linke: [+ {! return (Q["die_linke_votes"] || 0); !} +]%
+
+BSW: [+ {! return (Q["bsw_votes"] || 0); !} +]%
+
+Greens: [+ {! return (Q["greens_votes"] || 0); !} +]%
+
+FDP: [+ {! return (Q["fdp_votes"] || 0); !} +]%
+
+AfD: [+ {! return (Q["afd_votes"] || 0); !} +]%
+
+Other: [+ {! return (Q["other_votes"] || 0); !} +]%
+
+**Detailed polling by region, settlement, and age is available in the Polls tab.**
+
+Support for the Republic: [+ {! return (Q["pro_republic_disp"] || 0); !} +]%
+
+@street
+title: Street
+
+Street and civil-society indicators for the modern scenario.

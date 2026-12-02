@@ -1,0 +1,5 @@
+on-arrival: interior_minister_party = "CDU"; interior_minister = "CDU Minister"
+go-to: modern_cabinet_formation
+title: CDU/CSU minister appointed
+
+CDU/CSU will hold Interior.

@@ -1,0 +1,61 @@
+face-image: img/portraits/Hubertus Heil.png
+card-image: img/portraits/Hubertus Heil.png
+is-pinned-card: true
+tags: advisor reformists
+view-if: (hubertus_heil_advisor =1)
+new-page: true
+title: Hubertus Heil
+
+= Hubertus Heil
+
+Hubertus Heil advises on Employment, training, and workers’ rights.
+
+
+- @.hubertus_heil.coalition
+- @.hubertus_heil.snap_election
+- @.hubertus_heil.ministry_affairs: Labour and Social Affairs
+- @root: Return to main
+
+@coalition
+choose-if: ((advisor_action_timer  <= 0)  and  ((((((spd_prussia ) != 0)  or  ((in_weimar_coalition ) != 0))  or  ((in_grand_coalition ) != 0))  or  ((in_popular_front ) != 0))))
+on-arrival: {!
+Q['advisor_action_timer'] = 6;
+ if ((((Q['spd_in_government'] || 0)===1) && ((Q['coalition_dissent'] || 0) > 0)) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) - 1; } 
+Q['z_relation'] = (Q['z_relation'] || 0) + 6;
+Q['greens_relation'] = (Q['greens_relation'] || 0) + 6;
+Q['fdp_relation'] = (Q['fdp_relation'] || 0) + 2;
+ if ((((Q['in_grand_coalition'] || 0)) !== 0) ) { Q['fdp_relation'] = (Q['fdp_relation'] || 0) + 3; }
+!}
+title: Negotiating with the Coalition
+subtitle: Hubertus Heil can improve our relationships with conservative coalition partners in state and federal government.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have improved our relations with the [+ {!
+return (((((Q['in_grand_coalition'] || 0)) !== 0)) ? "Center (CDU/CSU) Party, " + ((Q['greens_name'] || 0)) + ", and FDP, " : '');
+!} +][+ {!
+return (((!(((Q['in_grand_coalition'] || 0)) !== 0))) ? "Center (CDU/CSU) Party and " + ((Q['greens_name'] || 0)) + ", " : '');
+!} +] and reduced tensions with the coalition.
+
+@snap_election
+choose-if: ((advisor_action_timer  == 0)  and  (((chancellor == "Braun")  or  (((president == "Braun")  and  (not ((presidential_powers ) != 0)))))))
+on-arrival: {!
+Q['advisor_action_timer'] = 6;
+ if (((Q['next_election_time'] || 0) > ((Q['time'] || 0) + 3)) ) { Q['next_election_time'] = ((Q['time'] || 0) + 3); } 
+ if (((Q['next_election_time'] || 0) >= ((Q['time'] || 0) + 3)) ) { Q['next_election_month'] = ((Q['month'] || 0) + 3); } 
+ if (((Q['next_election_time'] || 0) >= ((Q['time'] || 0) + 3)) ) { Q['next_election_year'] = (Q['year'] || 0); } 
+ if (((Q['next_election_month'] || 0) > 12) ) { Q['next_election_year'] = (Q['next_election_year'] || 0) + 1; } 
+ if (((Q['next_election_month'] || 0) > 12) ) { Q['next_election_month'] = (Q['next_election_month'] || 0) - 12; }
+!}
+title: Snap Election
+subtitle: Call a snap election.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have called for new elections, set for [+ next_election_month  +] [+ next_election_year  +].
+
+@ministry_affairs
+choose-if: (labor_minister_party == "SPD")
+unavailable-subtitle: We don't have the Labour and Social Affairs Ministry.
+go-to: labor_affairs
+title: Labour and Social Affairs
+subtitle: Open the ministry
+

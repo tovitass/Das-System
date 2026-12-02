@@ -1,0 +1,5 @@
+on-arrival: labor_minister_party = "FDP"; labor_minister = "FDP Minister"
+go-to: modern_cabinet_formation
+title: FDP minister appointed
+
+FDP will hold Labour & Social Affairs.

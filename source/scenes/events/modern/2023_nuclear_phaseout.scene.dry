@@ -1,0 +1,37 @@
+new-page: true
+tags: event
+priority: 3
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2023 and month = 4)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2023_nuclear_phaseout"; });
+!}
+title: The Nuclear Phase-Out
+subtitle: April 2023 — Germany’s last nuclear plants shut down
+
+Germany’s final three nuclear power plants end commercial operation on April 15, completing the phase-out. The decision raises questions about energy security and prices as the country works to expand renewable power and reduce emissions.
+
+- @.2023_nuclear_phaseout.complete_phaseout: Complete the phase-out and speed up renewable energy investment.
+- @.2023_nuclear_phaseout.short_extension: Support a short, conditional extension of the remaining reactors.
+- @.2023_nuclear_phaseout.worker_transition: Pair the phase-out with support for workers and affected regions.
+
+@complete_phaseout
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 4); window.partySystem.adjustRelation(Q, 'spd', 'fdp', -3); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 1; !}
+subtitle: -1 Budget.
+title: Move on to renewables
+
+The SPD accepts the scheduled closure and prioritizes grid upgrades and renewable power. The transition requires public investment and careful management of supply.
+
+@short_extension
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'fdp', 4); window.partySystem.adjustRelation(Q, 'spd', 'greens', -5); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) - 2; Q.economic_growth += 0.1; Q.inflation -= 0.1; !}
+title: Keep reserve capacity briefly
+
+The SPD argues for retaining nuclear capacity until energy supply is more secure. This may reduce near-term pressure but reopens a settled coalition dispute and delays the transition.
+
+@worker_transition
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 2); window.partySystem.adjustRelation(Q, 'spd', 'cdu', 2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 1; Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.1); !}
+subtitle: -1 Budget.
+title: Protect workers through the transition
+
+The phase-out proceeds alongside retraining and regional investment. The support helps affected workers move into new industries, at a cost to the public budget.

@@ -1,0 +1,36 @@
+new-page: true
+tags: event
+priority: 3
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2022 and month = 10)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2022_cum_ex"; });
+!}
+title: The Cum-Ex Scandal
+subtitle: October 2022 — parliament demands answers about billions in tax fraud
+
+The Cum-Ex affair concerns fraudulent tax-rebate claims that cost the public billions. Questions about the Warburg Bank and Olaf Scholz’s meetings while he was Hamburg’s mayor have renewed calls for transparency. The SPD must defend due process while making clear that tax fraud must be pursued.
+
+- @.2022_cum_ex.independent_inquiry: Support full disclosure and an independent investigation.
+- @.2022_cum_ex.defend_process: Defend the Chancellor’s right to due process and cooperate with inquiries.
+- @.2022_cum_ex.focus_recovery: Focus on recovering stolen tax revenue and closing legal loopholes.
+
+@independent_inquiry
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 3); window.partySystem.adjustRelation(Q, 'spd', 'cdu', 3); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) - 2; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); !}
+title: Open the record
+
+The SPD backs access to relevant records and an independent investigation. The decision may hurt the party in the short term, but signals that public office should withstand scrutiny.
+
+@defend_process
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'cdu', -3); window.partySystem.adjustRelation(Q, 'spd', 'greens', -2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.government_trust = Math.max(0, (Number(Q.government_trust) || 60) - 2); !}
+title: Keep the response measured
+
+The SPD stresses that allegations must be established by investigators and that Scholz has denied improper influence. The defensive tone protects the Chancellor with some supporters but risks appearing evasive.
+
+@focus_recovery
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) + 0.5; !}
+title: Recover every euro
+subtitle: +0.5 Budget. Stronger tax enforcement can reclaim a modest share of lost revenue.
+
+The SPD emphasizes tax enforcement and reforms that prevent repeat fraud. Successful recoveries add modest public revenue, though questions about political responsibility remain.

@@ -1,0 +1,7 @@
+on-arrival: {!
+Q.economic_minister_party="FDP"; Q.economic_minister="FDP Minister";
+!}
+go-to: modern_cabinet_formation
+title: FDP minister appointed
+
+FDP will hold Economic Affairs.

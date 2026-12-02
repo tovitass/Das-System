@@ -1,0 +1,9 @@
+view-if: modern_can_form_kenya = 1
+on-arrival: {!
+var s=Q.modern_election_result.seats; var u=(s.cdu||0)+(s.csu||0); var lead=u>=(s.spd||0)&&u>=(s.greens||0)?'union':((s.spd||0)>=(s.greens||0)?'spd':'greens'); Q.government_parties=['cdu','csu','spd','greens']; Q.modern_spd_coalition_has_partner=1; Q.chancellor=lead==='union'?'Angela Merkel':(lead==='spd'?'Olaf Scholz':'Annalena Baerbock'); Q.chancellor_party=lead==='union'?'CDU':lead.toUpperCase(); Q.in_grand_coalition=0; Q.in_weimar_coalition=0; Q.in_popular_front=0; Q.in_left_front=0; Q.in_minority_government=0; Q.spd_in_government=1; Q.spd_toleration=0; Q.government_formation_pending=1; Q.government_type='Kenya Coalition'; Q.spd_caretaker=0; Q.caretaker_party=null; Q.caretaker_parties=[]; Q.government_active=1;
+!}
+title: Kenya Coalition formed
+
+The CDU/CSU, SPD and Greens form a Kenya Coalition.
+
+- @.modern_form_kenya.choose_ministers

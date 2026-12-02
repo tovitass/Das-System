@@ -1,0 +1,7 @@
+on-arrival: {!
+Q.foreign_minister_party="DIE_LINKE"; Q.foreign_minister="Die Linke Minister";
+!}
+go-to: modern_cabinet_formation
+title: Die Linke minister appointed
+
+Die Linke will hold Foreign Affairs.

@@ -1,0 +1,14 @@
+audio: clear shuffle music/2017_2022/ZurSonne_zurFreiheit.mp3 music/2017_2022/arbeiter_marseille.mp3 music/2017_2022/DERLINDENBAUM_normalized.mp3 music/2017_2022/Wann_wir_schreiten_Seit_an_Seit.mp3 music/2019_2022/Internationale-de_normalized.ogg music/2019_2022/ironfront_normalized.mp3 music/2019_2022/KommSusserTod.mp3 music/2019_2022/Warszawianka.mp3 music/2017_2022/Liebesleid_normalized.mp3 music/2017_2022/SozialistenMarsch.mp3
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2019"; }); }
+Q.unemployed += 6.8; Q.inflation -= 4; if (Q.budget > 0) Q.budget -= 1; Q.economic_growth -= 1;
+!}
+tags: event
+view-if: (year = 2019 and month = 1)
+priority: 2
+max-visits: 1
+count-visits-max: 1
+title: 2019
+subtitle: Happy new year!
+
+Climate strikes and the European election reshape the political debate. The Greens gain support, while the governing parties struggle to convince voters that Germany can meet its climate goals and protect industrial jobs. The AfD continues to mobilize against immigration and European integration.

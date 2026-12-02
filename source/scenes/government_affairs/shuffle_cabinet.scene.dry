@@ -1,0 +1,21 @@
+new-page: true
+is-card: true
+tags: govt_affairs cabinet
+card-image: img/cabinet.jpg
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+on-arrival: shuffle_cabinet_timer = 6
+view-if: spd_in_government = 1 and shuffle_cabinet_timer = 0
+title: Review Cabinet Assignments
+
+= Cabinet Priorities
+
+Review how the coalition’s ministries are assigned and update the cabinet where needed.
+
+- @.shuffle_cabinet.shuffle: Review the cabinet
+- @root: Keep the current cabinet arrangement
+- @easy_discard: Set this issue aside for now
+- @cancel_advisor_action: Cancel
+
+@shuffle
+on-arrival: month_actions = month_actions + 1
+go-to: modern_cabinet_formation

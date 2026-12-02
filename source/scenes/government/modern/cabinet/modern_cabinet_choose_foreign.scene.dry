@@ -1,0 +1,9 @@
+title: Choose Foreign Affairs Minister
+
+Choose which coalition party receives this portfolio.
+
+- @.modern_cabinet_choose_foreign.spd
+- @.modern_cabinet_choose_foreign.cdu
+- @.modern_cabinet_choose_foreign.greens
+- @.modern_cabinet_choose_foreign.fdp
+- @.modern_cabinet_choose_foreign.die_linke

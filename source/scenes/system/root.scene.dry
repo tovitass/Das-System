@@ -1,0 +1,178 @@
+go-to: post_event if (month_actions  >= 1); .main.main_easy if ((month_actions  < 1)  and  (hand_size  == 4)); main if ((month_actions  < 1)  and  (hand_size  != 4))
+title: Root
+
+@difficulty_custom
+go-to: custom_difficulty
+
+@start_2017
+on-arrival: {!
+Q.polling_start_year = 2017; Q.polling_baseline = null; Q.polling_transition = null; Q.hand_size = 3;
+window.electionSystem.initializeScenario(Q);
+window.electionSystem.initializePollingTransition(Q);
+if (Q.advisor_action_timer <= 0) {
+    Q.pinnedCardsDescription = 'Advisors - an action is available.';
+} else if (Q.advisor_action_timer == 1) {
+    Q.pinnedCardsDescription = 'Advisors - next action available in 1 month.';
+} else {
+    Q.pinnedCardsDescription = 'Advisors - next action available in ' + Q.advisor_action_timer + ' months.';
+}
+if (Q.advisor_action_timer <= 0) {
+    Q.pinnedCardsDescription = 'Advisors - an action is available.';
+} else if (Q.advisor_action_timer == 1) {
+    Q.pinnedCardsDescription = 'Advisors - next action available in 1 month.';
+} else {
+    Q.pinnedCardsDescription = 'Advisors - next action available in ' + Q.advisor_action_timer + ' months.';
+}
+!}
+audio: shuffle music/2017_2019/FruhlingsliedMendelssohn.mp3 music/2017_2019/AUF_HOHEN_BERGEN_noise_reduced.mp3 music/2017_2019/MarekWeber.mp3 music/2017_2019/BAUERNKAPELLE.mp3 music/2017_2022/DERLINDENBAUM_normalized.mp3 music/2017_2022/ZurSonne_zurFreiheit.mp3 music/2017_2022/arbeiter_marseille.mp3 music/2017_2022/Wann_wir_schreiten_Seit_an_Seit.mp3 music/2019_2022/Internationale-de_normalized.ogg music/2017_2019/LiedDerPompadour.mp3 music/2017_2022/SozialistenMarsch.mp3
+new-page: true
+go-to: 2017
+title: Start 2017 Scenario
+
+@2020_main
+new-page: true
+title: Next month
+on-arrival: {!
+Q.started = 1; Q.modern_scenario = 1; Q.historical_mode = 0;
+Q.year = 2020; Q.month = 1; Q.time = 37; Q.month_actions = 0;
+Q.polling_start_year = 2020; Q.polling_baseline = null; Q.polling_transition = null; Q.hand_size = 3;
+Q.unemployed = 5.3; Q.inflation = 1.7; Q.economic_growth = 0.6; Q.voting_age = 18; Q.electoral_threshold = 0;
+Q.government_trust = 60; Q.government_approval = 50; Q.political_polarization = 55;
+Q.right_wing_agitation = 65; Q.grassroots_mobilization = 55; Q.left_wing_militancy = 35;
+Q.verfassungsschutz_focus = 100; Q.interior_police_loyalty = 0.85;
+Q.annual_income = 10; Q.annual_budget_income = 3; Q.resources = 6; Q.starting_resources = 6; Q.budget = 4;
+Q.next_election_year = 2021; Q.next_election_month = 9; Q.next_election_time = 57; Q.time_to_election = 20;
+Q.n_elections = 1; Q.in_election = 0; Q.election_records = [{date: new Date(2017, 8), seats: {cdu: 200, csu: 46, spd: 153, afd: 94, fdp: 80, die_linke: 69, greens: 67}, eligible: ["cdu", "csu", "spd", "afd", "fdp", "die_linke", "greens"], threshold: 5, seatTotal: 709}]; Q.active_crises = []; Q.pending_event_queue = [];
+Q.covid_response_done = 0; Q.ukraine_invasion_event_done = 0;
+window.partySystem.initializePartyState(Q); window.electionSystem.initializeScenario(Q);
+Q.next_election_year = 2021; Q.next_election_month = 9; Q.next_election_time = 57; Q.time_to_election = 20;
+Q.government_parties = ["spd", "cdu", "csu"]; Q.in_grand_coalition = 1;
+Q.chancellor = "Angela Merkel"; Q.chancellor_party = "CDU"; Q.cdu_leader = "Annegret Kramp-Karrenbauer"; Q.cdu_chancellor_candidate = "Angela Merkel";
+Q.president = "F.W. Steinmeier"; Q.president_party = "SPD";
+Q.foreign_minister = "Heiko Maas"; Q.foreign_minister_party = "SPD";
+Q.interior_minister = "Horst Seehofer"; Q.interior_minister_party = "CDU";
+Q.justice_minister = "Christine Lambrecht"; Q.justice_minister_party = "SPD";
+Q.labor_minister = "Hubertus Heil"; Q.labor_minister_party = "SPD";
+Q.defense_minister = "Annegret Kramp-Karrenbauer"; Q.defense_minister_party = "CDU";
+Q.economic_minister = "Peter Altmaier"; Q.economic_minister_party = "SPD";
+Q.finance_minister = "Olaf Scholz"; Q.finance_minister_party = "CDU";
+Q.agriculture_minister = "Julia Klöckner"; Q.agriculture_minister_party = "CDU";
+Q.health_minister = "Jens Spahn"; Q.health_minister_party = "CDU";
+Q.environment_minister = "Andreas Scheuer"; Q.environment_minister_party = "CSU";
+Q.transport_minister = "Andreas Scheuer"; Q.transport_minister_party = "CSU";
+Q.education_minister = "Anja Karliczek"; Q.education_minister_party = "CDU";
+Q.economic_records = []; Q.party_support_records = []; Q.economic_effects = [];
+Q.spd_faction_path_progress = {};
+Q.polling_jiggle = {}; Q.polling_bonuses = {}; Q.government_polling_decay = {};
+window.electionSystem.initializePollingTransition(Q);
+!}
+is-hand: true
+max-cards: 3
+
+A federal election is approaching. Prepare the SPD’s campaign and review the coalition’s record.
+
+- @.main.party
+- @.main.govt
+- #advisor
+
+@pre_start
+new-page: true
+title: PRE-PRE-ALPHA
+
+This game is still in an early stage of development. Some features may be incomplete, and you may encounter bugs.
+
+- @.root.start: Continue...
+
+@start
+new-page: true
+on-arrival: {!
+Q.started = 1; Q.time = 1; Q.year = 2017; Q.month = 1; Q.month_actions = 0;
+Q.polling_start_year = 2017; Q.polling_baseline = null; Q.polling_transition = null; Q.hand_size = 3;
+Q.difficulty = 0; Q.modern_scenario = 1; Q.historical_mode = 0;
+Q.cdu_leader = "Angela Merkel"; Q.cdu_chancellor_candidate = "Angela Merkel";
+Q.next_election_year = 2017; Q.next_election_month = 9; Q.next_election_time = 9;
+Q.annual_income = 10; Q.annual_budget_income = 3; Q.saves_disabled = 0; Q.discard_disabled = 0; Q.hand_size = 3;
+Q.starting_resources = 6; Q.resources = 6; Q.starting_dues = 2; Q.dues = 2; Q.starting_budget = 4; Q.budget = 4;
+Q.unemployed = 5.3; Q.inflation = 1.7; Q.economic_growth = 2.2; Q.voting_age = 18; Q.electoral_threshold = 0;
+Q.government_trust = 60; Q.government_approval = 50; Q.political_polarization = 25;
+Q.right_wing_agitation = 45; Q.grassroots_mobilization = 45; Q.left_wing_militancy = 10;
+Q.verfassungsschutz_focus = 0; Q.interior_police_loyalty = 0.65;
+Q.dissent = 0; Q.dissent_percent = 0;
+Q.factions = ["demsocs", "reformists", "pragmatists"];
+Q.demsocs_strength = 34; Q.demsocs_dissent = 0;
+Q.reformists_strength = 33; Q.reformists_dissent = 0;
+Q.pragmatists_strength = 33; Q.pragmatists_dissent = 0;
+Q.coalition_dissent = 0; Q.resources_income = 0; Q.time_to_election = 8; Q.in_election = 1;
+Q.election_records = []; Q.economic_records = []; Q.party_support_records = []; Q.economic_effects = [];
+Q.active_crises = []; Q.pending_event_queue = []; Q.covid_response_done = 0; Q.ukraine_invasion_event_done = 0;
+Q.advisor_action_timer = 0; Q.n_advisors = 3;
+Q.saskia_esken_advisor = 1; Q.kevin_kuehnert_advisor = 0; Q.rolf_metzenich_advisor = 0; Q.karl_lauterbach_advisor = 0;
+Q.olaf_scholz_advisor = 1; Q.boris_pistorius_advisor = 0; Q.nancy_faeser_advisor = 0; Q.heiko_maas_advisor = 0;
+Q.lars_klingbeil_advisor = 1; Q.hubertus_heil_advisor = 0; Q.katarina_barley_advisor = 0; Q.svenja_schulze_advisor = 0;
+Q.sigmar_gabriel_advisor = 0; Q.christine_lambrecht_advisor = 0; Q.joerg_kukies_advisor = 0; Q.franziska_giffey_advisor = 0; Q.manja_schuele_advisor = 0;
+Q.advisor_roster = { parlamentarische_linke: [{ key: "saskia_esken_advisor", name: "Saskia Esken" }, { key: "kevin_kuehnert_advisor", name: "Kevin Kühnert" }, { key: "rolf_metzenich_advisor", name: "Rolf Mützenich" }, { key: "karl_lauterbach_advisor", name: "Karl Lauterbach" }], seeheimer_kreis: [{ key: "olaf_scholz_advisor", name: "Olaf Scholz" }, { key: "boris_pistorius_advisor", name: "Boris Pistorius" }, { key: "nancy_faeser_advisor", name: "Nancy Faeser" }, { key: "heiko_maas_advisor", name: "Heiko Maas" }], netzwerk_berlin: [{ key: "lars_klingbeil_advisor", name: "Lars Klingbeil" }, { key: "hubertus_heil_advisor", name: "Hubertus Heil" }, { key: "katarina_barley_advisor", name: "Katarina Barley" }, { key: "svenja_schulze_advisor", name: "Svenja Schulze" }], unaffiliated: [{ key: "sigmar_gabriel_advisor", name: "Sigmar Gabriel" }, { key: "christine_lambrecht_advisor", name: "Christine Lambrecht" }, { key: "joerg_kukies_advisor", name: "Jörg Kukies" }, { key: "franziska_giffey_advisor", name: "Franziska Giffey" }, { key: "manja_schuele_advisor", name: "Manja Schüle" }] };
+Q.timers = ["advisor_action", "confronting_far_right", "fundraising", "ideology", "inter_party_relationships", "international_relations", "iron_front", "media", "enemies", "party_organizations", "rally", "reichsbanner", "shuffle_leadership", "streetfighting", "party_disunity", "domestic_enemies", "fiscal_policy", "foreign_policy", "judiciary", "labor_affairs", "military_policy", "police", "shuffle_cabinet", "social_welfare", "homosexual_rights", "economic_policy", "coalition_affairs", "womens_rights", "economic_democracy", "constitutional_reform", "labor_rights", "education_science", "health_policy", "environment_policy", "energy_policy", "transportation_policy", "transport_policy", "campaigning"];
+Q.timers.forEach(function(timer) { Q[timer + "_timer"] = 0; });
+Q.polling_jiggle = {}; Q.polling_bonuses = {}; Q.government_polling_decay = {};
+Q.spd_faction_path_progress = {};
+window.partySystem.initializePartyState(Q); window.electionSystem.initializeScenario(Q);
+Q.government_parties = ["spd", "cdu", "csu"]; Q.in_grand_coalition = 1; Q.spd_in_government = 1;
+window.partySystem.setRelation(Q, "spd", "cdu", 55); window.partySystem.setRelation(Q, "spd", "csu", 55);
+Q.foreign_minister = "Frank-Walter Steinmeier"; Q.foreign_minister_party = "SPD";
+Q.interior_minister = "Thomas de Maizière"; Q.interior_minister_party = "CDU";
+Q.justice_minister = "Heiko Maas"; Q.justice_minister_party = "SPD";
+Q.labor_minister = "Andrea Nahles"; Q.labor_minister_party = "SPD";
+Q.defense_minister = "Ursula von der Leyen"; Q.defense_minister_party = "CDU";
+Q.economic_minister = "Brigitte Zypries"; Q.economic_minister_party = "SPD";
+Q.finance_minister = "Wolfgang Schäuble"; Q.finance_minister_party = "CDU";
+Q.agriculture_minister = "Christian Schmidt"; Q.agriculture_minister_party = "CSU";
+Q.health_minister = "Hermann Gröhe"; Q.health_minister_party = "CDU";
+Q.environment_minister = "Alexander Dobrindt"; Q.environment_minister_party = "CSU";
+Q.transport_minister = "Alexander Dobrindt"; Q.transport_minister_party = "CSU";
+Q.education_minister = "Johanna Wanka"; Q.education_minister_party = "CDU";
+Q.covid_response_done = 0; Q.ukraine_invasion_event_done = 0;
+Q.pinnedCardsDescription = "Advisors - an action is available.";
+window.electionSystem.initializePollingTransition(Q);
+!}
+
+> *"Democracy is not a state. It is an act, and each generation must do its part."*
+
+​- John Lewis, *Across That Bridge*, 2012
+
+**Germany, January 2017.**
+
+For now, Germany is stable. The economy is strong, unemployment is low, Angela Merkel has been Chancellor for over a decade, and the SPD governs alongside the Conservatives in another Grand Coalition.
+
+But beneath the surface, things are changing.
+
+The AfD is on track to enter the Bundestag for the first time in this years Election in September. The refugee crisis has reshaped German politics. Trust in the established parties is falling, and the SPD is struggling to define what it stands for in a changing country.
+
+The storm has not arrived yet.
+
+**You are leading the Social Democratic Party of Germany.**
+
+**What happens next is up to you.**
+
+This is a contemporary political strategy game. The people, parties, and challenges are based on present-day Germany. Your decisions shape what comes next.
+
+For more information, see the **Library** in the top.
+
+- @.root.start_2017: Begin 2017 scenario
+- @.root.2020_main: Begin 2020 scenario
+- @.root.difficulty_custom: Customize difficulty settings
+
+@start_menu
+new-page: true
+go-to: .root.start_menu_2
+title: Social Democracy: Das System — 2017
+
+Lead the SPD from the 2017 federal election into the political crises and choices of the Federal Republic.
+
+@start_menu_2
+
+A contemporary German political strategy game beginning in 2017. Build the party, shape policy, navigate coalitions, and defend democratic institutions.
+
+- @.root.start: Start game
+- @election_simulation: Election simulation
+- @credits: Credits
+- @.game_over.achievements

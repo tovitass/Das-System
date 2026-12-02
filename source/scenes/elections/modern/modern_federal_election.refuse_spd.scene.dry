@@ -1,0 +1,6 @@
+on-arrival: show_non_spd_coalitions = 1
+view-if: not show_non_spd_coalitions
+title: The SPD refuses to partake in government
+subtitle: Show coalitions without the SPD
+
+View the available coalitions without the SPD.

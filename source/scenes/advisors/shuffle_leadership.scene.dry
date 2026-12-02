@@ -1,0 +1,390 @@
+new-page: true
+is-card: false
+card-image: img/Change_advisors.jpg
+on-arrival: month_activities = month_activities + 1
+title: Change Advisors
+
+Review the current advisory team or choose new people to advise the party.
+
+- @.shuffle_leadership.rm_main: Review the current team
+- @.shuffle_leadership.add_advisors: Consider new people for the team
+- @root: Stop changing advisors
+
+@advisor_menu
+frequency: 1
+title: Choose an advisor group
+
+- @.shuffle_leadership.demsocs: Parliamentary Left
+- @.shuffle_leadership.pragmatists: Seeheimer Kreis
+- @.shuffle_leadership.reformists: Netzwerk Berlin
+- @.shuffle_leadership.unaffiliated: Unaffiliated
+- @.shuffle_leadership.rm_main: Review the current team
+- @root: Stop changing advisors
+
+@add_advisors
+choose-if: (n_advisors < 3)
+go-to: .shuffle_leadership.advisor_menu
+title: Add an advisor
+unavailable-subtitle: Maximum of 3 advisors.
+
+@demsocs
+view-if: ((n_advisors < 3) and (demsocs_advisors_unavailable != 1))
+title: Parliamentary Left
+
+- #demsoc_advisor
+- @.shuffle_leadership.advisor_menu: Back to advisor groups
+
+@pragmatists
+view-if: ((n_advisors < 3) and (pragmatists_advisors_unavailable != 1))
+title: Seeheimer Kreis
+
+- #pragmatist_advisor
+- @.shuffle_leadership.advisor_menu: Back to advisor groups
+
+@reformists
+view-if: ((n_advisors < 3) and (reformists_advisors_unavailable != 1))
+title: Netzwerk Berlin
+
+- #reformists_advisor
+- @.shuffle_leadership.advisor_menu: Back to advisor groups
+
+@unaffiliated
+view-if: (n_advisors < 3)
+title: Unaffiliated
+
+- #nonfactional_advisor
+- @.shuffle_leadership.advisor_menu: Back to advisor groups
+
+@add_saskia_esken
+is-card: true
+tags: demsoc_advisor
+view-if: ((saskia_esken_advisor = 0) and (n_advisors < 3) and (demsocs_advisors_unavailable != 1))
+on-arrival: saskia_esken_advisor = 1; n_advisors = n_advisors + 1; demsocs_strength = demsocs_strength * 1.1; demsocs_dissent = demsocs_dissent / 2
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Saskia_Esken.png
+title: Saskia Esken
+subtitle: Party strategy and strengthening social-democratic priorities.
+
+Advisor focus: Party Strategy
+
+@add_kevin_kuehnert
+is-card: true
+tags: demsoc_advisor
+view-if: ((kevin_kuehnert_advisor = 0) and (n_advisors < 3) and (demsocs_advisors_unavailable != 1))
+on-arrival: kevin_kuehnert_advisor = 1; n_advisors = n_advisors + 1; demsocs_strength = demsocs_strength * 1.1; demsocs_dissent = demsocs_dissent / 2
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Kevin_Kühnert.png
+title: Kevin Kühnert
+subtitle: Youth engagement, party organization, and movement building.
+
+Advisor focus: Youth wing and party organization
+
+@add_rolf_metzenich
+is-card: true
+tags: demsoc_advisor
+view-if: ((rolf_metzenich_advisor = 0) and (n_advisors < 3) and (demsocs_advisors_unavailable != 1))
+on-arrival: rolf_metzenich_advisor = 1; n_advisors = n_advisors + 1; demsocs_strength = demsocs_strength * 1.1; demsocs_dissent = demsocs_dissent / 2
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Rolf_Mützenich.png
+title: Rolf Mützenich
+subtitle: Foreign policy, diplomacy, and international cooperation.
+
+Advisor focus: Foreign Affairs
+
+@add_karl_lauterbach
+is-card: true
+tags: demsoc_advisor
+view-if: ((karl_lauterbach_advisor = 0) and (n_advisors < 3) and (demsocs_advisors_unavailable != 1))
+on-arrival: karl_lauterbach_advisor = 1; n_advisors = n_advisors + 1; demsocs_strength = demsocs_strength * 1.1; demsocs_dissent = demsocs_dissent / 2
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Karl_Lauterbach.png
+title: Karl Lauterbach
+subtitle: Public health, health systems, and evidence-based care.
+
+Advisor focus: Health Affairs
+
+@add_olaf_scholz
+is-card: true
+tags: pragmatist_advisor
+view-if: ((olaf_scholz_advisor = 0) and (n_advisors < 3) and (pragmatists_advisors_unavailable != 1))
+on-arrival: olaf_scholz_advisor = 1; n_advisors = n_advisors + 1; pragmatists_strength = pragmatists_strength * 1.1; pragmatists_dissent = pragmatists_dissent / 2
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Olaf_Scholz.png
+title: Olaf Scholz
+subtitle: Public finance, budgeting, and coalition coordination.
+
+Advisor focus: Finance Affairs
+
+@add_boris_pistorius
+is-card: true
+tags: pragmatist_advisor
+view-if: ((boris_pistorius_advisor = 0) and (n_advisors < 3) and (pragmatists_advisors_unavailable != 1))
+on-arrival: boris_pistorius_advisor = 1; n_advisors = n_advisors + 1; pragmatists_strength = pragmatists_strength * 1.1; pragmatists_dissent = pragmatists_dissent / 2
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Boris_Pistorius.png
+title: Boris Pistorius
+subtitle: Defence policy, security, and military readiness.
+
+Advisor focus: Defence Affairs
+
+@add_nancy_faeser
+is-card: true
+tags: pragmatist_advisor
+view-if: ((nancy_faeser_advisor = 0) and (n_advisors < 3) and (pragmatists_advisors_unavailable != 1))
+on-arrival: nancy_faeser_advisor = 1; n_advisors = n_advisors + 1; pragmatists_strength = pragmatists_strength * 1.1; pragmatists_dissent = pragmatists_dissent / 2
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Nancy_Faeser.png
+title: Nancy Faeser
+subtitle: Domestic security, civil protection, and public administration.
+
+Advisor focus: Interior Affairs
+
+@add_heiko_maas
+is-card: true
+tags: pragmatist_advisor
+view-if: ((heiko_maas_advisor = 0) and (n_advisors < 3) and (pragmatists_advisors_unavailable != 1))
+on-arrival: heiko_maas_advisor = 1; n_advisors = n_advisors + 1; pragmatists_strength = pragmatists_strength * 1.1; pragmatists_dissent = pragmatists_dissent / 2
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Heiko_Maas.png
+title: Heiko Maas
+subtitle: Justice, constitutional questions, and European legal cooperation.
+
+Advisor focus: Justice Affairs
+
+@add_lars_klingbeil
+is-card: true
+tags: reformists_advisor
+view-if: ((lars_klingbeil_advisor = 0) and (n_advisors < 3) and (reformists_advisors_unavailable != 1))
+on-arrival: lars_klingbeil_advisor = 1; n_advisors = n_advisors + 1; reformists_strength = reformists_strength * 1.1; reformists_dissent = reformists_dissent / 2; pragmatists_strength = pragmatists_strength * 1.1; pragmatists_dissent = pragmatists_dissent / 2
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Lars Klingbeil.png
+title: Lars Klingbeil
+subtitle: Party organization, strategic planning, and campaign coordination.
+
+Advisor focus: Party Organization
+
+@add_hubertus_heil
+is-card: true
+tags: reformists_advisor
+view-if: ((hubertus_heil_advisor = 0) and (n_advisors < 3) and (reformists_advisors_unavailable != 1))
+on-arrival: hubertus_heil_advisor = 1; n_advisors = n_advisors + 1; reformists_strength = reformists_strength * 1.1; reformists_dissent = reformists_dissent / 2; pragmatists_strength = pragmatists_strength * 1.1; pragmatists_dissent = pragmatists_dissent / 2
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Hubertus Heil.png
+title: Hubertus Heil
+subtitle: Employment, training, and workers’ rights.
+
+Advisor focus: Labour Affairs
+
+@add_katarina_barley
+is-card: true
+tags: reformists_advisor
+view-if: ((katarina_barley_advisor = 0) and (n_advisors < 3) and (reformists_advisors_unavailable != 1))
+on-arrival: katarina_barley_advisor = 1; n_advisors = n_advisors + 1; reformists_strength = reformists_strength * 1.1; reformists_dissent = reformists_dissent / 2; pragmatists_strength = pragmatists_strength * 1.1; pragmatists_dissent = pragmatists_dissent / 2
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Katarina Barley.png
+title: Katarina Barley
+subtitle: European institutions, cross-border cooperation, and consumer rights.
+
+Advisor focus: European Affairs
+
+@add_svenja_schulze
+is-card: true
+tags: reformists_advisor
+view-if: ((svenja_schulze_advisor = 0) and (n_advisors < 3) and (reformists_advisors_unavailable != 1))
+on-arrival: svenja_schulze_advisor = 1; n_advisors = n_advisors + 1; reformists_strength = reformists_strength * 1.1; reformists_dissent = reformists_dissent / 2; pragmatists_strength = pragmatists_strength * 1.1; pragmatists_dissent = pragmatists_dissent / 2
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Svenja Schulze.png
+title: Svenja Schulze
+subtitle: Climate policy, environmental protection, and international development.
+
+Advisor focus: Environment and Development Affairs
+
+@add_sigmar_gabriel
+is-card: true
+tags: nonfactional_advisor
+view-if: ((sigmar_gabriel_advisor = 0) and (n_advisors < 3))
+on-arrival: sigmar_gabriel_advisor = 1; n_advisors = n_advisors + 1
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Sigmar_Gabriel.png
+title: Sigmar Gabriel
+subtitle: Industrial policy, trade, and economic diplomacy.
+
+Advisor focus: Economic Affairs
+
+@add_christine_lambrecht
+is-card: true
+tags: nonfactional_advisor
+view-if: ((christine_lambrecht_advisor = 0) and (n_advisors < 3))
+on-arrival: christine_lambrecht_advisor = 1; n_advisors = n_advisors + 1
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Christine Lambrecht.png
+title: Christine Lambrecht
+subtitle: Justice policy, legal affairs, and constitutional practice.
+
+Advisor focus: Justice Affairs
+
+@add_joerg_kukies
+is-card: true
+tags: nonfactional_advisor
+view-if: ((joerg_kukies_advisor = 0) and (n_advisors < 3) and (pragmatists_advisors_unavailable != 1))
+on-arrival: joerg_kukies_advisor = 1; n_advisors = n_advisors + 1
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Jörg_Kukies.png
+title: Jörg Kukies
+subtitle: Financial markets, public investment, and economic policy.
+
+Advisor focus: Finance and Economic Affairs
+
+@add_franziska_giffey
+is-card: true
+tags: nonfactional_advisor
+view-if: ((franziska_giffey_advisor = 0) and (n_advisors < 3))
+on-arrival: franziska_giffey_advisor = 1; n_advisors = n_advisors + 1
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Franziska_Giffey.png
+title: Franziska Giffey
+subtitle: Families, local services, and social participation.
+
+Advisor focus: Family and Social Affairs
+
+@add_manja_schuele
+is-card: true
+tags: nonfactional_advisor
+view-if: ((manja_schuele_advisor = 0) and (n_advisors < 3))
+on-arrival: manja_schuele_advisor = 1; n_advisors = n_advisors + 1
+go-to: .shuffle_leadership.advisor_menu
+card-image: img/portraits/Manja Schüle.png
+title: Manja Schüle
+subtitle: Schools, universities, research, and innovation.
+
+Advisor focus: Education and Research Affairs
+
+@remove_none
+go-to: root
+title: Stop changing advisors
+
+@remove_saskia_esken
+view-if: (saskia_esken_advisor = 1)
+tags: remove_advisor
+on-arrival: saskia_esken_advisor = 0; n_advisors = n_advisors - 1; demsocs_strength = demsocs_strength / 1.1; demsocs_dissent = demsocs_dissent * 2
+go-to: .shuffle_leadership.rm_main
+title: Remove Saskia Esken
+
+@remove_kevin_kuehnert
+view-if: (kevin_kuehnert_advisor = 1)
+tags: remove_advisor
+on-arrival: kevin_kuehnert_advisor = 0; n_advisors = n_advisors - 1; demsocs_strength = demsocs_strength / 1.1; demsocs_dissent = demsocs_dissent * 2
+go-to: .shuffle_leadership.rm_main
+title: Remove Kevin Kühnert
+
+@remove_rolf_metzenich
+view-if: (rolf_metzenich_advisor = 1)
+tags: remove_advisor
+on-arrival: rolf_metzenich_advisor = 0; n_advisors = n_advisors - 1; demsocs_strength = demsocs_strength / 1.1; demsocs_dissent = demsocs_dissent * 2
+go-to: .shuffle_leadership.rm_main
+title: Remove Rolf Mützenich
+
+@remove_karl_lauterbach
+view-if: (karl_lauterbach_advisor = 1)
+tags: remove_advisor
+on-arrival: karl_lauterbach_advisor = 0; n_advisors = n_advisors - 1; demsocs_strength = demsocs_strength / 1.1; demsocs_dissent = demsocs_dissent * 2
+go-to: .shuffle_leadership.rm_main
+title: Remove Karl Lauterbach
+
+@remove_olaf_scholz
+view-if: (olaf_scholz_advisor = 1)
+tags: remove_advisor
+on-arrival: olaf_scholz_advisor = 0; n_advisors = n_advisors - 1; pragmatists_strength = pragmatists_strength / 1.1; pragmatists_dissent = pragmatists_dissent * 2
+go-to: .shuffle_leadership.rm_main
+title: Remove Olaf Scholz
+
+@remove_boris_pistorius
+view-if: (boris_pistorius_advisor = 1)
+tags: remove_advisor
+on-arrival: boris_pistorius_advisor = 0; n_advisors = n_advisors - 1; pragmatists_strength = pragmatists_strength / 1.1; pragmatists_dissent = pragmatists_dissent * 2
+go-to: .shuffle_leadership.rm_main
+title: Remove Boris Pistorius
+
+@remove_nancy_faeser
+view-if: (nancy_faeser_advisor = 1)
+tags: remove_advisor
+on-arrival: nancy_faeser_advisor = 0; n_advisors = n_advisors - 1; pragmatists_strength = pragmatists_strength / 1.1; pragmatists_dissent = pragmatists_dissent * 2
+go-to: .shuffle_leadership.rm_main
+title: Remove Nancy Faeser
+
+@remove_heiko_maas
+view-if: (heiko_maas_advisor = 1)
+tags: remove_advisor
+on-arrival: heiko_maas_advisor = 0; n_advisors = n_advisors - 1; pragmatists_strength = pragmatists_strength / 1.1; pragmatists_dissent = pragmatists_dissent * 2
+go-to: .shuffle_leadership.rm_main
+title: Remove Heiko Maas
+
+@remove_lars_klingbeil
+view-if: (lars_klingbeil_advisor = 1)
+tags: remove_advisor
+on-arrival: lars_klingbeil_advisor = 0; n_advisors = n_advisors - 1; reformists_strength = reformists_strength / 1.1; reformists_dissent = reformists_dissent * 2; pragmatists_strength = pragmatists_strength / 1.1; pragmatists_dissent = pragmatists_dissent * 2
+go-to: .shuffle_leadership.rm_main
+title: Remove Lars Klingbeil
+
+@remove_hubertus_heil
+view-if: (hubertus_heil_advisor = 1)
+tags: remove_advisor
+on-arrival: hubertus_heil_advisor = 0; n_advisors = n_advisors - 1; reformists_strength = reformists_strength / 1.1; reformists_dissent = reformists_dissent * 2; pragmatists_strength = pragmatists_strength / 1.1; pragmatists_dissent = pragmatists_dissent * 2
+go-to: .shuffle_leadership.rm_main
+title: Remove Hubertus Heil
+
+@remove_katarina_barley
+view-if: (katarina_barley_advisor = 1)
+tags: remove_advisor
+on-arrival: katarina_barley_advisor = 0; n_advisors = n_advisors - 1; reformists_strength = reformists_strength / 1.1; reformists_dissent = reformists_dissent * 2; pragmatists_strength = pragmatists_strength / 1.1; pragmatists_dissent = pragmatists_dissent * 2
+go-to: .shuffle_leadership.rm_main
+title: Remove Katarina Barley
+
+@remove_svenja_schulze
+view-if: (svenja_schulze_advisor = 1)
+tags: remove_advisor
+on-arrival: svenja_schulze_advisor = 0; n_advisors = n_advisors - 1; reformists_strength = reformists_strength / 1.1; reformists_dissent = reformists_dissent * 2; pragmatists_strength = pragmatists_strength / 1.1; pragmatists_dissent = pragmatists_dissent * 2
+go-to: .shuffle_leadership.rm_main
+title: Remove Svenja Schulze
+
+@remove_sigmar_gabriel
+view-if: (sigmar_gabriel_advisor = 1)
+tags: remove_advisor
+on-arrival: sigmar_gabriel_advisor = 0; n_advisors = n_advisors - 1
+go-to: .shuffle_leadership.rm_main
+title: Remove Sigmar Gabriel
+
+@remove_christine_lambrecht
+view-if: (christine_lambrecht_advisor = 1)
+tags: remove_advisor
+on-arrival: christine_lambrecht_advisor = 0; n_advisors = n_advisors - 1
+go-to: .shuffle_leadership.rm_main
+title: Remove Christine Lambrecht
+
+@remove_joerg_kukies
+view-if: (joerg_kukies_advisor = 1)
+tags: remove_advisor
+on-arrival: joerg_kukies_advisor = 0; n_advisors = n_advisors - 1
+go-to: .shuffle_leadership.rm_main
+title: Remove Jörg Kukies
+
+@remove_franziska_giffey
+view-if: (franziska_giffey_advisor = 1)
+tags: remove_advisor
+on-arrival: franziska_giffey_advisor = 0; n_advisors = n_advisors - 1
+go-to: .shuffle_leadership.rm_main
+title: Remove Franziska Giffey
+
+@remove_manja_schuele
+view-if: (manja_schuele_advisor = 1)
+tags: remove_advisor
+on-arrival: manja_schuele_advisor = 0; n_advisors = n_advisors - 1
+go-to: .shuffle_leadership.rm_main
+title: Remove Manja Schüle
+
+@rm_main
+title: Review the current advisor team
+
+- #remove_advisor
+- @.shuffle_leadership.remove_none: Stop changing advisors
+- @.shuffle_leadership.add_advisors: Add advisors

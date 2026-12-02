@@ -1,0 +1,42 @@
+new-page: true
+is-card: false
+view-if: false
+frequency: 200
+on-arrival: month_actions = month_actions + 1; crisis_program_timer = 5
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+title: Economic Security
+
+= Economic Security
+
+Choose the SPD’s response to an economic downturn. Each faction emphasizes a different path to protecting households and jobs.
+
+- @.crisis_program.support_demsocs: Prioritize public services, jobs, and income support
+- @.crisis_program.support_reformists: Invest in skills, innovation, and a fair transition
+- @.crisis_program.support_pragmatists: Adopt targeted relief and responsible investment
+- @.crisis_program.defer: Wait for more economic information before deciding
+- @easy_discard: Set this issue aside for now
+
+@support_demsocs
+on-arrival: economic_plan = 1; nationalization_adopted = 1; demsocs_strength = demsocs_strength + 5; demsocs_dissent = demsocs_dissent - 5; reformists_dissent = reformists_dissent + 2; welfare = welfare + 1; budget = budget - 1
+title: Prioritize public services and jobs
+subtitle: -1 Budget.
+
+We have chosen stronger public services, secure work, and income support for households.
+
+@support_reformists
+on-arrival: economic_plan = 2; reformists_strength = reformists_strength + 5; reformists_dissent = reformists_dissent - 5; demsocs_dissent = demsocs_dissent + 2; education_science = education_science + 1; economic_growth = economic_growth + 0.2
+title: Invest in skills and innovation
+
+We have chosen investment in skills, innovation, and a fair transition to a modern economy.
+
+@support_pragmatists
+on-arrival: economic_plan = 3; pragmatists_strength = pragmatists_strength + 5; pragmatists_dissent = pragmatists_dissent - 5; demsocs_dissent = demsocs_dissent + 2; reformists_dissent = reformists_dissent + 2; economic_growth = economic_growth + 0.2; budget = budget - 0.5
+title: Adopt targeted relief and investment
+subtitle: -0.5 Budget.
+
+We have chosen targeted support for households and businesses alongside responsible investment.
+
+@defer
+title: Wait for more information
+
+We will wait for more economic information before making a decision.

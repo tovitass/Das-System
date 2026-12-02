@@ -1,0 +1,29 @@
+new-page: true
+is-card: true
+view-if: ((iron_front_formed  == 1)  and  (far_right_urgency  >= 3))
+on-arrival: confronting_antisemitism = confronting_antisemitism + 1; month_actions = month_actions + 1
+tags: party_affairs antifascism
+max-visits: 1
+count-visits-max: 1
+title: Countering Antisemitism
+
+= Countering Antisemitism
+
+Challenge antisemitism, Islamophobia, xenophobia, and other forms of racism. Protect targeted communities and reject political rhetoric that normalizes hatred.
+
+- @.response_to_antisemitism.socialism_of_fools: Challenge antisemitism through education, solidarity, and social policy
+- @.response_to_antisemitism.if: Fund a coordinated campaign against antisemitism and other forms of hate
+- @.response_to_antisemitism.all: Protect every community targeted by racism and xenophobia
+
+@all
+
+We do not need any special treatment for minorities.
+
+@if
+on-arrival: confronting_antisemitism = confronting_antisemitism + 2; sa_strength = sa_strength - 20; democratization = democratization + 1; pacifism = pacifism + 1; nationalism = nationalism - (5 * (1 - dissent)); urban_afd = urban_afd - (6 * (1 - dissent))
+
+We develop an entire campaign against antisemitism under the auspices of the Democratic Action Network. Hopefully our campaign can sway the workers away from far-right extremistm.
+
+@socialism_of_fools
+
+The best policy to deal with this sort of irrational, senseless hatred is to ignore it. Few are swayed by racist rhetoric; the best way to combat it is to provide economic security so that people do not turn to antisemitism.

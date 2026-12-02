@@ -1,0 +1,59 @@
+title: modern_cabinet
+
+Migration draft for scene group `modern_cabinet`.
+
+@Choose_economic
+go-to: modern_cabinet_choose_economic
+title: Choose Economic Affairs Minister
+
+@Choose_finance
+go-to: modern_cabinet_choose_finance
+title: Choose Finance Minister
+
+@Choose_foreign
+go-to: modern_cabinet_choose_foreign
+title: Choose Foreign Affairs Minister
+
+@Choose_interior
+go-to: modern_cabinet_choose_interior
+title: Choose Interior Minister
+
+@Choose_justice
+go-to: modern_cabinet_choose_justice
+title: Choose Justice Minister
+
+@Choose_labor
+go-to: modern_cabinet_choose_labor
+title: Choose Labour & Social Affairs Minister
+
+@confirm
+go-to: modern_cabinet_complete
+title: Confirm Cabinet
+
+@Choose_economic
+go-to: modern_cabinet_choose_economic
+title: Choose Economic Affairs Minister
+
+@Choose_finance
+go-to: modern_cabinet_choose_finance
+title: Choose Finance Minister
+
+@Choose_foreign
+go-to: modern_cabinet_choose_foreign
+title: Choose Foreign Affairs Minister
+
+@Choose_interior
+go-to: modern_cabinet_choose_interior
+title: Choose Interior Minister
+
+@Choose_justice
+go-to: modern_cabinet_choose_justice
+title: Choose Justice Minister
+
+@Choose_labor
+go-to: modern_cabinet_choose_labor
+title: Choose Labour & Social Affairs Minister
+
+@confirm
+go-to: modern_cabinet_complete
+title: Confirm Cabinet

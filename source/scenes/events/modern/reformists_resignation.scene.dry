@@ -1,0 +1,19 @@
+new-page: true
+tags: event
+priority: 9
+view-if: (reformists_dissent >= 100 and not reformists_resigned)
+title: Netzwerk Berlin Resigns
+subtitle: Reformist leaders leave the SPD leadership
+on-arrival: {!
+Q.reformists_resigned = 1;
+window.partySystem.removeFactionStrength(Q, "reformists");
+window.partySystem.dismissFactionAdvisors(Q, "reformists");
+Q.demsocs_dissent = Math.min(100, (Number(Q.demsocs_dissent) || 0) + 20);
+Q.pragmatists_dissent = Math.min(100, (Number(Q.pragmatists_dissent) || 0) + 20);
+Q.event_polling_adjustments = Q.event_polling_adjustments || {};
+Q.event_polling_adjustments.spd = (Number(Q.event_polling_adjustments.spd) || 0) - 6;
+Q.event_polling_adjustments.greens = (Number(Q.event_polling_adjustments.greens) || 0) + 6;
+window.partySystem.refreshFactionDissent(Q);
+!}
+
+Netzwerk Berlin’s leadership resigns from SPD leadership over irreconcilable disagreements. Its advisors leave. The SPD loses support among younger, urban, and progressive voters as the remaining factions become more divided. The Greens gain the lost support; no snap election is called.

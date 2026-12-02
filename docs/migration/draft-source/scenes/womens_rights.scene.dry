@@ -1,0 +1,31 @@
+title: womens_rights
+
+Migration draft for scene group `womens_rights`.
+
+@same_sex_adoption
+on-arrival: {!
+Q.same_sex_adoption_legalized = 1; Q.womens_rights = (Number(Q.womens_rights) || 0) + 1;
+!}
+
+Same-sex couples may now adopt children on equal terms. The law recognizes the families already raising children across the country, even as its passage sharpens a dispute over whose families receive the state’s protection.
+
+@same_sex_marriage
+on-arrival: {!
+Q.same_sex_marriage_legalized = 1; Q.womens_rights = (Number(Q.womens_rights) || 0) + 1;
+!}
+
+Marriage is now open to same-sex couples. For many families, a long-awaited promise of equal standing has become law; opponents warn that the argument over family and tradition is far from settled.
+
+@same_sex_adoption
+on-arrival: {!
+Q.same_sex_adoption_legalized = 1; Q.womens_rights = (Number(Q.womens_rights) || 0) + 1;
+!}
+
+Same-sex couples may now adopt children on equal terms. The law recognizes the families already raising children across the country, even as its passage sharpens a dispute over whose families receive the state’s protection.
+
+@same_sex_marriage
+on-arrival: {!
+Q.same_sex_marriage_legalized = 1; Q.womens_rights = (Number(Q.womens_rights) || 0) + 1;
+!}
+
+Marriage is now open to same-sex couples. For many families, a long-awaited promise of equal standing has become law; opponents warn that the argument over family and tradition is far from settled.

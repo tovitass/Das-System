@@ -1,0 +1,36 @@
+new-page: true
+tags: event
+priority: 3
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2021 and month = 6)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2021_mask_procurement"; });
+!}
+title: The Mask Procurement Scandal
+subtitle: June 2021 — emergency purchasing faces scrutiny
+
+Reports about costly and disputed mask contracts raise questions about oversight during the pandemic. Supplies were urgently needed, but emergency conditions do not remove the need to account for public money and procurement decisions.
+
+- @.2021_mask_procurement.publish_records: Publish the contracts and commission an independent audit.
+- @.2021_mask_procurement.defend_emergency: Defend the emergency procurement and focus on the supplies delivered.
+- @.2021_mask_procurement.recover_costs: Pursue disputed payments and strengthen procurement rules.
+
+@publish_records
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 3); window.partySystem.adjustRelation(Q, 'spd', 'cdu', -3); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 2); !}
+title: Make the record public
+
+Transparency gives parliament and the public a basis to judge the decisions. It may expose further mistakes, but helps restore confidence in the process.
+
+@defend_emergency
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'cdu', 2); window.partySystem.adjustRelation(Q, 'spd', 'greens', -3); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) - 2; Q.government_trust = Math.max(0, (Number(Q.government_trust) || 60) - 2); !}
+title: Stress the urgency
+
+The government points to the shortage of protective equipment and the pressure to act quickly. The defense reassures some coalition partners but leaves doubts about oversight.
+
+@recover_costs
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 2); window.partySystem.adjustRelation(Q, 'spd', 'cdu', -1); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) + 0.5; !}
+title: Recover public funds
+subtitle: +0.5 Budget. Recovering disputed payments reinforces public accountability.
+
+The government reviews disputed contracts, pursues recoverable costs, and introduces clearer emergency purchasing rules. Any recovered money is modest, but the safeguards apply to future procurement.

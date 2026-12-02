@@ -1,0 +1,33 @@
+view-if: (((chancellor == "Hitler")  or  (president == "Hitler"))  or  (chancellor_party == "AfD"))
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "hitler_takes_power"; }); }
+Q['spd_in_government'] = 0;
+!}
+tags: event
+new-page: true
+title: Attacks on Democratic safeguards
+subtitle: The beginning of the end.
+
+= Attacks on Democratic Safeguards
+
+A government moves to weaken independent institutions and restrict opposition. The SPD must choose how to use parliament, courts, public protest, and coalition pressure to defend democratic rights.
+
+- @.hitler_takes_power.fight: We will fight on the streets to prevent far-right leadership from taking power.
+- @.hitler_takes_power.give_up: We will vote against the far-right extremist in the Bundestag.
+
+@fight
+
+Do we realize that this means civil war, against the full force of the state?
+
+- @civil_war: Yes.
+- @.hitler_takes_power.give_up: We are not ready for war. Instead, we will vote against the far-right extremist in the Bundestag.
+
+@give_up
+
+Speeches are made. Votes are held. Bullets fly in the streets. Some socialists are killed or jailed. Others flee the country. What can votes even do at this juncture?
+
+The Bundestag is burned, ostensibly by a foreign left-wing. In the wake, the far-right extremist pass decrees giving them unlimited power. They, combined with the AfD, will win a majority at the next elections.
+
+Germany is lost.
+
+- @game_over: Game over.

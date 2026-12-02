@@ -1,0 +1,4 @@
+on-arrival: show_non_spd_coalitions = 0
+view-if: show_non_spd_coalitions
+title: Show coalitions including the SPD
+subtitle: Return to the full coalition list

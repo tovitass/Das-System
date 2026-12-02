@@ -1,0 +1,19 @@
+title: election_simulation
+
+Migration draft for scene group `election_simulation`.
+
+@2017
+on-arrival: {!
+Q.workers = 46; Q.old_middle = 13; Q.new_middle = 14; Q.rural = 25; Q.unemployed = 8.6; Q.catholics = 30; Q.classes = ['workers', 'old_middle', 'new_middle', 'rural', 'unemployed', 'catholics']; Q.parties = ['spd', 'die_linke', 'z', 'greens', 'fdp', 'cdu', 'afd', 'other']; Q.workers_spd = 65; Q.workers_die_linke = 20; Q.workers_z = 5; Q.workers_greens = 0; Q.workers_fdp = 0; Q.workers_cdu = 5; Q.workers_afd = 0; Q.workers_other = 10; Q.old_middle_spd = 5; Q.old_middle_die_linke = 0; Q.old_middle_z = 5; Q.old_middle_greens = 10; Q.old_middle_fdp = 25; Q.old_middle_cdu = 25; Q.old_middle_afd = 10; Q.old_middle_other = 10; Q.new_middle_spd = 5; Q.new_middle_die_linke = 0; Q.new_middle_z = 10; Q.new_middle_greens = 25; Q.new_middle_fdp = 25; Q.new_middle_cdu = 10; Q.new_middle_afd = 5; Q.new_middle_other = 15; Q.rural_spd = 10; Q.rural_die_linke = 0; Q.rural_z = 5; Q.rural_greens = 5; Q.rural_fdp = 15; Q.rural_cdu = 45; Q.rural_afd = 5; Q.rural_other = 10; Q.unemployed_spd = 25; Q.unemployed_die_linke = 55; Q.unemployed_z = 1; Q.unemployed_greens = 0; Q.unemployed_fdp = 0; Q.unemployed_cdu = 5; Q.unemployed_afd = 15; Q.unemployed_other = 9; Q.catholics_spd = 15; Q.catholics_die_linke = 5; Q.catholics_z = 50; Q.catholics_greens = 0; Q.catholics_fdp = 5; Q.catholics_cdu = 5; Q.catholics_afd = 0; Q.catholics_other = 10;
+window.electionSystem.initializeScenario(Q);
+!}
+go-to: election_algorithm
+set-jump: election_simulation.post_election
+
+@2017
+on-arrival: {!
+Q.workers = 46; Q.old_middle = 13; Q.new_middle = 14; Q.rural = 25; Q.unemployed = 8.6; Q.catholics = 30; Q.classes = ['workers', 'old_middle', 'new_middle', 'rural', 'unemployed', 'catholics']; Q.parties = ['spd', 'die_linke', 'z', 'greens', 'fdp', 'cdu', 'afd', 'other']; Q.workers_spd = 65; Q.workers_die_linke = 20; Q.workers_z = 5; Q.workers_greens = 0; Q.workers_fdp = 0; Q.workers_cdu = 5; Q.workers_afd = 0; Q.workers_other = 10; Q.old_middle_spd = 5; Q.old_middle_die_linke = 0; Q.old_middle_z = 5; Q.old_middle_greens = 10; Q.old_middle_fdp = 25; Q.old_middle_cdu = 25; Q.old_middle_afd = 10; Q.old_middle_other = 10; Q.new_middle_spd = 5; Q.new_middle_die_linke = 0; Q.new_middle_z = 10; Q.new_middle_greens = 25; Q.new_middle_fdp = 25; Q.new_middle_cdu = 10; Q.new_middle_afd = 5; Q.new_middle_other = 15; Q.rural_spd = 10; Q.rural_die_linke = 0; Q.rural_z = 5; Q.rural_greens = 5; Q.rural_fdp = 15; Q.rural_cdu = 45; Q.rural_afd = 5; Q.rural_other = 10; Q.unemployed_spd = 25; Q.unemployed_die_linke = 55; Q.unemployed_z = 1; Q.unemployed_greens = 0; Q.unemployed_fdp = 0; Q.unemployed_cdu = 5; Q.unemployed_afd = 15; Q.unemployed_other = 9; Q.catholics_spd = 15; Q.catholics_die_linke = 5; Q.catholics_z = 50; Q.catholics_greens = 0; Q.catholics_fdp = 5; Q.catholics_cdu = 5; Q.catholics_afd = 0; Q.catholics_other = 10;
+window.electionSystem.initializeScenario(Q);
+!}
+go-to: election_algorithm
+set-jump: election_simulation.post_election

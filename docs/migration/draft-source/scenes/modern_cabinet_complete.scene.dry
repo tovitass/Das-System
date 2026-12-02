@@ -1,0 +1,6 @@
+on-arrival: {!
+Q.government_formed_summary_time=Number(Q.time)||0; Q.government_formation_pending=0; Q.government_active=1;
+!}
+new-page: true
+go-to: main
+title: Cabinet formed

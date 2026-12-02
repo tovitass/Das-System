@@ -1,0 +1,3 @@
+go-to: modern_union_future.unify if window.partySystem.unionFutureStatus(Q).unify; modern_union_future.split if window.partySystem.unionFutureStatus(Q).split; modern_union_future.status_quo
+
+The Union's leaders have reached a decision.

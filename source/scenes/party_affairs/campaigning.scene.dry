@@ -1,0 +1,124 @@
+new-page: true
+view-if: (campaigning_timer <= 0)
+on-arrival: {!
+Q.month_actions = (Number(Q.month_actions) || 0) + 1;
+Q.campaigning_timer = 5;
+var activeCrises = Array.isArray(Q.active_crises) ? Q.active_crises : [];
+var currentMonthIndex = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
+var modernCampaign = Q.modern_scenario === 1 && !Q.historical_mode;
+Q.campaign_covid_crisis = modernCampaign && activeCrises.some(function(crisis) {
+  return crisis && crisis.id === 'covid19' && Number(crisis.expiresAt) >= currentMonthIndex;
+}) ? 1 : 0;
+Q.campaign_ukraine_crisis = modernCampaign && activeCrises.some(function(crisis) {
+  return crisis && crisis.id === 'ukraine_invasion' && Number(crisis.expiresAt) >= currentMonthIndex;
+}) ? 1 : 0;
+!}
+max-visits: 36
+is-card: true
+frequency: 100
+tags: party_affairs
+count-visits-max: 36
+card-image: img/Campaigning.jpg
+title: Campaigning
+
+= Campaigning
+
+Build a campaign around local concerns and credible policies. Choose the communities and voters the party should prioritize.
+
+- @.campaigning.west: Campaign in Western Germany
+- @.campaigning.east: Campaign in Eastern Germany
+- @.campaigning.urban: Campaign in urban areas
+- @.campaigning.rural: Campaign in rural areas
+- @.campaigning.age_16_19: Reach voters aged 16–19
+- @.campaigning.age_20_39: Reach voters aged 20–39
+- @.campaigning.age_40_59: Reach voters aged 40–59
+- @.campaigning.age_60_79: Reach voters aged 60–79
+- @.campaigning.age_80_plus: Reach voters aged 80 and over
+- @.campaigning.covid_response: Public health outreach during the COVID-19 crisis
+- @.campaigning.ukraine_solidarity: Solidarity with Ukraine during the invasion
+- @root: Focus on current supporters for now
+- @easy_discard: Set this issue aside for now
+
+@covid_response
+view-if: (campaign_covid_crisis = 1)
+on-arrival: {! Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.afd = (Number(Q.event_polling_adjustments.afd) || 0) - 2; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1); !}
+
+We organise local volunteers to answer questions and share reliable public-health information. The outreach helps limit the spread of misinformation and supports people following public-health guidance.
+
+@ukraine_solidarity
+view-if: (campaign_ukraine_crisis = 1)
+on-arrival: {! Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Number(Q.event_polling_adjustments.spd) || 0) + 1; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); !}
+
+We bring together Ukrainian community groups, aid organisations, and local residents to call for solidarity and a lasting peace.
+
+@west
+choose-if: (resources >= 1)
+on-arrival: west_spd = west_spd + (3 * (1 - dissent)); resources = resources - 1
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+We have intensified our campaign among voters in Western Germany.
+
+@east
+choose-if: (resources >= 1)
+on-arrival: east_spd = east_spd + (3 * (1 - dissent)); resources = resources - 1
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+We have intensified our campaign among voters in Eastern Germany.
+
+@urban
+choose-if: (resources >= 1)
+on-arrival: urban_spd = urban_spd + (3 * (1 - dissent)); resources = resources - 1
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+We have intensified our campaign in urban areas.
+
+@rural
+choose-if: (resources >= 1)
+on-arrival: rural_spd = rural_spd + (3 * (1 - dissent)); resources = resources - 1; rural_spd = rural_spd + (1.5 * (1 - dissent)) if (rural_policy >= 2)
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+We have intensified our campaign in rural areas.
+
+@age_16_19
+choose-if: (resources >= 1)
+on-arrival: age_16_19_spd = age_16_19_spd + (3 * (1 - dissent)); resources = resources - 1
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+We have intensified our campaign among voters aged 16–19.
+
+@age_20_39
+choose-if: (resources >= 1)
+on-arrival: age_20_39_spd = age_20_39_spd + (3 * (1 - dissent)); resources = resources - 1
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+We have intensified our campaign among voters aged 20–39.
+
+@age_40_59
+choose-if: (resources >= 1)
+on-arrival: age_40_59_spd = age_40_59_spd + (3 * (1 - dissent)); resources = resources - 1
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+We have intensified our campaign among voters aged 40–59.
+
+@age_60_79
+choose-if: (resources >= 1)
+on-arrival: age_60_79_spd = age_60_79_spd + (3 * (1 - dissent)); resources = resources - 1
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+We have intensified our campaign among voters aged 60–79.
+
+@age_80_plus
+choose-if: (resources >= 1)
+on-arrival: age_80_plus_spd = age_80_plus_spd + (3 * (1 - dissent)); resources = resources - 1
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+We have intensified our campaign among voters aged 80 and over.

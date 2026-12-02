@@ -1,0 +1,5 @@
+on-arrival: justice_minister_party = "CDU"; justice_minister = "CDU/CSU Minister"
+go-to: modern_cabinet_formation
+title: CDU/CSU minister appointed
+
+CDU/CSU will hold Justice.

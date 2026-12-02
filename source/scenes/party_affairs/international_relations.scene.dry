@@ -1,0 +1,63 @@
+
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: (international_relations_timer <= 0)
+on-arrival: month_actions = month_actions + 1; international_relations_timer = international_relations_timer + 12
+max-visits: 4
+count-visits-max: 4
+card-image: img/International Relations.jpg
+title: International Relations
+
+**= International Relations**
+
+Strengthen the SPD's international partnerships and exchange ideas with fellow social democratic parties. From European integration to workers' rights, international cooperation remains essential to shaping progressive politics.
+
+- @.international_relations.west_eur: Connect with our West-European Allies
+- @.international_relations.north_eur: Learn from Nordic Social Democracy
+- @.international_relations.america: Renew Transatlantic Progressive Ties
+- @.international_relations.labour: Strengthen International Labour Solidarity
+- @return: Review other international partnerships
+- @easy_discard: Set this issue aside for now
+- @cancel_advisor_action: Cancel
+
+
+@america
+choose-if: (resources >= 1)
+on-arrival: resources -= 1; reformists_strength += 3; pragmatists_strength += 2
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+The SPD maintains longstanding ties with the Democratic Party and progressive forces in the United States. Exchanges on democratic resilience, campaigning and economic policy could help modernise the party's political strategy.
+
+
+@labour
+choose-if: (resources >= 1)
+on-arrival: resources -= 1; demsocs_strength += 3; grassroots_mobilization += 2
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+The SPD should deepen its cooperation with trade unions, the International Trade Union Confederation and the Progressive Alliance. Joint initiatives on workers' rights, fair globalisation and democratic participation could strengthen the international labour movement.
+
+
+@west_eur
+choose-if: (resources >= 1)
+on-arrival: resources -= 1; reformists_strength += 4; pragmatists_strength += 3
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+The Parti Socialiste in France and the British Labour Party are important partners in European social democracy. Closer cooperation could advance a common agenda on European integration, public investment, social justice and democratic reform.
+
+
+@north_eur
+choose-if: (resources >= 1)
+on-arrival: resources -= 1; demsocs_strength += 4; reformists_strength += 2
+subtitle: -1 resources
+unavailable-subtitle: Not enough resources.
+
+The Nordic social democracies offer valuable examples of strong welfare states, collective bargaining and active labour-market policies. Building closer ties with the Swedish Social Democrats, Danish Social Democrats and other Nordic partners could provide inspiration for the SPD's own reform agenda.
+
+
+@reduce
+
+We do not need to invest in international relations at the moment.

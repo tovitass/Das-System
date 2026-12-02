@@ -1,0 +1,33 @@
+new-page: true
+on-arrival: {! Q.game_over = 1; this.achieve("game_completed"); !}
+go-to: .game_over.eg_menu
+title: Campaign Complete
+
+@achievements
+view-if: achievement_game_completed = 1
+tags: endings
+go-to: .game_over.eg_menu
+title: Campaign Achievements
+
+= Campaign Achievements
+
+You completed a campaign for the modern SPD.
+
+- @.game_over.eg_menu: Back
+
+@eg_menu
+title: Campaign Complete
+
+= Campaign Complete
+
+Your campaign has ended. The decisions you made shaped the SPD, its government, and its political relationships.
+
+- @.game_over.end_game: End campaign
+- @.game_over.achievements: View achievements
+
+@end_game
+on-arrival: started = 0
+go-to: root.start_menu_2
+title: End Campaign
+
+The campaign has ended.

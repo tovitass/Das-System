@@ -1,0 +1,8 @@
+on-arrival: {!
+Q.government_parties=['spd']; Q.modern_spd_coalition_has_partner=0; Q.government_toleration_parties=["greens"]; Q.chancellor='Olaf Scholz'; Q.chancellor_party='SPD'; Q.in_grand_coalition=0; Q.in_weimar_coalition=0; Q.in_popular_front=0; Q.in_left_front=0; Q.in_minority_government=1; Q.spd_in_government=1; Q.spd_toleration=0; Q.government_formation_pending=0; Q.government_type='SPD minority government with Greens toleration'; Q.spd_caretaker=0; Q.caretaker_party=null; Q.caretaker_parties=[]; Q.government_active=1; Q.spd_ministries_selected=[]; Q.modern_election_flow='coalitions'; Q.modern_selected_coalition=null; Q.show_non_spd_coalitions=0;
+!}
+title: SPD minority government with Greens toleration
+
+The SPD forms a minority government with Greens support under a parliamentary toleration agreement.
+
+- @modern_finalize_cabinet: Continue

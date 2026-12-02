@@ -1,0 +1,55 @@
+new-page: true
+tags: event
+priority: 5
+max-visits: 1
+count-visits-max: 1
+view-if: {! return Q.new_program_scheduled && Number(Q.time) >= Number(Q.new_program_due_time); !}
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "new_program_proposals"; });
+Q.new_program_scheduled = 0;
+Q.new_program_decided = 1;
+!}
+title: A programme for the SPD’s future
+subtitle: Each faction presents a direction for the party
+
+After six months of debate, the factions present their programmes. Choose which current will lead the SPD’s political direction. Its strength rises above 50%, giving it a clear mandate to begin its path.
+
+- @.new_program_proposals.pragmatists: The New Centre — restore trust, economic credibility, and governing strength
+- @.new_program_proposals.reformers: A New Social Contract — modernise the party and build a progressive majority
+- @.new_program_proposals.democratic_socialists: The United Left — break with Agenda 2010 and rebuild ties with Die Linke
+
+@pragmatists
+on-arrival: {! Q.spd_program_path = "pragmatists"; Q.pragmatists_strength = 51; Q.reformists_strength = 25; Q.demsocs_strength = 24; Q.pragmatists_dissent = Math.max(0, (Number(Q.pragmatists_dissent) || 0) - 10); !}
+title: The New Centre
+
+The Pragmatists propose restoring public trust and economic credibility, rebuilding relations with business, and debating the SPD’s governing and electoral strategy. They aim to establish the SPD as Germany’s leading moderate centre-left governing party, while managing tensions with the party’s left wing.
+
+@reformers
+on-arrival: {! Q.spd_program_path = "reformists"; Q.reformists_strength = 51; Q.pragmatists_strength = 25; Q.demsocs_strength = 24; Q.reformists_dissent = Math.max(0, (Number(Q.reformists_dissent) || 0) - 10); !}
+title: A New Social Contract
+
+The Reformers propose welfare reform, digitalisation, climate policy, education investment, and generational renewal, alongside negotiations with the Greens. They aim to make the SPD a modern progressive reform party capable of leading a new centre-left majority.
+
+@democratic_socialists
+on-arrival: {!
+Q.spd_program_path = "demsocs";
+Q.demsocs_strength = 51; Q.pragmatists_strength = 25; Q.reformists_strength = 24;
+Q.demsocs_dissent = Math.max(0, (Number(Q.demsocs_dissent) || 0) - 10);
+window.partySystem.setRelation(Q, "spd", "cdu", 15);
+window.partySystem.setRelation(Q, "spd", "csu", 15);
+var unionPartners = (Array.isArray(Q.government_parties) ? Q.government_parties : []).map(function(id) { return String(id).toLowerCase(); });
+if (unionPartners.indexOf("cdu") !== -1 || unionPartners.indexOf("csu") !== -1) {
+  window.electionSystem.installCaretaker(Q);
+  window.electionSystem.scheduleEarlyElection(Q, 5);
+  var electionMonthIndex = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1) - 1 + 5;
+  Q.next_election_time = (Number(Q.time) || 0) + 5;
+  Q.next_election_year = Math.floor(electionMonthIndex / 12);
+  Q.next_election_month = electionMonthIndex % 12 + 1;
+  Q.time_to_election = 5; Q.early_election_scheduled = 1;
+  Q.coalition_break_reason = "The SPD’s United Left programme made continued government with the CDU/CSU impossible.";
+  if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "modern_federal_election"; });
+}
+!}
+title: The United Left
+
+The Democratic Socialists propose confronting the Schröder legacy and Agenda 2010, mobilising trade unions, rebuilding relations with Die Linke, and negotiating a common political programme. They aim to unite the SPD and Die Linke as one democratic socialist party.

@@ -1,0 +1,13 @@
+on-arrival: {!
+var electionShares = window.electionSystem.voteShares(Q);
+for (var party of Q.parties) {
+    var share = Number(electionShares[party]) || 0;
+    Q[party + '_support'] = share;
+    Q[party + '_normalized'] = share / 100;
+    Q[party + '_votes_dec'] = Math.round(share * 10) / 10;
+    Q[party + '_votes'] = Q.use_decimals ? Q[party + '_votes_dec'] : Math.round(share);
+    Q[party + '_votes_disp'] = Q[party + '_votes_dec'].toFixed(1);
+}
+!}
+go-to: jumpScene
+title: Election

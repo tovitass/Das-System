@@ -1,0 +1,17 @@
+title: center_party_conference
+
+Migration draft for scene group `center_party_conference`.
+
+@notice
+on-arrival: {!
+Q.union_future_scheduled = 1; Q.union_future_due_time = (Number(Q.time) || 0) + 1;
+!}
+
+The CDU and CSU have concluded their meeting. Their decision will be reported next month.
+
+@notice
+on-arrival: {!
+Q.union_future_scheduled = 1; Q.union_future_due_time = (Number(Q.time) || 0) + 1;
+!}
+
+The CDU and CSU have concluded their meeting. Their decision will be reported next month.

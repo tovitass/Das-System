@@ -1,0 +1,13 @@
+on-arrival: {!
+Q.transportation_policy_timer = 6;
+window.partySystem.adjustRelation(Q, "spd", "greens", 2);
+window.partySystem.adjustRelation(Q, "spd", "fdp", -2);
+Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1;
+Q.inflation = (Number(Q.inflation) || 0) + 0.1;
+Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.1);
+!}
+max-visits: 999
+title: The Transport Revolution
+subtitle: Invest in rual public transport to improve mobility and strengthen our popularity in the countryside.
+
+Modernise transport so that more people can travel affordably and reliably.

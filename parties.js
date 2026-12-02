@@ -45,7 +45,7 @@
       status: "active",
       parliamentaryGroup: "union",
       pollingSensitivity: { growth: 0.055, inflation: -0.065, unemployment: -0.055, governmentTrust: 0.065, polarization: -0.035 },
-      aliases: ["CDU", "CDU/CSU", "Conservative", "Conservatives"]
+      aliases: ["CDU", "CDU/CSU", "Union", "Conservative", "Conservatives"]
     },
     csu: {
       name: "CSU",
@@ -95,50 +95,45 @@
       fullName: "Union Christlicher Democraten",
       color: "#171717",
       status: "dormant",
-      aliases: ["UCD", "Union Christlicher Democraten", "Conservatives", "Christian Democrats", "Union"]
+      aliases: ["UCD", "Union Christlicher Democraten", "Conservatives", "Christian Democrats"]
     }
   };
 
-  // Current SPD faction identities mapped onto the existing faction-strength
-  // tracks so past choices continue to move influence without old labels in UI.
+  // The SPD uses three faction tracks across scenes and the status display.
   var spdFactions = [
-    {
-      id: "seeheimer_kreis",
-      name: "Seeheimer Kreis (Seeheim Circle)",
-      strengthTracks: [{ key: "center_strength", dissentKey: "center_dissent", weight: 1 }, { key: "reformist_strength", dissentKey: "reformist_dissent", weight: 0.5 }],
-      color: "#9a7900"
-    },
-    {
-      id: "parlamentarische_linke",
-      name: "Parlamentarische Linke (Parliamentary Left)",
-      strengthTracks: [{ key: "left_strength", dissentKey: "left_dissent", weight: 1 }, { key: "labor_strength", dissentKey: "labor_dissent", weight: 1 }],
-      color: "#e3000f"
-    },
-    {
-      id: "netzwerk_berlin",
-      name: "Netzwerk Berlin (Berlin Network)",
-      strengthTracks: [{ key: "reformist_strength", dissentKey: "reformist_dissent", weight: 0.5 }, { key: "neorevisionist_strength", dissentKey: "neorevisionist_dissent", weight: 1 }],
-      color: "#a34a72"
-    }
+    { id: "demsocs", name: "Democratic Socialists", strengthKey: "demsocs_strength", dissentKey: "demsocs_dissent", color: "#e3000f" },
+    { id: "reformists", name: "Reformers", strengthKey: "reformists_strength", dissentKey: "reformists_dissent", color: "#a34a72" },
+    { id: "pragmatists", name: "Pragmatists", strengthKey: "pragmatists_strength", dissentKey: "pragmatists_dissent", color: "#9a7900" }
   ];
 
+  var spdFactionPaths = [
+    { key: "demsocs", title: "Democratic Socialists – The United Left", goals: ["Confront the Agenda 2010 legacy", "Rebuild ties with Die Linke", "Negotiate a shared democratic socialist programme"], endGoal: "Unify the SPD and Die Linke into one democratic socialist party." },
+    { key: "reformists", title: "Reformers – A New Social Contract", goals: ["Modernise welfare, education, and digital services", "Advance progressive climate and social reforms", "Build a new centre-left majority with the Greens"], endGoal: "Lead a modern progressive centre-left majority." },
+    { key: "pragmatists", title: "Pragmatists – The New Centre", goals: ["Restore public trust and economic credibility", "Rebuild relations with business and debate governing coalitions", "Set a credible electoral strategy while managing internal tensions"], endGoal: "Establish the SPD as Germany’s leading moderate centre-left governing party." }
+  ];
+
+  function updateSpdFactionPaths(q) {
+    if (!q || q.modern_scenario !== 1 || q.historical_mode) return;
+    var state = q.spd_faction_path_progress || (q.spd_faction_path_progress = {});
+    var governing = (Array.isArray(q.government_parties) ? q.government_parties : []).map(function (id) { return String(id).toLowerCase(); });
+    var checks = {
+      demsocs: [Number(q.welfare) >= 1, Number(q.economic_democracy) >= 1, Number(q.nationalization_progress) >= 1 || Number(q.works_councils) >= 2],
+      reformists: [Number(q.education_science) >= 1, Number(q.womens_rights) >= 1 || Number(q.same_sex_marriage_legalized) === 1, governing.indexOf("greens") !== -1 && governing.indexOf("spd") !== -1],
+      pragmatists: [Number(q.government_trust) >= 70, Number(q.economic_growth) >= 1, governing.indexOf("cdu") !== -1 || governing.indexOf("csu") !== -1 || governing.indexOf("fdp") !== -1]
+    };
+    spdFactionPaths.forEach(function (path) {
+      var completed = state[path.key] || (state[path.key] = []);
+      checks[path.key].forEach(function (met, i) { if (met) completed[i] = 1; });
+      path.progress = completed;
+    });
+  }
+
   function getFactionMetrics(qualities) {
-    var raw = spdFactions.map(function (faction) {
-      var influence = 0;
-      var dissentTotal = 0;
-      var dissentWeight = 0;
-      faction.strengthTracks.forEach(function (track) {
-        var strength = Math.max(0, Number(qualities[track.key]) || 0) * track.weight;
-        influence += strength;
-        dissentTotal += strength * (Number(qualities[track.dissentKey]) || 0);
-        dissentWeight += strength;
-      });
-      var fallbackDissent = faction.strengthTracks.reduce(function (sum, track) {
-        return sum + (Number(qualities[track.dissentKey]) || 0);
-      }, 0) / faction.strengthTracks.length;
+    var visibleFactions = spdFactions;
+    var raw = visibleFactions.map(function (faction) {
       return {
-        strength: influence,
-        dissent: dissentWeight ? dissentTotal / dissentWeight : fallbackDissent
+        strength: Math.max(0, Number(qualities[faction.strengthKey]) || 0),
+        dissent: Math.max(0, Math.min(100, Number(qualities[faction.dissentKey]) || 0))
       };
     });
     var totalStrength = raw.reduce(function (sum, value) { return sum + value.strength; }, 0);
@@ -152,20 +147,25 @@
 
   function renderFactionRows(qualities) {
     var metrics = getFactionMetrics(qualities);
-    var segments = spdFactions.map(function (faction, index) {
+    updateSpdFactionPaths(qualities);
+    var visibleFactions = spdFactions;
+    var segments = visibleFactions.map(function (faction, index) {
       return '<span title="' + escapeHtml(faction.name) + ': ' + metrics[index].strength.toFixed(1) + '%" ' +
         'style="width:' + Math.max(0, Math.min(100, metrics[index].strength)).toFixed(2) + '%;--faction-color:' +
         escapeHtml(faction.color) + '"></span>';
     }).join('');
-    var rows = spdFactions.map(function (faction, index) {
+    var rows = visibleFactions.map(function (faction, index) {
       var strength = metrics[index].strength;
       var dissent = metrics[index].dissent;
-      return '<li class="faction-row"><div class="faction-heading"><strong>' + escapeHtml(faction.name) +
+      return '<li class="faction-row"><div class="faction-heading"><strong style="color:' + escapeHtml(faction.color) + '">' + escapeHtml(faction.name) +
         '</strong></div><div class="faction-stats"><span class="faction-stat">Strength <b>' + strength.toFixed(0) +
         '%</b></span><span class="faction-stat">Dissent <b>' + dissent.toFixed(2) + '%</b></span></div></li>';
     }).join('');
+    var activePath = spdFactionPaths.filter(function (path) { return path.key === qualities.spd_program_path; })[0];
+    var pathSummary = activePath ? '<div class="faction-path-summary"><h4>Active SPD programme: ' + escapeHtml(activePath.title) + '</h4><p>' +
+      escapeHtml(activePath.goals.join(' · ')) + '</p><p><strong>Long-term goal:</strong> ' + escapeHtml(activePath.endGoal) + '</p></div>' : '';
     return '<div class="faction-strength-distribution" role="img" aria-label="Faction strength distribution">' + segments +
-      '</div><ul class="party-list faction-list">' + rows + '</ul>';
+      '</div><ul class="party-list faction-list">' + rows + '</ul>' + pathSummary;
   }
 
   var startingRoster = [
@@ -222,6 +222,9 @@
   var aliases = [];
   Object.keys(parties).forEach(function (id) {
     parties[id].aliases.forEach(function (alias) {
+      // Political "Union" is handled case-sensitively below, so lowercase
+      // references to labor and trade unions remain ordinary text.
+      if (alias === "Union") return;
       aliases.push({ id: id, alias: alias });
     });
     if (id !== "other" && parties[id].fullName) aliases.push({ id: id, alias: parties[id].fullName });
@@ -398,6 +401,33 @@
     }).join("");
   }
 
+  function renderGovernmentName(label, qualities, type, shares) {
+    var text = String(label || "");
+    var isGeneric = !text || /^(?:government|coalition government)$/i.test(text);
+    var members = coalitionPartners(qualities, type, shares);
+    if (!members.length) return type ? renderCoalitionName(text, qualities, type) : colorizeText(text || "Not formed");
+
+    function partyLabel(id) {
+      if (id === "union") return renderName("cdu", "CDU/CSU");
+      var party = getParty(id);
+      return renderName(id, party ? party.name : id);
+    }
+
+    if (members.length === 1) {
+      var solo = members[0];
+      if (isGeneric) {
+        return partyLabel(solo) + " " + (solo === "spd" ? "Majority Government" : "Government");
+      }
+      return type ? renderCoalitionName(text, qualities, type) : colorizeText(text);
+    }
+
+    // Preset labels remain recognizable, while the member list makes the
+    // displayed name accurate for every custom or future party combination.
+    var coalitionLabel = isGeneric ? "Coalition Government" : text;
+    var renderedLabel = type ? renderCoalitionName(coalitionLabel, qualities, type) : colorizeText(coalitionLabel);
+    return renderedLabel + ' <span class="government-party-list">(' + members.map(partyLabel).join(" · ") + ")</span>";
+  }
+
   function ensureRelations(qualities) {
     qualities.party_relations = qualities.party_relations || {};
     startingRoster.forEach(function (first) {
@@ -414,7 +444,26 @@
     die_linke: 40, greens: 80, fdp: 30, cdu: 55, csu: 55, afd: 10, other: 50
   };
 
+  function getFirewallStreetPressure(qualities) {
+    if (qualities.historical_mode) return 0;
+    window.electionSystem.ensureStreetState(qualities);
+    var focus = Number(qualities.verfassungsschutz_focus) || 0;
+    var agitationAdvantage = Math.max(0,
+      (Number(qualities.right_wing_agitation) || 0) - (Number(qualities.grassroots_mobilization) || 0));
+    var farRightSecurityFocus = Math.max(0, focus);
+    return Math.max(0, Math.min(15,
+      agitationAdvantage * 0.15 - farRightSecurityFocus * 0.05
+    ));
+  }
+
   function ensurePolitics(qualities) {
+    qualities.factions = ["demsocs", "reformists", "pragmatists"];
+    if (qualities.demsocs_strength === undefined) qualities.demsocs_strength = 34;
+    if (qualities.reformists_strength === undefined) qualities.reformists_strength = 33;
+    if (qualities.pragmatists_strength === undefined) qualities.pragmatists_strength = 33;
+    if (qualities.demsocs_dissent === undefined) qualities.demsocs_dissent = 0;
+    if (qualities.reformists_dissent === undefined) qualities.reformists_dissent = 0;
+    if (qualities.pragmatists_dissent === undefined) qualities.pragmatists_dissent = 0;
     var needsInitialRelations = !qualities.party_relations_initialized;
     ensureRelations(qualities);
     if (needsInitialRelations) {
@@ -424,6 +473,12 @@
           qualities.party_relations.spd[id] = value;
           qualities.party_relations[id].spd = value;
         }
+      });
+      // At scenario start, relations between the bourgeois parties and the AfD
+      // are set together so their weighted aggregate also starts at 15.
+      ["fdp", "cdu", "csu"].forEach(function (id) {
+        qualities.party_relations[id].afd = 15;
+        qualities.party_relations.afd[id] = 15;
       });
       qualities.party_relations_initialized = 1;
     }
@@ -467,65 +522,89 @@
     recalculateFirewall(qualities);
   }
 
-  // Firewall formula (all inputs are measured on 0-100 scales):
-  // 100 - AfD polling pressure - bourgeoisie right strength pressure
-  //     - previous coalition penalties.
-  // AfD polling costs 0.8 integrity per polling point (maximum 25 points).
-  // Bourgeoisie right strength is vote-share-weighted rightwardness as a
-  // bloc pressure input; it costs 0.5 per point (max 35). The displayed
-  // Bourgeoisie Left-Right stat is the bloc's normalized weighted average.
-  // Each prior state AfD coalition costs 8 (max 32); each national one costs 20 (max 40).
+  var factionAdvisors = {
+    demsocs: ["saskia_esken", "kevin_kuehnert", "rolf_metzenich", "karl_lauterbach"],
+    pragmatists: ["olaf_scholz", "boris_pistorius", "nancy_faeser", "heiko_maas", "joerg_kukies"],
+    reformists: ["lars_klingbeil", "hubertus_heil", "katarina_barley", "svenja_schulze"]
+  };
+
+  function dismissFactionAdvisors(qualities, faction) {
+    var removed = 0;
+    (factionAdvisors[faction] || []).forEach(function (name) {
+      var key = name + "_advisor";
+      if (Number(qualities[key]) === 1) removed++;
+      qualities[key] = 0;
+    });
+    qualities[faction + "_advisors_unavailable"] = 1;
+    qualities.n_advisors = Math.max(0, (Number(qualities.n_advisors) || 0) - removed);
+    return removed;
+  }
+
+  function removeFactionStrength(qualities, faction) {
+    var others = ["demsocs", "reformists", "pragmatists"].filter(function (id) { return id !== faction; });
+    var remaining = others.reduce(function (sum, id) { return sum + Math.max(0, Number(qualities[id + "_strength"]) || 0); }, 0);
+    qualities[faction + "_strength"] = 0;
+    if (remaining > 0) others.forEach(function (id) {
+      qualities[id + "_strength"] = 100 * Math.max(0, Number(qualities[id + "_strength"]) || 0) / remaining;
+    });
+  }
+
+  function refreshFactionDissent(qualities) {
+    var total = ["demsocs", "reformists", "pragmatists"].reduce(function (sum, id) {
+      return sum + Math.max(0, Number(qualities[id + "_strength"]) || 0) * Math.max(0, Math.min(100, Number(qualities[id + "_dissent"]) || 0));
+    }, 0);
+    qualities.dissent = Math.max(0, Math.min(1, total / 10000));
+    qualities.dissent_percent = Number((qualities.dissent * 100).toFixed(2));
+  }
+
+  // Firewall pressure uses six inputs: bourgeoisie ideology and AfD relations,
+  // street climate, anti-far-right urgency, AfD polling, and prior AfD coalitions.
+  // Internal parameter scores are normalized to 0-100 and are not shown directly.
   function getFirewallInputs(qualities) {
     var shares = window.electionSystem.voteShares(qualities);
     var ideology = qualities.party_rightwing || {};
     var coalitions = qualities.afd_coalitions || {};
-    var ids = Array.isArray(qualities.parties) ? qualities.parties : startingRoster;
-    var bourgeoisieSupport = 0;
-    var bourgeoisieWeightedRightness = 0;
-    ["fdp", "cdu", "csu", "bvp", "ucd"].forEach(function (id) {
-      if (ids.indexOf(id) !== -1) {
-        var partySupport = Number(shares[id]) || 0;
-        bourgeoisieSupport += partySupport;
-        bourgeoisieWeightedRightness += partySupport * (Number(ideology[id]) || 0);
-      }
-    });
-    var bourgeoisieRightness = bourgeoisieSupport ? bourgeoisieWeightedRightness / bourgeoisieSupport : 0;
-    bourgeoisieRightness = Math.max(0, Math.min(100,
-      bourgeoisieRightness + (Number(qualities.bourgeoisie_lr_adjustment) || 0)));
+    var bourgeoisieSupport = (Number(shares.fdp) || 0) + (Number(shares.cdu) || 0);
+    var bourgeoisieRightness = bourgeoisieSupport ?
+      ((Number(shares.fdp) || 0) * (Number(ideology.fdp) || 0) + (Number(shares.cdu) || 0) * (Number(ideology.cdu) || 0)) / bourgeoisieSupport : 0;
+    bourgeoisieRightness = Math.max(0, Math.min(100, bourgeoisieRightness + (Number(qualities.bourgeoisie_lr_adjustment) || 0)));
+    var bourgeoisieAfdRelation = getBourgeoisieAfdRelation(qualities);
+    var streetPressure = getFirewallStreetPressure(qualities);
+    var urgency = Math.max(0, Math.min(10, Number(qualities.far_right_urgency) || 0));
+    var previousCoalitionPressure = Math.min(40,
+      Math.max(0, Number(coalitions.state) || 0) * 8 + Math.max(0, Number(coalitions.national) || 0) * 20);
     return {
       afdPolling: Number(shares.afd) || 0,
       bourgeoisieSupport: bourgeoisieSupport,
       bourgeoisieRightness: bourgeoisieRightness,
-      bourgeoisieRightStrength: bourgeoisieSupport * bourgeoisieRightness / 100,
+      bourgeoisieAfdRelation: bourgeoisieAfdRelation,
+      streetPressure: streetPressure,
+      urgency: urgency,
+      previousCoalitionPressure: previousCoalitionPressure,
       stateCoalitions: Math.max(0, Number(coalitions.state) || 0),
       nationalCoalitions: Math.max(0, Number(coalitions.national) || 0),
+      bourgeoisieRightStrength: bourgeoisieRightness,
       rightWingScores: ideology
     };
   }
 
   function recalculateFirewall(qualities) {
     var inputs = getFirewallInputs(qualities);
+    var bourgeoisiePressure = inputs.bourgeoisieRightness * 0.2;
+    var relationPressure = inputs.bourgeoisieAfdRelation * 0.1;
+    var urgencyRelief = inputs.urgency;
+    var streetPressure = inputs.streetPressure;
     var afdPressure = Math.min(25, inputs.afdPolling * 0.8);
-    var bourgeoisiePressure = Math.min(35, inputs.bourgeoisieRightStrength * 0.5);
-    var stateCoalitionPressure = Math.min(32, inputs.stateCoalitions * 8);
-    var nationalCoalitionPressure = Math.min(40, inputs.nationalCoalitions * 20);
-    var streetPressure = 0;
-    if (!qualities.historical_mode) {
-      window.electionSystem.ensureStreetState(qualities);
-      var focus = Number(qualities.verfassungsschutz_focus) || 0;
-      streetPressure = Math.max(0, Math.min(15,
-        (qualities.right_wing_agitation - qualities.grassroots_mobilization) * 0.08 +
-        Math.max(0, qualities.left_wing_militancy - 35) * 0.08 + Math.abs(focus) * 0.04
-      ));
-    }
     qualities.firewall_integrity = Math.max(0, Math.min(100, Math.round(
-      100 - afdPressure - bourgeoisiePressure - stateCoalitionPressure - nationalCoalitionPressure - streetPressure
+      90 - bourgeoisiePressure - relationPressure - streetPressure - afdPressure - inputs.previousCoalitionPressure + urgencyRelief
     )));
     qualities.firewall_inputs = {
       afd_polling: Math.round(inputs.afdPolling * 10) / 10,
-      bourgeoisie_right_strength: Math.round(inputs.bourgeoisieRightStrength * 10) / 10,
       bourgeoisie_rightness: Math.round(inputs.bourgeoisieRightness * 10) / 10,
-      bourgeoisie_support: Math.round(inputs.bourgeoisieSupport * 10) / 10,
+      bourgeoisie_afd_relation: Math.round(inputs.bourgeoisieAfdRelation * 10) / 10,
+      street_climate: Math.round(inputs.streetPressure / 15 * 100),
+      urgency: Math.round(inputs.urgency / 10 * 100),
+      previous_afd_coalitions: Math.round(inputs.previousCoalitionPressure / 40 * 100),
       state_coalitions: inputs.stateCoalitions,
       national_coalitions: inputs.nationalCoalitions,
       street_pressure: Math.round(streetPressure * 10) / 10
@@ -556,20 +635,20 @@
   function setUnionState(qualities, state) {
     var wasUnified = !!qualities.union_unified;
     var becomingUnified = state === "unified";
-    var groups = Array.isArray(qualities.classes) ? qualities.classes : [];
+    var groups = (Array.isArray(qualities.demographic_groups) ? qualities.demographic_groups : []).concat(["national"]);
     if (wasUnified !== becomingUnified) {
       groups.forEach(function (group) {
         var cduKey = group + "_cdu";
         var csuKey = group + "_csu";
         var ucdKey = group + "_ucd";
         if (becomingUnified) {
-          qualities[ucdKey] = (Number(qualities[cduKey]) || 0) + (Number(qualities[csuKey]) || 0);
+          qualities[ucdKey] = ((Number(qualities[cduKey]) || 0) * 26.8 + (Number(qualities[csuKey]) || 0) * 6.1) / 32.9;
           delete qualities[cduKey];
           delete qualities[csuKey];
         } else {
           var unifiedSupport = Number(qualities[ucdKey]) || 0;
-          qualities[cduKey] = unifiedSupport / 2;
-          qualities[csuKey] = unifiedSupport / 2;
+          qualities[cduKey] = unifiedSupport;
+          qualities[csuKey] = unifiedSupport;
           delete qualities[ucdKey];
         }
       });
@@ -629,7 +708,8 @@
       (Array.isArray(qualities.government_parties) && qualities.government_parties.indexOf("afd") !== -1);
     var unify = unionShare < 20 && unionScore < 70;
     var split = unionScore >= 70 && afdRelation > 60;
-    var pollsTriggered = unionShare < 25;
+    var afdShare = Number(shares.afd) || 0;
+    var pollsTriggered = unionShare < 12 || afdShare > unionShare;
     var trigger = pollsTriggered || afdInGovernment;
     var eligible = !(Number(qualities.union_future_resolved) > 0) && !(Number(qualities.union_future_scheduled) > 0) && trigger &&
       (!(Number(qualities.union_future_status_quo) > 0) || unify || split);
@@ -665,7 +745,7 @@
   function getBourgeoisieAfdRelation(qualities) {
     var ids = Array.isArray(qualities.parties) ? qualities.parties : startingRoster;
     var shares = window.electionSystem.voteShares(qualities);
-    var candidates = ["fdp", "cdu", "csu", "bvp", "ucd"];
+    var candidates = ["fdp", "cdu"];
     var totalWeight = 0;
     var weightedRelation = 0;
     candidates.forEach(function (id) {
@@ -718,23 +798,12 @@
 
   function streetRallyBlockChance(qualities) {
     window.electionSystem.ensureStreetState(qualities);
-    var parties = ["fdp", "cdu", "csu"].filter(function (id) {
-      return !Array.isArray(qualities.parties) || qualities.parties.indexOf(id) !== -1;
-    });
-    if (parties.indexOf("cdu") === -1 && parties.indexOf("csu") === -1 &&
-        Array.isArray(qualities.parties) && qualities.parties.indexOf("ucd") !== -1) parties.push("ucd");
-    var rightness = 0;
-    var relation = 0;
-    parties.forEach(function (id) {
-      rightness += Number((qualities.party_rightwing || {})[id]) || 50;
-      relation += relationValue(qualities, "spd", id);
-    });
-    rightness /= parties.length || 1;
-    relation /= parties.length || 1;
-    return Math.max(0.05, Math.min(0.8,
-      0.08 + qualities.right_wing_agitation * 0.0045 +
-      (rightness - 50) * 0.0024 + (50 - relation) * 0.0015
-    ));
+    var agitation = Math.max(0, Math.min(100, Number(qualities.right_wing_agitation) || 0));
+    if (agitation <= 50) return 0;
+
+    // No disruption below 50% agitation; above that, probability rises
+    // linearly to 75% at 100% agitation.
+    return ((agitation - 50) / 50) * 0.75;
   }
 
   function streetRallyDefenseScore(qualities) {
@@ -747,7 +816,7 @@
     window.electionSystem.ensureStreetState(qualities);
     qualities.rally_effectiveness = 0.5 + qualities.grassroots_mobilization / 100;
     qualities.rally_support_before = {};
-    (qualities.classes || []).forEach(function (group) {
+    (qualities.demographic_groups || []).concat(["national"]).forEach(function (group) {
       var key = group + "_spd";
       qualities.rally_support_before[key] = Number(qualities[key]) || 0;
     });
@@ -766,36 +835,37 @@
   function updatePoliceLoyaltyForFocus(qualities, focusChange) {
     if (qualities.historical_mode) return;
     var loyaltyChange = Number(focusChange || 0) * 0.0015;
-    ["interior_police_loyalty", "prussian_police_loyalty"].forEach(function (key) {
-      var current = Number(qualities[key]);
-      if (!isFinite(current)) current = key === "interior_police_loyalty" ? 0.45 : 0.5;
-      qualities[key] = Math.max(0, Math.min(1, current + loyaltyChange));
-    });
+    var current = Number(qualities.interior_police_loyalty);
+    if (!isFinite(current)) current = 0.45;
+    qualities.interior_police_loyalty = Math.max(0, Math.min(1, current + loyaltyChange));
   }
 
   function trackRelationTrend(qualities, key, value) {
     var previous = qualities.party_relation_month_previous || (qualities.party_relation_month_previous = {});
     var trends = qualities.party_relation_trends || (qualities.party_relation_trends = {});
     var months = qualities.party_relation_months || (qualities.party_relation_months = {});
+    var current = qualities.party_relation_month_current || (qualities.party_relation_month_current = {});
     var month = (Number(qualities.year) || 0) * 12 + (Number(qualities.month) || 1) - 1;
     if (previous[key] === undefined) {
       previous[key] = value;
+      current[key] = value;
       trends[key] = "same";
       months[key] = month;
     } else if (month > months[key]) {
-      trends[key] = value > previous[key] ? "up" : value < previous[key] ? "down" : "same";
-      previous[key] = value;
+      previous[key] = current[key] === undefined ? previous[key] : current[key];
+      current[key] = value;
       months[key] = month;
     } else if (month === months[key]) {
-      previous[key] = value;
+      current[key] = value;
     }
+    trends[key] = current[key] > previous[key] ? "up" : current[key] < previous[key] ? "down" : "same";
     return trends[key] || "same";
   }
 
-  function renderTrendArrow(direction) {
+  function renderTrendArrow(direction, neutralGlyph) {
     if (direction === "up") return '<span class="economy-trend economy-trend-up" aria-label="increased" title="Compared with last month">↑</span>';
     if (direction === "down") return '<span class="economy-trend economy-trend-down" aria-label="decreased" title="Compared with last month">↓</span>';
-    return '<span class="economy-trend economy-trend-steady" aria-label="unchanged" title="No change from last month">→</span>';
+    return '<span class="economy-trend economy-trend-steady" aria-label="unchanged" title="No change from last month">' + (neutralGlyph || "→") + '</span>';
   }
 
   function firewallDescription(value) {
@@ -806,6 +876,11 @@
     return "Collapsed";
   }
 
+  function firewallInputDescription(value, labels) {
+    var index = Math.max(0, Math.min(4, Math.floor(Math.max(0, Math.min(100, Number(value) || 0)) / 20)));
+    return labels[index];
+  }
+
   function setRelation(qualities, first, second, value) {
     if (!getParty(first) || !getParty(second) || first === second) return;
     ensureRelations(qualities);
@@ -814,10 +889,20 @@
     qualities.party_relations[second][first] = value;
   }
 
-  function adjustRelation(qualities, first, second, delta) {
+  function adjustRelation(qualities, first, second, delta, pollingBonusScale) {
     ensurePolitics(qualities);
     var current = qualities.party_relations[first] && qualities.party_relations[first][second];
-    setRelation(qualities, first, second, (current === undefined ? 50 : current) + delta);
+    current = current === undefined ? 50 : Number(current);
+    var next = Math.max(0, Math.min(100, current + (Number(delta) || 0)));
+    setRelation(qualities, first, second, next);
+    if (next > current && qualities.modern_scenario === 1 && !qualities.historical_mode) {
+      var supportedParty = String(first).toLowerCase() === "spd" ? second :
+        String(second).toLowerCase() === "spd" ? first : second;
+      qualities.polling_bonuses = qualities.polling_bonuses || {};
+      supportedParty = String(supportedParty).toLowerCase();
+      var bonusScale = pollingBonusScale === undefined ? 1 : Math.max(0, Number(pollingBonusScale) || 0);
+      qualities.polling_bonuses[supportedParty] = (Number(qualities.polling_bonuses[supportedParty]) || 0) + 2 * bonusScale;
+    }
   }
 
   function renderMain(qualities) {
@@ -841,58 +926,168 @@
       return name + " (" + (known ? known.name : partyId) + ")";
     }
     var chancellor = officeHolder(qualities.chancellor, qualities.chancellor_party);
-    var president = officeHolder(qualities.president, qualities.president_party);
+    var presidentName = qualities.president === "Frank-Walter Steinmeier" ? "F.W. Steinmeier" : qualities.president;
+    var president = officeHolder(presidentName, qualities.president_party);
+    var factionDissent = qualities.dissent_percent === undefined
+      ? (Number(qualities.dissent) || 0) * 100
+      : Number(qualities.dissent_percent) || 0;
+    factionDissent = Math.max(0, Math.min(100, factionDissent));
     function row(label, value) {
       var colorize = window.partySystem ? window.partySystem.colorizeText : escapeHtml;
       return '<div class="main-status-row"><strong>' + colorize(label) + '</strong><span>' + colorize(value) + '</span></div>';
-    }
-    function renderCurrentCrises() {
-      var currentIndex = (Number(qualities.year) || 0) * 12 + (Number(qualities.month) || 1);
-      var active = (Array.isArray(qualities.active_crises) ? qualities.active_crises : []).filter(function(crisis) {
-        return crisis && Number(crisis.expiresAt) >= currentIndex;
-      });
-      if (!active.length) return '<section class="party-panel current-crises"><h3>Current crises:</h3><p>No active crisis is dominating the news.</p></section>';
-      var items = active.map(function(crisis) {
-        var monthsLeft = Math.max(1, Number(crisis.expiresAt) - currentIndex + 1);
-        function colorFlagWord(word, flag) {
-          var letters = Array.from(word);
-          var colors = flag === 'russia' ? ['white', 'blue', 'red'] : ['blue', 'yellow'];
-          var baseLength = Math.floor(letters.length / colors.length);
-          var remainder = letters.length % colors.length;
-          var offset = 0;
-          return colors.map(function(color, index) {
-            var length = baseLength + (index === 0 ? remainder : 0);
-            var text = letters.slice(offset, offset + length).map(escapeHtml).join('');
-            offset += length;
-            return text ? '<span class="flag-letter flag-' + flag + '-' + color + '">' + text + '</span>' : '';
-          }).join('');
-        }
-        function colorCrisisReferences(text) {
-          return escapeHtml(text)
-            .replace(/COVID[-\s]?19/gi, '<span class="covid-term">$&</span>')
-            .replace(/\b(Russia|Russian)\b/gi, function(word) { return colorFlagWord(word, 'russia'); })
-            .replace(/\bUkraine\b/gi, function(word) { return colorFlagWord(word, 'ukraine'); });
-        }
-        var topic = colorCrisisReferences(crisis.topic || 'Public attention and polling are unusually sensitive to this issue.');
-        return '<li><div class="crisis-heading"><strong>' + colorCrisisReferences(crisis.title || 'Breaking news') +
-          '</strong><small>(' + monthsLeft + ' month' + (monthsLeft === 1 ? '' : 's') + ' remaining)</small></div><span>' + topic + '</span></li>';
-      }).join('');
-      return '<section class="party-panel current-crises"><h3>Current crises:</h3><ul class="crisis-list">' + items + '</ul></section>';
     }
     var currentDate = (monthNames[month - 1] || (month ? String(month) : "Month not set")) + " " + (qualities.year || "Year not set");
     var electionDate = electionMonth ? (monthNames[electionMonth - 1] || electionMonth) + " " + (qualities.next_election_year || "") : "Not scheduled";
     return '<section class="party-panel main-status"><h3>Political situation</h3>' +
       row("Next election", electionDate) + '<div class="main-status-row"><strong>Government</strong><span>' +
-      (coalitionType ? renderCoalitionName(govType, qualities, coalitionType) : colorizeText(govType)) +
+      renderGovernmentName(govType, qualities, coalitionType, shares) +
       '</span></div>' + row("Chancellor", chancellor) +
       row("President", president) + row("SPD position", position) +
       (Array.isArray(qualities.government_parties) && qualities.government_parties.length > 1 && qualities.government_parties.some(function(id) { return String(id).toLowerCase() === "spd"; }) ? row("Coalition dissent", (Number(qualities.coalition_dissent) || 0).toFixed(0) + "%") : "") +
-      row("SPD faction dissent", (Number(qualities.dissent_percent === undefined ? (qualities.dissent || 0) : qualities.dissent_percent) || 0).toFixed(2) + "%") +
-      renderCurrentCrises() +
+      row("SPD faction dissent", factionDissent.toFixed(2) + "%") +
       '<hr><h3>Party and resources</h3>' + row("SPD polling", (shares.spd || 0).toFixed(1) + "%") +
+      row("Government approval", (Number(qualities.government_approval) || 50).toFixed(0) + "%") +
+      row("Public trust", (Number(qualities.government_trust) || 60).toFixed(0) + "%") +
       row("Resources available", qualities.resources === undefined ? 0 : qualities.resources) +
-      '<hr><h3>Time</h3>' + row("Month / year", currentDate) +
+      row("Budget available", qualities.budget === undefined ? 0 : qualities.budget) +
       '<details class="politics-details cabinet-details"><summary>Cabinet members</summary>' + renderMinisterRoster(qualities) + '</details></section>';
+  }
+
+  function addNotification(qualities, kind, message) {
+    var notifications = Array.isArray(qualities.notifications) ? qualities.notifications : (qualities.notifications = []);
+    var nextId = Number(qualities.notification_next_id) || 1;
+    notifications.push({
+      id: nextId,
+      kind: kind,
+      message: String(message)
+    });
+    qualities.notification_next_id = nextId + 1;
+    qualities.notifications = notifications.slice(-8);
+  }
+
+  function notificationSnapshot(qualities) {
+    var shares = {};
+    if (window.electionSystem && !qualities.historical_mode) {
+      shares = window.electionSystem.voteShares(qualities);
+    }
+    var unionTogether = !qualities.union_unified && qualities.union_alliance_active !== 0 &&
+      shares.cdu !== undefined && shares.csu !== undefined;
+    if (unionTogether) {
+      shares.union = (Number(shares.cdu) || 0) + (Number(shares.csu) || 0);
+      delete shares.cdu;
+      delete shares.csu;
+    }
+    var monthIndex = (Number(qualities.year) || 0) * 12 + (Number(qualities.month) || 1);
+    var crises = {};
+    (Array.isArray(qualities.active_crises) ? qualities.active_crises : []).forEach(function(crisis) {
+      if (!crisis || Number(crisis.expiresAt) < monthIndex) return;
+      var id = String(crisis.id || (crisis.title || "Breaking news") + "|" + (crisis.topic || ""));
+      crises[id] = {
+        title: String(crisis.title || "Breaking news"),
+        topic: String(crisis.topic || "")
+      };
+    });
+    return {
+      shares: shares,
+      unionTogether: unionTogether,
+      unemployment: Number(qualities.unemployed) || 0,
+      inflation: Number(qualities.inflation) || 0,
+      growth: Number(qualities.economic_growth) || 0,
+      crises: crises
+    };
+  }
+
+  function trackNotificationThresholds(qualities, previous, current) {
+    var partyNames = window.partySystem;
+    Object.keys(current.shares).forEach(function(id) {
+      if (id === "other") return;
+      if (previous.unionTogether !== current.unionTogether &&
+          (id === "union" || id === "cdu" || id === "csu")) return;
+      if (id === "csu" && current.unionTogether) return;
+      var oldShare = Number(previous.shares[id]) || 0;
+      var newShare = Number(current.shares[id]) || 0;
+      var name = id === "union" ? "CDU/CSU" : partyNames.name(id);
+      if (oldShare >= 5 && newShare < 5) {
+        addNotification(qualities, "polling", name + " has fallen below the 5% threshold.");
+      } else if (oldShare < 5 && newShare >= 5) {
+        addNotification(qualities, "polling", name + " has reached the 5% threshold.");
+      }
+      if (id === "afd") {
+        [20, 30, 40, 50].forEach(function(threshold) {
+          if (oldShare < threshold && newShare >= threshold) {
+            addNotification(qualities, "polling", "AfD polling has reached " + threshold + "%.");
+          }
+        });
+      }
+    });
+
+    [
+      { key: "inflation", label: "Inflation", thresholds: [0, 2, 5, 10] },
+      { key: "unemployment", label: "Unemployment", thresholds: [5, 10, 20] },
+      { key: "growth", label: "Economic growth", thresholds: [-5, 0, 3, 5] }
+    ].forEach(function(metric) {
+      var oldValue = Number(previous[metric.key]) || 0;
+      var newValue = Number(current[metric.key]) || 0;
+      metric.thresholds.forEach(function(threshold) {
+        if (oldValue < threshold && newValue >= threshold) {
+          addNotification(qualities, "economy", metric.label + " has reached " + threshold + "%.");
+        } else if (oldValue >= threshold && newValue < threshold) {
+          var message = metric.key === "inflation" && threshold === 0
+            ? "Inflation has fallen below 0% (deflation)."
+            : metric.label + " has fallen below " + threshold + "%.";
+          addNotification(qualities, "economy", message);
+        }
+      });
+    });
+
+    Object.keys(current.crises).forEach(function(id) {
+      if (previous.crises[id]) return;
+      var crisis = current.crises[id];
+      addNotification(qualities, "news", "In-universe news: " + crisis.title +
+        (crisis.topic ? " — " + crisis.topic : ""));
+    });
+  }
+
+  function updateNotifications(qualities) {
+    var current = notificationSnapshot(qualities);
+    var previous = qualities.notification_baseline;
+    if (previous) trackNotificationThresholds(qualities, previous, current);
+    if (!Array.isArray(qualities.notifications)) qualities.notifications = [];
+    qualities.notification_baseline = current;
+    return qualities.notifications;
+  }
+
+  function renderEventsPanel(qualities) {
+    var monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    var month = Number(qualities.month) || 0;
+    var date = (monthNames[month - 1] || (month ? String(month) : "Month not set")) + " " + (qualities.year || "Year not set");
+    var currentIndex = (Number(qualities.year) || 0) * 12 + (Number(qualities.month) || 1);
+    var active = (Array.isArray(qualities.active_crises) ? qualities.active_crises : []).filter(function(crisis) {
+      return crisis && Number(crisis.expiresAt) >= currentIndex;
+    });
+    var crises = active.length ? '<ul class="crisis-list">' + active.map(function(crisis) {
+      var left = Math.max(1, Number(crisis.expiresAt) - currentIndex + 1);
+      return '<li><div class="crisis-heading"><strong>' + escapeHtml(crisis.title || 'Breaking news') +
+        '</strong><small>(' + left + ' month' + (left === 1 ? '' : 's') + ' remaining)</small></div><span>' +
+        escapeHtml(crisis.topic || '') + '</span></li>';
+    }).join('') + '</ul>' : '<p>No active crisis is dominating the news.</p>';
+    var notifications = updateNotifications(qualities);
+    var renderedId = Number(qualities.notifications_rendered_id) || 0;
+    var notificationList = notifications.length
+      ? '<ul class="notification-list" aria-live="polite">' + notifications.slice().reverse().map(function(notification, index) {
+        return '<li class="notification-item notification-' + escapeHtml(notification.kind) +
+          (Number(notification.id) > renderedId ? ' is-new" style="animation-delay:' + (index * 65) + 'ms' : '') + '">' +
+          escapeHtml(notification.message) + '</li>';
+      }).join('') + '</ul>'
+      : '<p class="notification-empty">No new notifications.</p>';
+    var latestId = notifications.length ? Number(notifications[notifications.length - 1].id) || renderedId : renderedId;
+    qualities.notifications_rendered_id = Math.max(renderedId, latestId);
+    return '<section class="party-panel main-status"><h3>Time</h3><div class="main-status-row"><strong>Date</strong><span>' + escapeHtml(date) +
+      '</span></div><hr><section class="party-panel current-crises"><h3>Current crises</h3>' + crises +
+      '</section><hr><section class="party-panel notification-panel"><div class="notification-heading"><h3>Notification</h3>' +
+      '<button type="button" class="clear-notifications" onclick="window.clearNotifications()" ' +
+      (notifications.length ? '' : 'disabled') + '>Clear</button></div>' + notificationList +
+      '</section></section>';
   }
 
   function renderMinisterRoster(qualities) {
@@ -900,27 +1095,22 @@
       ["Foreign Affairs", "foreign_minister", "foreign_minister_party"],
       ["Interior Affairs", "interior_minister", "interior_minister_party"],
       ["Justice Affairs", "justice_minister", "justice_minister_party"],
-      ["Labour & Social Affairs", "labor_minister", "labor_minister_party"],
-      ["Defence", "defense_minister", "defense_minister_party"],
+      ["Labour and Social Affairs", "labor_minister", "labor_minister_party"],
       ["Economic Affairs", "economic_minister", "economic_minister_party"],
       ["Finance Affairs", "finance_minister", "finance_minister_party"],
       ["Health Affairs", "health_minister", "health_minister_party"],
-      ["Environment Affairs", "environment_minister", "environment_minister_party"],
-      ["Education & Research Affairs", "education_minister", "education_minister_party"]
+      ["Climate, Energy and Transportation", "environment_minister", "environment_minister_party"],
+      ["Defence Affairs", "defense_minister", "defense_minister_party"],
+      ["Education and Research Affairs", "education_minister", "education_minister_party"]
     ];
     var caretakerId = String(qualities.caretaker_party || "").toLowerCase();
     var caretakerActive = !!caretakerId && /caretaker/i.test(String(qualities.government_type || ""));
     var caretakerParty = getParty(caretakerId);
     var caretakerLabel = caretakerId === "cdu" && Array.isArray(qualities.caretaker_parties) && qualities.caretaker_parties.indexOf("csu") !== -1 ? "CDU/CSU" : caretakerParty ? caretakerParty.name : caretakerId;
-    var legacyPartyNames = {
-      z: "Center Party", ddp: "German Democratic Party", dvp: "German People’s Party",
-      dnvp: "German National People’s Party", nsdap: "Nazi Party", kpd: "Communist Party",
-      bvp: "Bavarian People’s Party", i: "Independent"
-    };
     return '<ul class="cabinet-roster">' + ministries.map(function (ministry) {
       var party = caretakerActive ? caretakerId : String(qualities[ministry[2]] || "");
       var partyId = party.toLowerCase();
-      var partyLabel = caretakerActive ? caretakerLabel : getParty(partyId) ? parties[partyId].name : legacyPartyNames[partyId] || party;
+      var partyLabel = caretakerActive ? caretakerLabel : getParty(partyId) ? parties[partyId].name : party;
       var occupant = party ? (getParty(partyId) ? renderName(partyId, partyLabel) : escapeHtml(partyLabel)) : 'Vacant';
       return '<li><strong>' + escapeHtml(ministry[0]) + '</strong><span>' +
         occupant + '</span></li>';
@@ -931,7 +1121,8 @@
     return '<div class="street-metric"><div class="street-metric-heading"><strong>' + escapeHtml(label) +
       '</strong><span>' + Math.round(value) + ' / 100</span></div><div class="street-meter" role="img" aria-label="' +
       escapeHtml(label + ': ' + Math.round(value) + ' out of 100') + '"><span style="width:' + value +
-      '%;--street-color:' + color + '"></span></div><p>' + escapeHtml(description) + '</p></div>';
+      '%;--street-color:' + color + '"></span></div>' +
+      (description ? '<p>' + escapeHtml(description) + '</p>' : '') + '</div>';
   }
 
   function focusDescription(value) {
@@ -950,7 +1141,7 @@
         ['Stahlhelm', qualities.sh_strength, qualities.sh_militancy],
         ['SA', qualities.sa_strength, qualities.sa_militancy]
       ];
-      return '<section class="party-panel street-panel"><h3>Historical street organizations</h3><p>Historical mode keeps the original paramilitary measures.</p><ul class="party-list">' +
+      return '<section class="party-panel street-panel"><h3>Historical street organizations</h3><ul class="party-list">' +
         legacyRows.map(function (row) { return '<li class="street-legacy-row"><strong>' + escapeHtml(row[0]) + '</strong><span>' +
           (Number(row[1]) || 0) + ' strength · ' + (Number(row[2]) || 0) + ' militancy</span></li>'; }).join('') +
         '</ul><p>Reichswehr: ' + (Number(qualities.reichswehr_strength) || 0) + ' · Prussian police: ' +
@@ -962,18 +1153,19 @@
     var polarization = Math.max(0, Math.min(100, Number(qualities.political_polarization) || 25));
     var polarizationLabel = polarization <= 20 ? 'Very low' : polarization <= 40 ? 'Low' : polarization <= 60 ? 'Moderate' : polarization <= 80 ? 'High' : 'Very high';
     var polarizationColor = relationColor(100 - polarization);
+    var rallyDisruptionChance = window.partySystem.streetRallyBlockChance(qualities) * 100;
     return '<section class="party-panel street-panel"><h3>Street and civil society</h3>' +
-      streetMetric('Right-wing agitation', qualities.right_wing_agitation, '#b94b42', 'Far-right street pressure and intimidation. Higher values strengthen the AfD’s polling position.') +
-      streetMetric('Grassroots mobilization', qualities.grassroots_mobilization, '#39833b', 'The SPD’s ability to organize unions, civic groups, and peaceful democratic counter-protests.') +
-      streetMetric('Left-wing militancy', qualities.left_wing_militancy, '#8a4b83', 'Militant activity can disrupt far-right mobilization, but high levels alienate moderate voters and strain cooperation.') +
+      streetMetric('Right-wing agitation', qualities.right_wing_agitation, '#b94b42', '') +
+      '<div class="street-metric"><div class="street-metric-heading"><strong>Rally disruption chance</strong><span>' + Math.round(rallyDisruptionChance) + '%</span></div><div class="street-meter" role="img" aria-label="Rally disruption chance: ' + Math.round(rallyDisruptionChance) + '%"><span style="width:' + rallyDisruptionChance + '%;--street-color:#b94b42"></span></div></div>' +
+      streetMetric('Grassroots mobilization', qualities.grassroots_mobilization, '#39833b', '') +
+      streetMetric('Left-wing militancy', qualities.left_wing_militancy, '#8a4b83', '') +
       '<div class="street-metric"><div class="street-metric-heading"><strong>Verfassungsschutz and police focus</strong><span>' +
       (focus > 0 ? '+' : '') + Math.round(focus) + ' · ' + escapeHtml(focusDescription(focus)) +
       '</span></div><div class="street-focus-meter" role="img" aria-label="Security focus: ' + escapeHtml(focusDescription(focus)) + '"><span style="left:' + focusPosition + '%"></span></div>' +
       '<div class="street-focus-labels"><span>Far-left targeted</span><span>Balanced</span><span>Far-right targeted</span></div>' +
-      '<p>Negative values put more scrutiny on the far-left; positive values put more scrutiny on the far-right.</p></div>' +
-      '<div class="street-metric polarization-metric"><div class="street-metric-heading"><strong>Political polarisation</strong><span style="color:' + polarizationColor + '">' + polarizationLabel + '</span></div><div class="party-meter"><span style="width:' + Math.max(0, Math.min(100, polarization)) + '%;--party-color:' + polarizationColor + '"></span></div></div>' +
-      streetMetric('Police loyalty', (Number(qualities.prussian_police_loyalty) || 0) * 100, '#526b8a', 'How firmly the police stand behind the constitutional order.') +
-      streetMetric('Police strength', Number(qualities.prussian_police_strength) || 0, '#526b8a', 'The reach and capacity of the police.') +
+      '</div>' +
+      '<div class="street-metric polarization-metric"><div class="street-metric-heading"><strong>Political polarisation</strong><span style="color:' + polarizationColor + '">' + polarizationLabel + ' · ' + Math.round(polarization) + ' / 100</span></div><div class="party-meter"><span style="width:' + Math.max(0, Math.min(100, polarization)) + '%;--party-color:' + polarizationColor + '"></span></div></div>' +
+      streetMetric('Interior police loyalty', (Number(qualities.interior_police_loyalty) || 0) * 100, '#526b8a', '') +
       '</section>';
   }
 
@@ -1009,10 +1201,10 @@
         var value = entry.value;
         var color = relationColor(value);
         var trend = trackRelationTrend(qualities, entry.key, value);
-        var arrow = renderTrendArrow(trend);
+        var arrow = renderTrendArrow(trend, "-");
         return '<li class="politics-relation"><div class="politics-relation-heading">' + renderName(entry.id, entry.label) +
           '<span class="relation-status" style="color:' + color + '">' + Math.round(value) + ' · ' + relationDescription(value) +
-          ' <span class="relation-trend" title="Change; direction remains visible for two turns">' + arrow + '</span></span></div>' +
+          ' <span class="relation-trend" title="Compared with last month">' + arrow + '</span></span></div>' +
           '<div class="party-meter"><span style="width:' + value + '%;--party-color:' + color + '"></span></div></li>';
       }).join('');
       var firewall = recalculateFirewall(qualities);
@@ -1020,6 +1212,10 @@
       var bourgeoisieInputs = getFirewallInputs(qualities);
       var bourgeoisieRightStrength = bourgeoisieInputs.bourgeoisieRightness;
       var bourgeoisieRelation = getBourgeoisieAfdRelation(qualities);
+      var streetClimateScore = bourgeoisieInputs.streetPressure / 15 * 100;
+      var urgencyScore = bourgeoisieInputs.urgency / 10 * 100;
+      var pollingScore = Math.min(100, bourgeoisieInputs.afdPolling / 25 * 100);
+      var coalitionNormalisationScore = bourgeoisieInputs.previousCoalitionPressure / 40 * 100;
       return '<section class="party-panel politics-panel"><h3>SPD relations</h3>' +
         '<ul class="party-list politics-relations">' + relations + '</ul>' +
         '<hr><h3>SPD factions</h3><p class="faction-note">Strength shows each faction’s influence within the party; dissent shows its opposition to the party’s current direction.</p>' + renderFactionRows(qualities) +
@@ -1027,12 +1223,12 @@
         '<span>' + firewallDescription(firewall) + '</span></div><div class="firewall-meter"><span style="width:' + firewall + '%"></span></div>' +
         '<details class="politics-details firewall-details"' + (detailsExpanded ? ' open' : '') + '><summary>Details</summary>' +
         '<div class="firewall-detail-stats">' +
-        '<p><strong><span class="bourgeoisie-label">Bourgeoisie</span> Left–Right:</strong> <span style="color:' + ideologyColor(bourgeoisieRightStrength) + '">' +
-        Math.round(bourgeoisieRightStrength) + ' / 100 · ' + ideologyDescription(bourgeoisieRightStrength) + '</span></p>' +
-        '<p><strong><span class="bourgeoisie-label">Bourgeoisie</span>–AfD relations:</strong> <span style="color:' + relationColor(bourgeoisieRelation) + '">' +
-        Math.round(bourgeoisieRelation) + ' · ' + relationDescription(bourgeoisieRelation) + '</span></p>' +
-        '<p><strong>Street climate pressure:</strong> ' + (qualities.firewall_inputs.street_pressure || 0) + ' points.</p>' +
-        '<p><strong>Urgency against the far right:</strong> ' + Math.max(0, Math.min(10, Number(qualities.nazi_urgency) || 0)) + ' / 10.</p>' +
+        '<p><strong><span class="bourgeoisie-label">Bourgeoisie</span> Left–Right:</strong> ' + firewallInputDescription(bourgeoisieRightStrength, ["Left-dominant", "Left-leaning", "Balanced", "Right-leaning", "Right-dominant"]) + '</p>' +
+        '<p><strong><span class="bourgeoisie-label">Bourgeoisie</span>–<span class="afd-term">AfD</span> relations:</strong> ' + firewallInputDescription(bourgeoisieRelation, ["Very low", "Low", "Moderate", "High", "Very high"]) + '</p>' +
+        '<p><strong>Street climate pressure:</strong> ' + firewallInputDescription(streetClimateScore, ["Very calm", "Calm", "Mixed", "Tense", "Very tense"]) + '</p>' +
+        '<p><strong>Urgency against the <span class="afd-term">far-right</span>:</strong> ' + firewallInputDescription(urgencyScore, ["Very low", "Low", "Moderate", "High", "Very high"]) + '</p>' +
+        '<p><strong><span class="afd-term">AfD</span> polling:</strong> ' + firewallInputDescription(pollingScore, ["Very weak", "Weak", "Moderate", "Strong", "Very strong"]) + '</p>' +
+        '<p><strong><span class="afd-term">AfD</span> normalisation:</strong> ' + firewallInputDescription(coalitionNormalisationScore, ["Very low", "Low", "Moderate", "High", "Very high"]) + '</p>' +
         '</div></details></section>';
     }
     return null;
@@ -1103,7 +1299,7 @@
     // Opening government for the modern starting scenario.
     qualities.chancellor = "Angela Merkel";
     qualities.chancellor_party = "CDU";
-    qualities.president = "Frank-Walter Steinmeier";
+    qualities.president = "F.W. Steinmeier";
     qualities.president_party = "SPD";
     qualities.spd_in_government = 1;
     qualities.spd_toleration = 0;
@@ -1115,9 +1311,6 @@
     qualities.in_spd_majority = 0;
     qualities.in_minority_government = 0;
     qualities.in_emergency_government = 0;
-    ["kpd", "z", "ddp", "dvp", "dnvp", "nsdap", "bvp"].forEach(function (id) {
-      qualities[id + "_in_government"] = 0;
-    });
     qualities.government_parties = ["spd", "cdu", "csu"];
     qualities.union_alliance_active = 1;
   }
@@ -1125,6 +1318,8 @@
   window.partySystem = {
     parties: parties,
     factions: spdFactions,
+    factionPaths: spdFactionPaths,
+    updateSpdFactionPaths: updateSpdFactionPaths,
     startingRoster: startingRoster.slice(),
     plannedTransitions: plannedTransitions,
     get: getParty,
@@ -1140,10 +1335,18 @@
       return startingRoster.slice();
     },
     initializePartyState: initializePartyState,
+    dismissFactionAdvisors: dismissFactionAdvisors,
+    removeFactionStrength: removeFactionStrength,
+    refreshFactionDissent: refreshFactionDissent,
     setRelation: setRelation,
     adjustRelation: adjustRelation,
     relationValue: relationValue,
     streetRallyBlockChance: streetRallyBlockChance,
+    streetGroupName: function (qualities) {
+      return qualities && qualities.modern_scenario === 1 && !qualities.historical_mode
+        ? "Identitarian Movement"
+        : "far-right street network";
+    },
     streetRallyDefenseScore: streetRallyDefenseScore,
     prepareStreetRally: prepareStreetRally,
     applyStreetRallyEffectiveness: applyStreetRallyEffectiveness,
@@ -1160,6 +1363,8 @@
     canFormCoalition: canFormCoalition,
     recordCoalition: recordCoalition,
     renderSidebar: renderSidebar,
+    renderEventsPanel: renderEventsPanel,
+    addNotification: addNotification,
     renderTrendArrow: renderTrendArrow,
     recordEconomyHistory: recordEconomyHistory,
     renderEconomy: renderEconomy,

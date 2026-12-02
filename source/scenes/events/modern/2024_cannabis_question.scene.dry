@@ -1,0 +1,37 @@
+new-page: true
+tags: event
+priority: 3
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2024 and month = 2)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2024_cannabis_question"; });
+!}
+title: The Cannabis Question
+subtitle: February 2024 — the Bundestag votes on controlled legalization
+
+The government’s cannabis bill is due for a Bundestag vote. It would allow adults to possess limited amounts and grow cannabis privately, while setting rules for prevention and non-commercial cultivation. Supporters emphasize harm reduction; critics warn about enforcement and public health.
+
+- @.2024_cannabis_question.support_law: Support controlled legalization with prevention and evaluation.
+- @.2024_cannabis_question.tighter_controls: Support decriminalization only with stricter controls and stronger prevention.
+- @.2024_cannabis_question.reject_law: Oppose legalization and keep the existing prohibition.
+
+@support_law
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 4); window.partySystem.adjustRelation(Q, 'spd', 'fdp', 2); window.partySystem.adjustRelation(Q, 'spd', 'cdu', -4); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 0.2; !}
+subtitle: -0.2 Budget.
+title: Regulate and evaluate
+
+The SPD backs the bill, pairing legal access with youth protection, prevention, and an evaluation of its effects. The reforms require enforcement and public-health resources.
+
+@tighter_controls
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 2); window.partySystem.adjustRelation(Q, 'spd', 'cdu', 2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 0.1; !}
+subtitle: -0.1 Budget.
+title: Set firmer safeguards
+
+The SPD supports a narrower reform focused on reducing criminal penalties while tightening safeguards around access and prevention. The compromise wins some cautious voters but frustrates supporters of broader legalization.
+
+@reject_law
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', -5); window.partySystem.adjustRelation(Q, 'spd', 'cdu', 4); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) - 2; !}
+title: Keep prohibition
+
+The SPD votes against the bill, arguing that the state should avoid normalizing cannabis use. This aligns the party with prohibition supporters but leaves reform-minded coalition partners angry.

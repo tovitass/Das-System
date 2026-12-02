@@ -1,0 +1,8 @@
+on-arrival: {!
+Q.government_parties=['cdu','csu','greens','fdp']; Q.chancellor='Angela Merkel'; Q.chancellor_party='CDU'; Q.in_grand_coalition=0; Q.in_weimar_coalition=0; Q.in_popular_front=0; Q.in_left_front=0; Q.in_minority_government=0; Q.spd_in_government=0; Q.spd_toleration=0; Q.government_formation_pending=0; Q.government_type='Jamaica Coalition'; Q.spd_caretaker=0; Q.caretaker_party=null; Q.caretaker_parties=[]; Q.government_active=1;
+!}
+title: Jamaica Coalition formed
+
+The CDU, CSU, Greens and FDP form a parliamentary majority. Angela Merkel remains Chancellor.
+
+- @main: Continue

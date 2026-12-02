@@ -1,0 +1,75 @@
+face-image: img/portraits/Boris_Pistorius.png
+card-image: img/portraits/Boris_Pistorius.png
+is-pinned-card: true
+tags: advisor pragmatists
+new-page: true
+view-if: (boris_pistorius_advisor =1)
+title: Boris Pistorius
+
+= Boris Pistorius
+
+Boris Pistorius advises on Defence policy, security, and military readiness.
+
+
+- @.boris_pistorius.coalition
+- @.boris_pistorius.snap_election
+- @.boris_pistorius.ministry_affairs: Defence Affairs
+- @root: Return to main
+
+@coalition
+choose-if: ((advisor_action_timer  <= 0)  and  (spd_in_government =1))
+on-arrival: {!
+Q['advisor_action_timer'] = 6;
+ if ((((Q['spd_in_government'] || 0)===1) && ((Q['coalition_dissent'] || 0) > 0)) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) - 1; } 
+Q['z_relation'] = (Q['z_relation'] || 0) + 5;
+Q['greens_relation'] = (Q['greens_relation'] || 0) + 5;
+Q['fdp_relation'] = (Q['fdp_relation'] || 0) + 5;
+!}
+title: Negotiating with the Coalition
+subtitle: Boris Pistorius can improve our relationships with our coalition partners.
+unavailable-subtitle: Requirements for this action have not been met.
+
+The SPD is not in government.
+
+We have improved our relations with the Z, [+ {!
+return (Q['greens_name'] || 0);
+!} +], and FDP, and reduced tensions with the coalition.
+
+@snap_election
+choose-if: ((advisor_action_timer  == 0)  and  (chancellor == "Boris Pistorius"))
+on-arrival: {!
+Q['advisor_action_timer'] = 6;
+ if (((Q['next_election_time'] || 0) > ((Q['time'] || 0) + 3)) ) { Q['next_election_time'] = ((Q['time'] || 0) + 3); } 
+ if (((Q['next_election_time'] || 0) >= ((Q['time'] || 0) + 3)) ) { Q['next_election_month'] = ((Q['month'] || 0) + 3); } 
+ if (((Q['next_election_time'] || 0) >= ((Q['time'] || 0) + 3)) ) { Q['next_election_year'] = (Q['year'] || 0); } 
+ if (((Q['next_election_month'] || 0) > 12) ) { Q['next_election_year'] = (Q['next_election_year'] || 0) + 1; } 
+ if (((Q['next_election_month'] || 0) > 12) ) { Q['next_election_month'] = (Q['next_election_month'] || 0) - 12; }
+!}
+title: Snap Election
+subtitle: Call a snap election.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have called for new elections, set for [+ {!
+return (Q['next_election_month'] || 0);
+!} +] [+ {!
+return (Q['next_election_year'] || 0);
+!} +].
+
+@toleration
+choose-if: (((spd_in_government =0)  and  (spd_toleration =1))  and  (advisor_action_timer =0))
+on-arrival: advisor_action_timer = 6; demsocs_dissent = demsocs_dissent - 8; pragmatists_dissent = pragmatists_dissent - 8; pragmatists_dissent = pragmatists_dissent - 5
+title: Defending Toleration
+subtitle: Boris Pistorius supports the toleration arrangement with the bourgeois parties.
+unavailable-subtitle: Requirements for this action have not been met.
+
+The SPD is not in toleration.
+
+We have reduced dissent among the anti-toleration factions.
+
+@ministry_affairs
+choose-if: (defense_minister_party == "SPD")
+unavailable-subtitle: We don't have the Defence Ministry.
+go-to: military_policy
+title: Defence Affairs
+subtitle: Open the ministry
+

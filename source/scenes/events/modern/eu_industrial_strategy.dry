@@ -1,0 +1,81 @@
+
+new-page: true
+tags: event
+
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) {
+    Q.pending_event_queue = Q.pending_event_queue.filter(function(id) {
+        return id !== "austrian_customs_union";
+    });
+}
+Q['eu_industrial_strategy_seen'] = 1;
+!}
+
+view-if: (((year == 2020) and (month >= 3)) and (eu == 1) and (eu_industrial_strategy == 0) and (spd_in_government == 1))
+
+max-visits: 1
+count-visits-max: 1
+
+title: A New Industrial Strategy for Europe
+subtitle: The European Commission unveils its vision for Europe's industrial future...
+
+= A New Industrial Strategy for Europe
+
+On 10 March 2020, the European Commission presented *A New Industrial Strategy for Europe*, outlining its ambitions for a more competitive, sustainable and globally independent European economy.
+
+The strategy aims to strengthen European industry, accelerate the green and digital transitions, and reduce dependence on foreign suppliers for strategically important goods and technologies. It also calls for closer cooperation between member states and greater investment in emerging industries.
+
+The proposals have sparked debate within the German government. While some see an opportunity to strengthen Europe's economic position, others question the extent of EU intervention and warn against placing additional burdens on domestic businesses.
+
+The SPD must now decide how Germany should approach the Commission's initiative.
+
+- @.austrian_customs_union.let_it_happen: Support the European industrial strategy.
+- @.austrian_customs_union.end_coalition: Reject the government's approach to the strategy.
+- @.austrian_customs_union.end_toleration: Challenge the government's position in parliament.
+
+@end_coalition
+view-if: (spd_in_government == 1)
+
+on-arrival: coalition_dissent = coalition_dissent + 1
+
+The SPD has refused to endorse the government's position on the European industrial strategy. Disagreements over the role of the state, industrial investment and European economic integration have exposed growing tensions within the coalition.
+
+Despite attempts to reach a compromise, the government has withdrawn its support for the proposed German position. The disagreement further strains relations between the coalition partners.
+
+@end_toleration
+view-if: (spd_toleration == 1)
+
+subtitle: We must find parliamentary support to challenge the government's position.
+
+go-to: .austrian_customs_union.end_toleration_success if (((spd_r + gruene_r + pdl_r) >= 50)); .austrian_customs_union.end_toleration_fail if (((spd_r + gruene_r + pdl_r) < 50)
+
+@end_toleration_fail
+on-arrival: eu_industrial_strategy = 1
+
+Our attempt to challenge the government's position has failed. The parliamentary majority has backed the government's approach, allowing Germany to continue participating in the European industrial strategy.
+
+@end_toleration_success
+on-arrival: {!
+Q['time_to_election'] = 3;
+Q['spd_in_government'] = 0;
+Q['in_grand_coalition'] = 0;
+Q['spd_toleration'] = 0;
+if (Q.modern_scenario === 1 && !Q.historical_mode) {
+    window.electionSystem.scheduleEarlyElection(Q, 3);
+    window.electionSystem.installCaretaker(Q);
+}
+!}
+call: set_next_election_time
+
+With support from the Greens and Die Linke, we have successfully defeated the government's position in parliament. The vote has exposed an irreconcilable disagreement over Germany's industrial and economic direction.
+
+The SPD withdraws its support from the government, bringing the coalition to an end.
+
+New elections have been scheduled for [+ next_election_month +] [+ next_election_year +].
+
+@let_it_happen
+on-arrival: eu_industrial_strategy = 1
+
+Germany has endorsed the European Commission's industrial strategy. The government welcomes the initiative's ambitions to strengthen European industry, accelerate technological development and advance the green transition.
+
+Germany will now participate in the European effort to build a more competitive and resilient industrial base.

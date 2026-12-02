@@ -1,0 +1,33 @@
+face-image: img/portraits/Lars Klingbeil.png
+card-image: img/portraits/Lars Klingbeil.png
+is-pinned-card: true
+tags: advisor reformists
+view-if: (lars_klingbeil_advisor =1)
+new-page: true
+title: Lars Klingbeil
+
+= Lars Klingbeil
+
+Lars Klingbeil advises on Party organization, strategic planning, and campaign coordination.
+
+
+- @.lars_klingbeil.police_affairs
+- @.lars_klingbeil.ministry_affairs: Finance Affairs
+- @root: Return to main
+
+@police_affairs
+choose-if: (((advisor_action_timer  == 0)  and  ((spd_in_government ) != 0))  and  (interior_minister_party == "SPD"))
+on-arrival: advisor_action_timer = 6; police_timer = police_timer - 6; last_advisor_action = 1
+go-to: police
+title: Police affairs
+subtitle: We can set our police policy.
+unavailable-subtitle: Requirements for this action have not been met.
+
+
+@ministry_affairs
+choose-if: (finance_minister_party == "SPD")
+unavailable-subtitle: We don't have the Finance Ministry.
+go-to: fiscal_policy
+title: Finance Affairs
+subtitle: Open the ministry
+

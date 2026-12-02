@@ -1,0 +1,3 @@
+go-to: modern_cabinet_set_interior_die_linke
+view-if: government_has_die_linke = 1
+title: Die Linke

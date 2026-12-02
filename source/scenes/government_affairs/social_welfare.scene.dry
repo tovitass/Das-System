@@ -1,0 +1,73 @@
+new-page: true
+is-card: true
+card-image: img/social-affairs.jpg
+tags: govt_affairs cabinet
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+on-arrival: social_welfare_timer = 6; month_actions = month_actions + 1
+view-if: ((spd_in_government = 1) and (social_welfare_timer = 0))
+title: Social Affairs
+
+**= Social Affairs**
+
+Strengthen social security, protect people from poverty, and make everyday life more affordable. The SPD must balance its commitment to social justice with the fiscal constraints and compromises of government.
+
+- @.social_welfare.reduce_spending: Cut social expenditure to ease pressure on the budget
+- @.social_welfare.increase_spending_pre_depression: Expand social support and public services
+- @.social_welfare.increase_spending_post_depression: Maintain support as unemployment and hardship rise
+- @.social_welfare.spending_same_pre_depression: Keep social spending at its current level
+- @.social_welfare.spending_same_post_depression: Hold the line despite growing demand for support
+- @easy_discard: Set this issue aside for now
+
+@increase_spending_post_depression
+view-if: (unemployed > 15)
+choose-if: (budget > 0)
+on-arrival: budget = budget - 1; urban_spd = urban_spd + (1 * (1 - dissent)); national_spd = national_spd + (1 * (1 - dissent)); coalition_dissent = coalition_dissent + 1 if (welfare > 0); welfare_goal_completed = welfare_goal_completed + 1; inflation = inflation + 0.2
+subtitle: -1 Budget. Rising unemployment and economic insecurity require additional funding just to preserve existing levels of support.
+
+With unemployment rising, additional spending is needed to prevent social benefits and essential services from losing their value in practice. This is less an expansion of the welfare state than an effort to stop people from falling further behind. The measure reinforces the SPD's commitment to social protection, though coalition partners may question the additional cost.
+
+@increase_spending_pre_depression
+view-if: (unemployed <= 15)
+choose-if: (budget > 0)
+on-arrival: budget = budget - 1; urban_spd = urban_spd + (2 * (1 - dissent)); national_spd = national_spd + (2 * (1 - dissent)); welfare = welfare + 1; reformists_dissent = reformists_dissent - 2; demsocs_dissent = demsocs_dissent - 2; pragmatists_dissent = pragmatists_dissent - 2; coalition_dissent = coalition_dissent + 1 if (welfare > 1); welfare_goal_completed = welfare_goal_completed + 1; inflation = inflation + 0.2; unemployed = unemployed - 0.2; economic_growth = economic_growth + 0.1
+subtitle: -1 Budget. Invest in stronger social security and better-funded public services.
+
+The SPD is expanding support for people on low incomes and strengthening the services on which families depend. Better-funded childcare, education, healthcare and care services can make opportunity less dependent on a person's background. The party presents this as an investment in social cohesion and a more equal society, even as the additional expenditure creates tensions within the governing coalition.
+
+@reduce_spending
+choose-if: (welfare >= -5)
+on-arrival: {!
+Q['budget'] = (Q['budget'] || 0) + 1;
+Q['urban_spd'] = (Q['urban_spd'] || 0) - 6;
+Q['national_spd'] = (Q['national_spd'] || 0) - 6;
+Q['urban_die_linke'] = (Q['urban_die_linke'] || 0) + 3;
+Q['welfare'] = (Q['welfare'] || 0) - 1;
+Q['reformists_dissent'] = (Q['reformists_dissent'] || 0) + 10;
+Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) + 10;
+Q['pragmatists_dissent'] = (Q['pragmatists_dissent'] || 0) + 5;
+Q['fdp_relation'] = (Q['fdp_relation'] || 0) + 5;
+Q['z_relation'] = (Q['z_relation'] || 0) + 3;
+Q['pro_republic'] = (Q['pro_republic'] || 0) - 3;
+if (((Q['in_grand_coalition'] || 0) !== 0) && ((Q['coalition_dissent'] || 0) > 0)) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) - 1; }
+Q['die_linke_coalition_dissent'] = (Q['die_linke_coalition_dissent'] || 0) + 1;
+Q['die_linke_relation'] = (Q['die_linke_relation'] || 0) - 8;
+Q['inflation'] = (Q['inflation'] || 0) - 0.3;
+Q['unemployed'] = (Q['unemployed'] || 0) + 0.4;
+Q['economic_growth'] = (Q['economic_growth'] || 0) - 0.2;
+!}
+subtitle: +1 Budget. Reduce the welfare budget and free up public funds.
+unavailable-subtitle: There is little room left for further cuts.
+
+The government reduces social expenditure in order to improve its budget position. The savings come at a political cost: fewer resources are available to support low-income households and maintain public services. For the SPD, this risks undermining its claim to be the party that protects social security and stands up for those who depend on it. Fiscal conservatives welcome the decision, while the party's social wing and trade-union supporters are likely to object.
+
+@spending_same_post_depression
+view-if: (unemployed > 15)
+on-arrival: urban_spd = urban_spd - 3; national_spd = national_spd - 4; welfare = welfare - 1; reformists_dissent = reformists_dissent + 5; demsocs_dissent = demsocs_dissent + 5; pragmatists_dissent = pragmatists_dissent + 5; die_linke_coalition_dissent = die_linke_coalition_dissent + 1; die_linke_relation = die_linke_relation - 8 if (((in_popular_front) != 0) or ((in_left_front) != 0))
+subtitle: Keep spending unchanged despite growing pressure on the welfare system.
+
+The government declines to increase social spending, even as unemployment and demand for assistance rise. In real terms, existing benefits and services are coming under increasing pressure. The SPD can argue that it is maintaining a stable course, but critics on the party's left accuse it of failing to respond to the needs of struggling households. The decision also risks giving Die Linke an opportunity to present itself as the more dependable defender of the welfare state.
+
+@spending_same_pre_depression
+view-if: (unemployed <= 15)
+
+The government keeps social spending at its current level. The SPD argues that existing programmes provide an important safety net and that public finances must remain sustainable. However, the decision leaves little room for new initiatives on affordable housing, childcare, pensions or public services. Party members who want a more ambitious social-democratic programme may see this as another missed opportunity.

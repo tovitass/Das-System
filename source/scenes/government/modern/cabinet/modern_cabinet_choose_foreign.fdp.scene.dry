@@ -1,0 +1,3 @@
+go-to: modern_cabinet_set_foreign_fdp
+view-if: government_has_fdp = 1
+title: FDP

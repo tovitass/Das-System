@@ -1,0 +1,57 @@
+face-image: img/portraits/Svenja Schulze.png
+card-image: img/portraits/Svenja Schulze.png
+is-pinned-card: true
+tags: advisor reformists
+view-if: (svenja_schulze_advisor =1)
+new-page: true
+title: Svenja Schulze
+
+= Svenja Schulze
+
+Svenja Schulze advises on Climate policy, environmental protection, and international development.
+
+
+- @.svenja_schulze.agriculture
+- @.svenja_schulze.rural_campaign
+- @.svenja_schulze.ministry_affairs: Climate, Energy and Transportation
+- @root: Return to main
+
+@agriculture
+choose-if: (((advisor_action_timer  <= 0)  and  ((spd_in_government ) != 0))  and  (agriculture_minister_party == "SPD"))
+on-arrival: advisor_action_timer = 6; last_advisor_action = 1
+go-to: environment_policy.menu
+title: Agricultural Policy
+subtitle: Svenja Schulze is the Minister of Agriculture.
+unavailable-subtitle: Requirements for this action have not been met.
+
+The SPD is not in government. 
+
+The SPD does not have the Agriculture Ministry.
+
+@rural_campaign
+choose-if: ((advisor_action_timer  == 0)  and  (rural_policy  > 0))
+on-arrival: advisor_action_timer = 6; rural_spd = rural_spd + (5 * (1 - dissent))
+title: Rural Campaign
+subtitle: Try to campaign among the rural populace.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have not enacted any rural policies.
+
+We have increased our campaigning among farmers and the rural populace.
+
+@depression
+choose-if: (((advisor_action_timer  <= 0)  and  (wtb_adopted =0))  and  ((black_thursday_seen ) != 0))
+on-arrival: advisor_action_timer = 6; wtb_support = wtb_support + 2; pragmatists_dissent = pragmatists_dissent + 10; demsocs_strength = demsocs_strength + 1
+title: Addressing the economic crisis
+subtitle: Formulate a plan to rescue us from the economic crisis.
+unavailable-subtitle: Requirements for this action have not been met.
+
+The economic program has gained support across the party and the unions.
+
+@ministry_affairs
+choose-if: (environment_minister_party == "SPD")
+unavailable-subtitle: We don't have the Climate, Energy and Transportation Ministry.
+go-to: environment_policy.menu
+title: Climate, Energy and Transportation
+subtitle: Open the ministry
+

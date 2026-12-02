@@ -1,0 +1,78 @@
+face-image: img/portraits/Olaf_Scholz.png
+card-image: img/portraits/Olaf_Scholz.png
+is-pinned-card: true
+tags: advisor pragmatists
+view-if: (olaf_scholz_advisor =1)
+new-page: true
+title: Olaf Scholz
+
+= Olaf Scholz
+
+Olaf Scholz advises on Public finance, budgeting, and coalition coordination.
+
+
+- @.olaf_scholz.clear_agenda
+- @.olaf_scholz.emergency_fundraising
+- @.olaf_scholz.ministry_affairs: Finance Affairs
+- @root: Return to main
+
+@clear_agenda
+choose-if: (advisor_action_timer =0)
+on-arrival: {!
+Q.advisor_action_timer = 6;
+if (Q.difficulty >= 0) {
+    window.dendryUI.dendryEngine.state.currentHands['main'] = [];
+} else {
+    window.dendryUI.dendryEngine.state.currentHands['main.main_easy'] = [];
+}
+!}
+title: Clear the agenda
+subtitle: Removes all cards from the hand.
+unavailable-subtitle: Requirements for this action have not been met.
+
+All items from our agenda have been cleared.
+
+@emergency_fundraising
+view-if: (difficulty  < 1)
+choose-if: (advisor_action_timer =0)
+on-arrival: advisor_action_timer = 6; resources = resources + dues
+title: Emergency Fundraising
+subtitle: +[+ {! return Q.dues || 0; !} +] Resources. An emergency infusion strengthens the party's immediate capacity.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have gained additional resources.
+
+@party_discipline
+choose-if: (advisor_action_timer =0)
+on-arrival: advisor_action_timer = 6; demsocs_dissent = demsocs_dissent - 5; demsocs_dissent = demsocs_dissent - 10; pragmatists_dissent = pragmatists_dissent - 10; reformists_dissent = reformists_dissent - 10; pragmatists_dissent = pragmatists_dissent - 5
+title: Party Discipline
+subtitle: Reduce dissent across the party.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have enforced party discipline to reduce dissent across all factions.
+
+@snap_election
+choose-if: ((advisor_action_timer  == 0)  and  ((chancellor == "Olaf Scholz")))
+on-arrival: {!
+Q['advisor_action_timer'] = 6;
+Q['time_to_election'] = 3;
+if (Q.modern_scenario === 1 && !Q.historical_mode) { window.electionSystem.scheduleEarlyElection(Q, 3); }
+!}
+call: set_next_election_time
+title: Snap Election
+subtitle: Call a snap election.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have called for new elections, set for [+ {!
+return (Q['next_election_month'] || 0);
+!} +] [+ {!
+return (Q['next_election_year'] || 0);
+!} +].
+
+@ministry_affairs
+choose-if: (finance_minister_party == "SPD")
+unavailable-subtitle: We don't have the Finance Ministry.
+go-to: fiscal_policy
+title: Finance Affairs
+subtitle: Open the ministry
+

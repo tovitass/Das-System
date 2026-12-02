@@ -1,0 +1,13 @@
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2018"; }); }
+Q.economic_growth -= 4;
+!}
+tags: event
+view-if: (year = 2018 and month = 1)
+priority: 2
+max-visits: 1
+count-visits-max: 1
+title: 2018
+subtitle: Happy new year!
+
+A new year begins with Germany’s political parties assessing the election result and the shape of the next government. Debates over jobs, social security, climate action, public investment, and democratic renewal put pressure on every party to turn campaign promises into policy. The SPD must decide how best to advance its priorities in a changing Bundestag.

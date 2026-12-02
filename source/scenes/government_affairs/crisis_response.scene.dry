@@ -1,0 +1,51 @@
+new-page: true
+is-card: true
+tags: crisis_deck
+card-image: img/Coalition Negotiations.jpg
+on-arrival: {!
+var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
+Q.month_actions = (Number(Q.month_actions) || 0) + 1;
+var resolved = Q.crisis_responses || (Q.crisis_responses = {});
+var active = Array.isArray(Q.active_crises) ? Q.active_crises : [];
+var dedicated = ['2020_brexit', 'ukraine_invasion', 'gaza_war', '2017_trump_takes_office'];
+var crisis = active.find(function(item) { return item && dedicated.indexOf(item.id) === -1 && item.id !== 'covid19' && Number(item.expiresAt) >= now && !resolved[item.id]; });
+Q.current_crisis_response = crisis ? crisis.id : null;
+!}
+choose-if: {!
+var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
+var resolved = Q.crisis_responses || {};
+var dedicated = ['2020_brexit', 'ukraine_invasion', 'gaza_war', '2017_trump_takes_office'];
+return Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.spd_in_government) === 1 && (Array.isArray(Q.active_crises) ? Q.active_crises : []).some(function(item) { return item && dedicated.indexOf(item.id) === -1 && item.id !== 'covid19' && Number(item.expiresAt) >= now && !resolved[item.id]; });
+!}
+unavailable-subtitle: No active crisis requires a general government response.
+title: Crisis response
+
+= Respond to [+ {! var crisis = (Q.active_crises || []).find(function(item) { return item && item.id === Q.current_crisis_response; }); return crisis ? crisis.title : 'the crisis'; !} +]
+
+The crisis is shaping public debate. The government must explain its response, protect people affected by the situation, and maintain confidence in democratic institutions.
+
+- @.crisis_response.protect: Protect households and affected communities
+- @.crisis_response.explain: Explain the government’s position clearly
+- @.crisis_response.coordinate: Coordinate with European partners
+- @easy_discard
+
+@protect
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 0) + 3); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 0) - 1); Q.crisis_responses[Q.current_crisis_response] = 1; !}
+title: Protect households and affected communities
+subtitle: -1 Budget; raises public trust
+
+Direct support helps people manage the immediate effects, while using funds needed for other priorities.
+
+@explain
+on-arrival: {! Q.government_trust = Math.min(100, (Number(Q.government_trust) || 0) + 2); Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 0) - 2); Q.crisis_responses[Q.current_crisis_response] = 1; !}
+title: Explain the government’s position clearly
+subtitle: Builds trust and reduces polarization
+
+Set out the evidence, acknowledge uncertainty, and explain the reasons behind the government’s decisions.
+
+@coordinate
+on-arrival: {! Q.government_trust = Math.min(100, (Number(Q.government_trust) || 0) + 2); Q.spd_european_cooperation = (Number(Q.spd_european_cooperation) || 0) + 1; Q.crisis_responses[Q.current_crisis_response] = 1; !}
+title: Coordinate with European partners
+subtitle: Builds trust and cooperation
+
+Work with European partners on a shared response and communicate the agreed steps to the public.

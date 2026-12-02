@@ -1,0 +1,60 @@
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: (ideology_timer =0)
+on-arrival: month_actions = month_actions + 1; old_ideology = ideology; ideology_timer = 18
+max-visits: 3
+count-visits-max: 3
+card-image: img/Inernal party politics.jpg
+title: Internal Party Politics
+
+= Internal Party Politics
+
+Set a clear social-democratic direction for a changing economy: secure work, strong public services, equal opportunity, and a livable climate.
+
+- @.ideology.class_struggle: Prioritize workers’ rights, public investment, and a strong welfare state
+- @.ideology.pragmatist: Put economic credibility, moderate voters, and coalition-building first
+- @.ideology.reform: Modernise the economy and widen social opportunity through progressive reform
+- @easy_discard: Set this issue aside for now
+
+@pragmatist
+on-arrival: changed = 1 if ideology  and  ideology != "pragmatist"
+go-to: .ideology.changed if (changed =1)
+on-departure: {!
+Q['ideology'] = "pragmatist";
+Q['pragmatists_strength'] = (Q['pragmatists_strength'] || 0) + 10;
+Q['pragmatists_dissent'] = (Q['pragmatists_dissent'] || 0) - 10;
+Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) - 5;
+Q['reformists_dissent'] = (Q['reformists_dissent'] || 0) - 5;
+if (Q.modern_scenario === 1 && window.partySystem) { window.partySystem.adjustRelation(Q, 'spd', 'cdu', 5); window.partySystem.adjustRelation(Q, 'spd', 'csu', 5); window.partySystem.adjustRelation(Q, 'spd', 'fdp', 5); }
+!}
+
+This choice shifts the party toward economic credibility, moderate voters, and practical cooperation with governing partners.
+
+@changed
+on-arrival: demsocs_dissent = demsocs_dissent + 5; pragmatists_dissent = pragmatists_dissent + 5; reformists_dissent = reformists_dissent + 5
+
+Changing direction has unsettled members across the party’s currents. Each faction will need to be brought along.
+
+@class_struggle
+on-arrival: changed = 1 if ideology  and  ideology != "demsoc"
+go-to: .ideology.changed if (changed =1)
+on-departure: {!
+Q['ideology'] = "demsoc";
+Q['demsocs_strength'] = (Q['demsocs_strength'] || 0) + 10;
+Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) - 5;
+Q['z_relation'] = (Q['z_relation'] || 0) - 3;
+Q['fdp_relation'] = (Q['fdp_relation'] || 0) - 5;
+Q['nationalization_support'] = (Q['nationalization_support'] || 0) + 1;
+Q['die_linke_relation'] = (Q['die_linke_relation'] || 0) + 3;
+if (Q.modern_scenario === 1 && window.partySystem) window.partySystem.adjustRelation(Q, 'spd', 'die_linke', 5);
+!}
+
+This choice shifts the party toward worker power, public investment, and a stronger welfare state.
+
+@reform
+on-arrival: changed = 1 if ideology  and  ideology != "reformists"
+go-to: .ideology.changed if (changed =1)
+on-departure: ideology = "reformists"; reformists_strength = reformists_strength + 10; democratization = democratization + 1; reformists_dissent = reformists_dissent - 5; z_relation = z_relation + 5; fdp_relation = fdp_relation + 5; die_linke_relation = die_linke_relation - 8; moderate_plan_support = moderate_plan_support + 1
+
+This choice shifts the party toward a modern, progressive centre-left that pairs economic change with equal opportunity and democratic cooperation.

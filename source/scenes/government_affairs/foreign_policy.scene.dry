@@ -1,0 +1,55 @@
+new-page: true
+on-arrival: month_actions = month_actions + 1; foreign_policy_timer = foreign_policy_timer + 6
+view-if: (modern_scenario = 1 and not historical_mode and spd_in_government = 1 and foreign_minister_party = "SPD" and foreign_policy_timer <= 0)
+tags: govt_affairs cabinet
+is-card: true
+card-image: img/Ministry of Foreign Affairs.jpg
+title: Foreign Policy
+
+= Foreign Policy
+
+Set priorities for diplomacy, European cooperation, collective security, and human rights.
+
+- @.foreign_policy.europe: Deepen European cooperation
+- @.foreign_policy.security: Strengthen European security cooperation
+- @.foreign_policy.rights: Put human rights at the center of diplomacy
+- @.foreign_policy.trade: Prioritize fair trade and international investment
+- @root: Keep the current foreign policy
+- @easy_discard: Set this issue aside for now
+- @cancel_advisor_action: Cancel
+
+@europe
+on-arrival: {!
+Q.eu = Math.min(5, (Number(Q.eu) || 0) + 1); Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.2; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 0) + 1);
+!}
+title: Deepen European cooperation
+subtitle: Build common institutions and closer partnerships across Europe.
+
+We have made deeper European cooperation a foreign policy priority.
+
+@security
+on-arrival: {!
+Q.interior_police_loyalty = Math.min(100, (Number(Q.interior_police_loyalty) || 0) + 2); Q.government_trust = Math.min(100, (Number(Q.government_trust) || 0) + 1);
+!}
+title: Strengthen European security cooperation
+subtitle: Work with democratic partners to improve shared security.
+
+We have prioritized cooperation with democratic partners on European security.
+
+@rights
+on-arrival: {!
+Q.human_rights = (Number(Q.human_rights) || 0) + 1; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 0) + 1);
+!}
+title: Put human rights at the center of diplomacy
+subtitle: Make democratic rights a clear priority in Germany’s foreign policy.
+
+We have placed human rights and democratic values at the center of our diplomacy.
+
+@trade
+on-arrival: {!
+Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.3; Q.inflation = (Number(Q.inflation) || 0) + 0.1;
+!}
+title: Prioritize fair trade and international investment
+subtitle: Support open markets while pursuing fair conditions for workers.
+
+We have emphasized fair trade and international investment.

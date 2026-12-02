@@ -1,0 +1,6 @@
+on-arrival: foreign_minister_party = "CDU/CSU"; foreign_minister = "CDU/CSU Minister"
+title: CDU/CSU minister appointed
+
+CDU/CSU will hold Foreign Affairs.
+
+- @modern_cabinet_formation: Return to cabinet formation

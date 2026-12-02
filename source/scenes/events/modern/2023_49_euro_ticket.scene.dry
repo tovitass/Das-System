@@ -1,0 +1,38 @@
+new-page: true
+tags: event
+priority: 3
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2023 and month = 5)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2023_49_euro_ticket"; });
+!}
+title: The €49 Ticket
+subtitle: May 2023 — the Deutschlandticket begins nationwide service
+
+The nationwide Deutschlandticket launches on May 1, allowing travel on local and regional public transport for €49 a month. It offers simpler, cheaper travel for many passengers, while federal and state governments must settle how to fund the service over time.
+
+- @.2023_49_euro_ticket.protect_affordable_ticket: Keep the ticket affordable and secure long-term public funding.
+- @.2023_49_euro_ticket.targeted_support: Focus discounts on low-income riders and improve local service.
+- @.2023_49_euro_ticket.raise_price: Raise the price to limit the public subsidy.
+
+@protect_affordable_ticket
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 4); window.partySystem.adjustRelation(Q, 'spd', 'fdp', -3); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 1; Q.economic_growth += 0.1; !}
+subtitle: -1 Budget.
+title: Keep it within reach
+
+The SPD backs a predictable, affordable ticket and reliable funding for operators. Lower transport costs support household budgets and mobility, though subsidies require public money.
+
+@targeted_support
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 2); window.partySystem.adjustRelation(Q, 'spd', 'cdu', 2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 0.5; !}
+subtitle: -0.5 Budget.
+title: Target support where it is needed
+
+The SPD preserves reduced fares for people on low incomes and directs investment toward dependable local services. The design costs less than a universal subsidy but is more complex to administer.
+
+@raise_price
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'fdp', 3); window.partySystem.adjustRelation(Q, 'spd', 'greens', -4); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) - 2; Q.budget = (Number(Q.budget) || 0) + 0.5; !}
+title: Reduce the subsidy
+subtitle: +0.5 Budget. A higher fare eases pressure on public finances.
+
+The SPD supports a higher fare to limit the cost to governments. This eases pressure on public budgets but makes the ticket less affordable and risks weakening ridership.

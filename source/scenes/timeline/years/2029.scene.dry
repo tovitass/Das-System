@@ -1,0 +1,12 @@
+tags: event
+priority: 2
+max-visits: 1
+count-visits-max: 1
+view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2029 and month = 1)
+on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2029"; });
+!}
+title: 2029 — Federal Election Year
+subtitle: The government faces the voters
+
+A federal election is due this year. The SPD must defend its record, present a credible programme for the next term, and decide how to respond to a fragmented political landscape. Coalition choices will shape both the campaign and the government that follows.

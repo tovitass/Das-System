@@ -1,0 +1,61 @@
+face-image: img/portraits/Manja Schüle.png
+card-image: img/portraits/Manja Schüle.png
+is-pinned-card: true
+tags: advisor demsocs
+view-if: (manja_schuele_advisor =1)
+new-page: true
+title: Manja Schüle
+
+= Manja Schüle
+
+Manja Schüle advises on Schools, universities, research, and innovation.
+
+
+- @.manja_schuele.structure_
+- @.manja_schuele.curriculum_
+- @.manja_schuele.ministry_affairs: Education and Research Affairs
+- @root: Return to main
+
+@campaign_pacifism
+choose-if: (advisor_action_timer =0)
+on-arrival: advisor_action_timer = 6
+go-to: .rally.pacifism
+title: Rally for pacifism.
+subtitle: Campaign for internationalism and against militarism.
+unavailable-subtitle: Requirements for this action have not been met.
+
+@curriculum_
+choose-if: (((((advisor_action_timer =0)  and  ((spd_in_government ) != 0))  and  (chancellor_party == "SPD"))  and  ((spd_prussia ) != 0))  and  (curriculum_timer =0))
+on-arrival: advisor_action_timer = 6; last_advisor_action = 1
+go-to: .education_science.curriculum
+title: Change the educational curriculum.
+unavailable-subtitle: Requirements for this action have not been met.
+
+The SPD is not currently in government. 
+
+The SPD must control the chancellorship. 
+
+The SPD must control the federal-state government. 
+
+It is too early to change the curriculum again.
+
+@structure_
+choose-if: ((((advisor_action_timer =0)  and  ((spd_in_government ) != 0))  and  (chancellor_party == "SPD"))  and  ((spd_prussia ) != 0))
+on-arrival: advisor_action_timer = 6; last_advisor_action = 1
+go-to: .education_science.structure
+title: Change the structure and funding of education.
+unavailable-subtitle: Requirements for this action have not been met.
+
+The SPD is not currently in government. 
+
+The SPD must control the chancellorship. 
+
+The SPD must control the federal-state government.
+
+@ministry_affairs
+choose-if: (education_minister_party == "SPD")
+unavailable-subtitle: We don't have the Education and Research Ministry.
+go-to: education_science
+title: Education and Research Affairs
+subtitle: Open the ministry
+

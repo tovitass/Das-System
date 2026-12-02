@@ -1,0 +1,80 @@
+face-image: img/portraits/Rolf_Mützenich.png
+card-image: img/portraits/Rolf_Mützenich.png
+is-pinned-card: true
+tags: advisor demsocs
+view-if: (rolf_metzenich_advisor =1)
+new-page: true
+title: Rolf Mützenich
+
+= Rolf Mützenich
+
+Rolf Mützenich advises on Foreign policy, diplomacy, and international cooperation.
+
+
+- @.rolf_metzenich.building_the_left
+- @.rolf_metzenich.die_linke_cooperation
+- @.rolf_metzenich.against_toleration
+- @.rolf_metzenich.ministry_affairs: Foreign Affairs
+- @root: Return to main
+
+@against_toleration
+view-if: (not ((constructive_vonc ) != 0))
+choose-if: ((advisor_action_timer  == 0)  and  ((spd_toleration ) != 0))
+on-arrival: {!
+Q['advisor_action_timer'] = 6;
+ if (((Q['next_election_time'] || 0) > ((Q['time'] || 0) + 3)) ) { Q['next_election_time'] = ((Q['time'] || 0) + 3); } 
+ if (((Q['next_election_time'] || 0) >= ((Q['time'] || 0) + 3)) ) { Q['next_election_month'] = ((Q['month'] || 0) + 3); } 
+ if (((Q['next_election_time'] || 0) >= ((Q['time'] || 0) + 3)) ) { Q['next_election_year'] = (Q['year'] || 0); } 
+ if (((Q['next_election_month'] || 0) > 12) ) { Q['next_election_year'] = (Q['next_election_year'] || 0) + 1; } 
+ if (((Q['next_election_month'] || 0) > 12) ) { Q['next_election_month'] = (Q['next_election_month'] || 0) - 12; } 
+Q['spd_toleration'] = 0;
+Q['demsocs_strength'] = (Q['demsocs_strength'] || 0) + 8;
+Q['pro_republic'] = (Q['pro_republic'] || 0) - 4;
+Q['national_spd'] = (Q['national_spd'] || 0) - 3;
+Q['rural_spd'] = (Q['rural_spd'] || 0) - 3;
+Q['national_spd'] = (Q['national_spd'] || 0) - 3;
+Q['national_spd'] = (Q['national_spd'] || 0) - 3;
+Q['reformists_dissent'] = (Q['reformists_dissent'] || 0) + 8;
+if (Q.modern_scenario === 1 && !Q.historical_mode) { window.electionSystem.scheduleEarlyElection(Q, 3); window.electionSystem.installCaretaker(Q); }
+!}
+title: Against toleration
+subtitle: Break our current toleration arrangement, and bring down the government via a no-confidence vote.
+unavailable-subtitle: Requirements for this action have not been met.
+
+ 
+
+The SPD is not currently in toleration.
+
+We have grown tired of the burdens of toleration, and have called a vote of no confidence in the current minority government.
+
+New elections have been set for [+ {!
+return (Q['next_election_month'] || 0);
+!} +] [+ {!
+return (Q['next_election_year'] || 0);
+!} +].
+
+@building_the_left
+choose-if: (advisor_action_timer =0)
+on-arrival: advisor_action_timer = 6; demsocs_strength = demsocs_strength + 6; demsocs_dissent = demsocs_dissent - 8; reformists_dissent = reformists_dissent + 2
+title: Building the Left
+subtitle: Push the SPD to the left.
+unavailable-subtitle: Requirements for this action have not been met.
+
+We have increased the DemSocs’ influence in the SPD.
+
+@die_linke_cooperation
+choose-if: (advisor_action_timer =0)
+on-arrival: advisor_action_timer = 6; demsocs_strength = demsocs_strength + 5; die_linke_relation = die_linke_relation + (4 * (1 - dissent)); reformists_dissent = reformists_dissent + 2; communist_coalition = communist_coalition + 1 if (die_linke_cooperation_seen  <= 1); die_linke_cooperation_seen = die_linke_cooperation_seen + 1
+title: Cooperation with the Die Linke
+subtitle: Push the party to be more friendly towards the Die Linke.
+unavailable-subtitle: Requirements for this action have not been met.
+
+Through his work, Rolf Mützenich has defended individual Die Linke members; this should make some connections possible.
+
+@ministry_affairs
+choose-if: (foreign_minister_party == "SPD")
+unavailable-subtitle: We don't have the Foreign Ministry.
+go-to: foreign_policy
+title: Foreign Affairs
+subtitle: Open the ministry
+
