@@ -1,4 +1,5 @@
 (function() {
+  // Diese Datei verkabelt Spielablauf und UI, das Rückgrat ohne Glamourbudget.
   var game;
   var ui;
 
@@ -133,8 +134,7 @@
   var main = function(dendryUI) {
     ui = dendryUI;
     game = ui.game;
-    // At high coalition dissent, make Coalition Negotiations the next
-    // Government Affairs draw whenever the card is available.
+    // Bei viel Koalitionszoff zieht die nächste Regierungsrunde bevorzugt Koalitionsverhandlungen.
     var engine = ui.dendryEngine;
     var previousOnAchieve = window.onAchieve;
     window.onAchieve = function(achievementName) {
@@ -152,8 +152,7 @@
       var state = this.state;
       var qualities = state && state.qualities;
       var queue = qualities && qualities.pending_event_queue;
-      // Event completion normally goes through root back to main. Send it back
-      // to the chooser while this month's already-triggered queue has entries.
+      // Nach einem Event geht es direkt zum nächsten Eintrag, damit die Monatsqueue nicht liegen bleibt.
       if (qualities && qualities.draining_event_queue && Array.isArray(queue) && queue.length &&
           (id === 'root' || id === 'main' || id === 'main.main_easy')) {
         id = 'post_event.events_choice';
@@ -162,8 +161,7 @@
           (id === 'main' || id === 'main.main_easy')) {
         qualities.draining_event_queue = 0;
       }
-      // Mark a queued event before its Dendry on-arrival action removes itself
-      // from the queue.
+      // Das Event wird vorgemerkt, bevor sein Ankunftscode es aus der Queue nimmt.
       if (Array.isArray(queue) && queue.indexOf(id) !== -1) {
         qualities.draining_event_queue = 1;
       }
@@ -288,8 +286,7 @@
       if (coalitionReady) {
         return { id: 'coalition_affairs', title: coalitionScene.title, canChoose: true };
       }
-      // Severe dissent in any SPD faction takes priority on the next
-      // Party Affairs draw, while the scene's timer enforces its cooldown.
+      // Heftiger Fraktionszoff bekommt Vorrang, während der Szenentimer den Cooldown regelt.
       var partyDisunityScene = this.game.scenes.party_disunity;
       var partyDisunityReady = deckId === 'main.party' &&
         qualities.modern_scenario === 1 && !qualities.historical_mode &&
@@ -308,9 +305,7 @@
     soundEffectsVolume = readVolumeSetting('das_system_sound_effects_volume', 0.5);
     bindMusicAudio(ui);
 
-    // Loading a save calls setBg with the saved state background after the
-    // page callback. Older saves often have no background, so supply the
-    // current UI theme at the final point where that empty value is applied.
+    // Alte Spielstände haben oft keinen Hintergrund, daher liefert das aktuelle Theme den Fallback.
     var originalSetBg = ui.setBg;
     ui.setBg = function(background) {
       if ((background === null || background === undefined || background === '' || background === 'null') && crisisBackgroundScene) {
@@ -441,6 +436,7 @@
     var mobileGameMedia = window.matchMedia ? window.matchMedia('(max-width: 560px)') : null;
 
     function setMobilePanelView(view) {
+    // Diese Umschaltung gibt auf kleinen Screens entweder dem Spiel oder den Statuswerten den Platz.
       mobilePanelView = view === true ? 'play' : view === false ? 'status' : view;
       mobileGameView = mobilePanelView === 'play';
       document.body.classList.toggle('mobile-game-view', mobileGameView);
@@ -582,7 +578,7 @@
     });
     updateSceneClasses();
 
-    // Add your custom code here.
+    // Hier können individuelle Spielaktionen ergänzt werden.
   };
 
   var crisisAudioSnapshot = null;
@@ -602,6 +598,7 @@
   };
 
   function readVolumeSetting(key, fallback) {
+    // Lautstärkewerte aus dem lokalen Speicher bekommen hier einen sicheren Fallback.
     try {
       var storedValue = localStorage.getItem(key);
       if (storedValue === null || storedValue.trim() === '') return fallback;
@@ -734,6 +731,7 @@
   };
 
   function fadeAudio(audio, from, to, duration, done) {
+    // Der Fade macht den Trackwechsel smooth statt akustisch mit der Tür zu knallen.
     if (!audio) { if (done) done(); return; }
     if (crisisAudioFadeTimer) cancelAnimationFrame(crisisAudioFadeTimer);
     var started = Date.now();
@@ -876,7 +874,7 @@
 
   var TITLE = "Social Democracy: An Alternate History" + '_' + "Autumn Chen";
 
-  // The url is a link to game.json
+  // Dieser Link öffnet die Spieldaten als JSON.
   window.loadMod = function(url) {
       ui.loadGame(url);
   };
@@ -993,13 +991,12 @@
     var themeBackground = activeUI.dark_mode
       ? 'img/backround_dark.jpg'
       : 'img/backround_bright.jpg';
-    // Keep the event's cinematic backdrop while its scene is active, even
-    // when the player changes the interface color theme.
+    // Der Krisenhintergrund bleibt auch beim Wechsel des Farbthemes aktiv.
     if (crisisBackgroundScene) return;
     activeUI.setBg(stateBackground || themeBackground);
   }
 
-  // Populates the checkboxes in the options view
+  // Diese Funktion füllt die Kontrollkästchen der Optionen.
   window.populateOptions = function() {
     var disable_bg = window.dendryUI.disable_bg;
     var animate = window.dendryUI.animate;
@@ -1055,7 +1052,7 @@
     $('#sound_effects_volume_value').text(Math.round(soundEffectsVolume * 100) + '%');
   };
 
-  // This function allows you to modify the text before it's displayed.
+  // Diese Funktion passt Text an, bevor er auf dem Bildschirm landet.
   window.displayText = function(text) {
       var value = String(text);
       if (/<\/?(?:svg|table|thead|tbody|tr|th|td|div|span|br|input|select|option|rect|text|g|circle|line|path|polyline|polygon)\b/i.test(value)) {
@@ -1107,18 +1104,16 @@
       return window.partySystem ? window.partySystem.colorizeText(value) : value;
   };
 
-  // This function allows you to do something in response to signals.
+  // Diese Funktion reagiert auf Signale des Spiels.
   window.handleSignal = function(signal, event, scene_id) {
   };
   
-  // This function runs on a new page. Right now, this auto-saves.
+  // Bei jeder neuen Seite wird hier automatisch gespeichert.
   window.onNewPage = function() {
     var engine = window.dendryUI.dendryEngine;
     var state = engine.state;
     var scene = state.sceneId;
-    // Save loads can restore a scene without restoring the UI's theme backdrop.
-    // Reapply it on every page change; the helper preserves crisis artwork and
-    // selects the correct light or dark background.
+    // Ein geladener Spielstand kann das Theme verlieren, deshalb setzt dieser Hook den passenden Hintergrund erneut.
     applyThemeBackground();
     if (scene === 'post_event' && state.qualities && window.electionSystem &&
         state.qualities.modern_scenario === 1 && !state.qualities.historical_mode) {
@@ -1130,8 +1125,7 @@
       var queuedEventIndex = queue.indexOf(scene);
       if (queuedEventIndex !== -1) {
         queue.splice(queuedEventIndex, 1);
-        // Once the player has chosen an event, keep draining the other events
-        // captured for this month after that event's choices are resolved.
+        // Nach der Eventwahl werden die übrigen Events dieses Monats weiter abgearbeitet.
         qualities.draining_event_queue = 1;
       }
     }
@@ -1143,9 +1137,7 @@
       restoreCrisisBackground();
       if (crisisAudioSnapshot) stopCrisisAudio();
     }
-    // Resolve every event saved at this monthly checkpoint before normal play.
-    // Reopening the #event chooser can lose cards after the first card has
-    // been played, so advance directly through the stored scene IDs.
+    // Alle Events dieses Monats laufen vor dem normalen Spielzug durch ihre gespeicherten Szenen-IDs.
     var isMainScene = scene === 'main' || scene === 'main.main_easy';
     var isEventChooser = scene === 'post_event.events_choice';
     if ((isMainScene || (isEventChooser && qualities.draining_event_queue)) && Array.isArray(queue) && queue.length) {
@@ -1155,14 +1147,13 @@
           engine.goToScene(nextQueuedEvent);
           return;
         }
-        // Drop stale IDs safely so they cannot block the rest of the queue.
+        // Veraltete IDs fliegen raus, damit die Queue nicht im Stau steht.
         queue.shift();
       }
     }
     if (isEventChooser && (!Array.isArray(queue) || !queue.length)) {
       if (state.qualities) state.qualities.draining_event_queue = 0;
-      // Older saves can reopen the chooser after its queue has already been
-      // consumed. Escape the empty chooser instead of showing only Root.
+      // Alte Spielstände verlassen einen leeren Eventauswahlbildschirm direkt.
       engine.goToScene(root);
       return;
     }
@@ -1175,6 +1166,7 @@
   };
 
   function coalitionSeatShare(result, partyIds) {
+    // Hier wird geprüft, ob eine Koalition die Sitzmehrheit knackt.
     var seats = result && result.seats || {};
     var coalitionSeats = partyIds.reduce(function(total, id) { return total + (Number(seats[id]) || 0); }, 0);
     var total = Number(result && result.seatTotal) || 0;
@@ -1229,6 +1221,7 @@
   }
 
   function updateModernCabinet(qualities, coalition, result, spdChoices) {
+    // Diese Funktion verteilt Ministerien nach Koalitionsdeal und Mehrheitslage.
     if (coalition.parts.indexOf('spd') !== -1 && coalition.parts.indexOf('fdp') !== -1) {
       qualities.demsocs_dissent = (Number(qualities.demsocs_dissent) || 0) + 20;
     }
@@ -1266,6 +1259,7 @@
   }
 
   function renderModernElectionControls(gameState, content, preserveChart) {
+    // Das Election-Panel bündelt Umfrage, Sitzverteilung und Koalitionsoptionen.
     if (!gameState || gameState.sceneId !== 'modern_federal_election' || !content) return;
     var old = document.getElementById('modern-election-controls');
     if (old) old.remove();
@@ -1312,7 +1306,7 @@
       { id:'bourgeoisie', name:'Bourgeoisie Coalition', parts:['fdp','cdu','csu','afd'], spd:false, chancellor:'Friedrich Merz', chancellorParty:'CDU' }
     ];
     var afdPolling = Number(result.shares && result.shares.afd) || 0;
-    // Reuse vanilla's urgency threshold (3); in the modern scenario, each 5 AfD polling points add one level.
+    // Die Dringlichkeit steigt wie im Basisspiel und reagiert modern je fünf AfD-Umfragepunkte um eine Stufe.
     var bswEntersParliament = (result.eligible || []).indexOf('bsw') !== -1 && (Number(result.shares && result.shares.bsw) || 0) >= (Number(result.threshold) || 5);
     var leftRightVoteShare = afdPolling + (Number(result.shares && result.shares.bsw) || 0);
     if (bswEntersParliament && leftRightVoteShare > 50) {
@@ -1863,6 +1857,7 @@
   }
 
   window.updateSidebar = function() {
+    // Die Sidebar rendert Werte passend zur aktiven Status-Tab.
       var pollDisclosureState = window.pollDisclosureState || (window.pollDisclosureState = {});
       $('#qualities details.polls-collapsible').each(function() {
           var summary = this.querySelector('summary');
@@ -1874,8 +1869,7 @@
       if (gameState.sceneId === 'modern_federal_election' && gameState.qualities &&
           (!gameState.qualities.modern_election_result || !gameState.qualities.modern_election_result.seats) &&
           dendryUI.game.scenes.modern_federal_election && window.electionSystem) {
-          // Older saves can restore this scene without its derived election result.
-          // Re-run the scene setup so its parliament and coalition controls can render.
+          // Bei alten Spielständen wird das abgeleitete Wahlergebnis samt Parlamentsansicht neu aufgebaut.
           dendryUI.dendryEngine._runActions(dendryUI.game.scenes.modern_federal_election.onArrival);
       }
       var eventPanel = document.getElementById('event_qualities');
@@ -1939,8 +1933,7 @@
           $('#qualities').html(window.partySystem.renderEconomy(gameState.qualities));
           return;
       }
-      // Some builds contain no status scenes. Keep rendering the main
-      // scene and its choices when the optional sidebar data is absent.
+      // Ohne optionale Statusszenen bleibt die Hauptszene samt Auswahlbuttons sichtbar.
       if (!scene) {
           return;
       }
@@ -1991,6 +1984,7 @@
   };
 
   window.changeTab = function(newTab, tabId) {
+      // Dieser Tabwechsel hält Button-State, Ansicht und Mobile-Layout synchron.
       if (tabId == 'poll_tab' && dendryUI.dendryEngine.state.qualities.historical_mode) {
           window.alert('Polls are not available in historical mode.');
           return;
@@ -1998,7 +1992,7 @@
       var tabButton = document.getElementById(tabId);
       var tabButtons = document.getElementsByClassName('tab_button');
       
-      // Fixed: Scoped 'i' variable to avoid leaking into global window scope
+      // Die Schleifenvariable bleibt lokal und leakt nicht ins globale Fenster.
       for (var i = 0; i < tabButtons.length; i++) {
         tabButtons[i].className = tabButtons[i].className.replace(' active', '');
       }
@@ -2065,12 +2059,7 @@
       }
   };
 
-  /*
-   * quality - a number between max and min
-   * qualityName - the name of the quality
-   * max and min - numbers
-   * colors - if true/1, will use color scheme (green to yellow to red)
-   */
+  // Dieser Balken setzt einen Spielwert ins Verhältnis und färbt ihn auf Wunsch ein.
   window.generateBar = function(quality, qualityName, max, min, colors) {
       var bar = document.createElement('div');
       bar.className = 'bar';

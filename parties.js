@@ -1,11 +1,11 @@
 (function (window) {
   "use strict";
 
-  // Party IDs are stable game keys. Names, colors, and future party paths live
-  // here so scenes do not need to invent their own labels.
+  // Hier wohnen Parteien, Faktionen und Beziehungen, damit Szenen keine Labels improvisieren.
   var detailsExpanded = true;
 
   var parties = {
+    //die EIGENTLICHEN Sozial Demokraten
     die_linke: {
       name: "Die Linke",
       shortName: "Linke",
@@ -14,6 +14,7 @@
       pollingSensitivity: { growth: 0.025, inflation: 0.035, unemployment: 0.075, governmentTrust: 0.055, polarization: 0.055 },
       aliases: ["Die Linke", "Linke", "Socialist", "Socialists"]
     },
+    // Die Zecken!
     greens: {
       name: "Greens",
       fullName: "Alliance 90/The Greens",
@@ -22,6 +23,7 @@
       pollingSensitivity: { growth: 0.045, inflation: -0.035, unemployment: -0.035, governmentTrust: 0.055, polarization: -0.04 },
       aliases: ["Greens", "Green Party", "Bündnis 90/Die Grünen", "left-liberal Greens", "Die Grünen", "Social-Liberal"]
     },
+    // Die Sozialfaschisten lololol
     spd: {
       name: "SPD",
       fullName: "Social Democratic Party of Germany",
@@ -30,6 +32,7 @@
       pollingSensitivity: { growth: 0.055, inflation: -0.075, unemployment: -0.08, governmentTrust: 0.075, polarization: -0.025 },
       aliases: ["SPD", "Social Democrats"]
     },
+    // Das F in FDP steht für die fünf-prozent hürde hahahah
     fdp: {
       name: "FDP",
       fullName: "Free Democratic Party",
@@ -38,6 +41,7 @@
       pollingSensitivity: { growth: 0.075, inflation: -0.065, unemployment: -0.045, governmentTrust: 0.045, polarization: -0.025 },
       aliases: ["FDP", "Market-Liberal", "Market-Liberals"]
     },
+    // Selbst ich bin christlicher als die LMAO
     cdu: {
       name: "CDU",
       fullName: "Christian Democratic Union of Germany",
@@ -47,6 +51,7 @@
       pollingSensitivity: { growth: 0.055, inflation: -0.065, unemployment: -0.055, governmentTrust: 0.065, polarization: -0.035 },
       aliases: ["CDU", "CDU/CSU", "Union", "Conservative", "Conservatives"]
     },
+    // Hubert Aiwangers größter Feind:
     csu: {
       name: "CSU",
       fullName: "Christian Social Union in Bavaria",
@@ -56,6 +61,7 @@
       pollingSensitivity: { growth: 0.055, inflation: -0.065, unemployment: -0.055, governmentTrust: 0.065, polarization: -0.035 },
       aliases: ["CSU"]
     },
+    // Die einzige partei, die dir nicht das schnitzel wegnhemen wird.  
     afd: {
       name: "AfD",
       fullName: "Alternative for Germany",
@@ -72,8 +78,8 @@
       aliases: ["Other parties"]
     },
 
-    // Dormant entries are available to future events, but are not in the
-    // starting roster until their formation is implemented.
+    // Ruhende Parteien warten auf passende Events und bleiben bis dahin vom Startaufgebot weg.
+    // Larp larp DDR Partei LOLOL
     bsw: {
       name: "BSW",
       fullName: "Bündnis Sahra Wagenknecht",
@@ -82,7 +88,7 @@
       eligibleFrom: "2023-07",
       aliases: ["BSW", "Bündnis Sahra Wagenknecht", "Conservative Leftists"]
     },
-
+    // ALLE-HEIL-SÖDER Partei
     bvp: {
       name: "BVP",
       fullName: "Bavarian successor party",
@@ -90,6 +96,7 @@
       status: "dormant",
       aliases: ["BVP", "Bavarians"]
     },
+    // fun fact: In einem Alt-Hist Scenario (r/2064 MENTIONED ) in dem ich Lore für DE schreibe, Verschmelzen die CDU und CSU zu einer neuen Partei namens UCD. Ich habe den namen hiervür recyclet.  
     ucd: {
       name: "UCD",
       fullName: "Union Christlicher Democraten",
@@ -99,7 +106,7 @@
     }
   };
 
-  // The SPD uses three faction tracks across scenes and the status display.
+  // Die SPD führt drei Fraktionswerte, die Szenen und Statusanzeige gemeinsam nutzen.
   var spdFactions = [
     { id: "demsocs", name: "Democratic Socialists", strengthKey: "demsocs_strength", dissentKey: "demsocs_dissent", color: "#e3000f" },
     { id: "reformists", name: "Reformers", strengthKey: "reformists_strength", dissentKey: "reformists_dissent", color: "#a34a72" },
@@ -172,8 +179,7 @@
     "die_linke", "greens", "spd", "fdp", "cdu", "csu", "afd", "other"
   ];
 
-  // Future formations are declared here for later event work. No transition
-  // runs automatically in the current game.
+  // Künftige Parteiformationen sind vorbereitet, lösen aber noch keinen Auto-Übergang aus.
   var plannedTransitions = {
     bsw_split: {
       status: "todo",
@@ -222,8 +228,7 @@
   var aliases = [];
   Object.keys(parties).forEach(function (id) {
     parties[id].aliases.forEach(function (alias) {
-      // Political "Union" is handled case-sensitively below, so lowercase
-      // references to labor and trade unions remain ordinary text.
+      // Die politische Union wird großgeschrieben erkannt, Gewerkschaften bleiben normale Textstellen.
       if (alias === "Union") return;
       aliases.push({ id: id, alias: alias });
     });
@@ -421,8 +426,7 @@
       return type ? renderCoalitionName(text, qualities, type) : colorizeText(text);
     }
 
-    // Preset labels remain recognizable, while the member list makes the
-    // displayed name accurate for every custom or future party combination.
+    // Der Anzeigename verbindet bekannte Labels mit der tatsächlichen Koalitionsliste.
     var coalitionLabel = isGeneric ? "Coalition Government" : text;
     var renderedLabel = type ? renderCoalitionName(coalitionLabel, qualities, type) : colorizeText(coalitionLabel);
     return renderedLabel + ' <span class="government-party-list">(' + members.map(partyLabel).join(" · ") + ")</span>";
@@ -474,8 +478,7 @@
           qualities.party_relations[id].spd = value;
         }
       });
-      // At scenario start, relations between the bourgeois parties and the AfD
-      // are set together so their weighted aggregate also starts at 15.
+      // Zu Beginn teilen sich die Beziehungen der bürgerlichen Parteien zur AfD den gewichteten Startwert 15.
       ["fdp", "cdu", "csu"].forEach(function (id) {
         qualities.party_relations[id].afd = 15;
         qualities.party_relations.afd[id] = 15;
@@ -487,9 +490,7 @@
     qualities.afd_coalitions = qualities.afd_coalitions || { state: 0, national: 0 };
     if (!qualities._coalition_dissent_scaled) {
       var dissent = Number(qualities.coalition_dissent) || 0;
-      // Each positive base unit adds 20 percentage points. Poor relations with
-      // any coalition partner double the increase; good relations with all of
-      // them halve it.
+      // Jede positive Basiseinheit bringt 20 Punkte, schlechter Koalitionsfrieden verdoppelt den Zuwachs.
       Object.defineProperty(qualities, "coalition_dissent", {
         configurable: true,
         enumerable: true,
@@ -557,9 +558,7 @@
     qualities.dissent_percent = Number((qualities.dissent * 100).toFixed(2));
   }
 
-  // Firewall pressure uses six inputs: bourgeoisie ideology and AfD relations,
-  // street climate, anti-far-right urgency, AfD polling, and prior AfD coalitions.
-  // Internal parameter scores are normalized to 0-100 and are not shown directly.
+  // Die Brandmauer bündelt Ideologie, AfD-Beziehungen, Straßenklima, Gegenwehr, Umfragen und frühere Bündnisse.
   function getFirewallInputs(qualities) {
     var shares = window.electionSystem.voteShares(qualities);
     var ideology = qualities.party_rightwing || {};
@@ -801,8 +800,7 @@
     var agitation = Math.max(0, Math.min(100, Number(qualities.right_wing_agitation) || 0));
     if (agitation <= 50) return 0;
 
-    // No disruption below 50% agitation; above that, probability rises
-    // linearly to 75% at 100% agitation.
+    // Unter 50 Prozent Agitation bleibt die Demo ruhig, danach steigt die Störungsquote linear bis 75 Prozent.
     return ((agitation - 50) / 50) * 0.75;
   }
 
@@ -1296,7 +1294,7 @@
     qualities.parties = startingRoster.slice();
     ensurePolitics(qualities);
 
-    // Opening government for the modern starting scenario.
+    // Diese Werte bilden die Startregierung des modernen Szenarios.
     qualities.chancellor = "Angela Merkel";
     qualities.chancellor_party = "CDU";
     qualities.president = "F.W. Steinmeier";

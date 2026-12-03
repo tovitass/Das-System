@@ -1,4 +1,4 @@
-/* Modern polling, election results, and Bundestag seat allocation. */
+/* Hier entstehen Umfragen, Wahlergebnisse und Sitzverteilung ganz ohne Zaubertrick, sondern mit Mathe. ICH HASSE MATHE.*/
 (function (window) {
   "use strict";
 
@@ -11,12 +11,10 @@
   };
   var REGION_WEIGHTS = { west: 80.8, east: 19.2 };
   var SETTLEMENT_WEIGHTS = { urban: 82, rural: 18 };
-  // The supplied age figures describe 85.3% of the full population. Normalize
-  // the complete 16+ age set so it represents 100% of the modeled electorate.
+  // Die gelieferten Alterswerte decken 85,3 Prozent ab und werden für die modellierte Wählerschaft normiert.
   var AGE_WEIGHTS = { age_16_19: 3.9, age_20_39: 24.2, age_40_59: 26.3, age_60_79: 23.9, age_80_plus: 7 };
   var AGE_TOTAL = Object.keys(AGE_WEIGHTS).reduce(function (sum, key) { return sum + AGE_WEIGHTS[key]; }, 0);
-  // 2017 second-vote profiles supplied for the two geographic and five age
-  // groups. Urban/rural profiles are explicitly modeled estimates.
+  // Die Profile bilden Zweitstimmen nach Regionen und Altersgruppen ab, Stadt-Land-Werte sind Schätzungen.
   var REGION_PROFILES = {
     west: { union: 29, spd: 14, greens: 24, afd: 10, fdp: 9, die_linke: 7, other: 7 },
     east: { union: 20, spd: 11, greens: 14, afd: 24, fdp: 7, die_linke: 14, other: 10 }
@@ -59,7 +57,7 @@
   }
 
   function demographicSegments() {
-    // Use the product of the three independent axis shares for each of the 20 cells.
+    // Jede der 20 Gruppen erhält das Produkt ihrer unabhängigen Merkmale.
     var segments = [];
     Object.keys(REGION_WEIGHTS).forEach(function (region) {
       Object.keys(SETTLEMENT_WEIGHTS).forEach(function (settlement) {
@@ -85,7 +83,7 @@
       supportGroups.forEach(function (group) {
         ids.forEach(function (id) { qualities[group + "_" + id] = 0; });
       });
-      // Remove saved legacy cohort values so they cannot influence the new model.
+      // Alte gespeicherte Kohortenwerte fliegen raus, damit sie das neue Modell nicht kapern.
       Object.keys(qualities).forEach(function (key) {
         var prefix = LEGACY_DEMOGRAPHIC_PREFIXES.filter(function (item) { return key.indexOf(item) === 0; })[0];
         if (!prefix) return;
@@ -273,13 +271,12 @@
     });
     var demographicBaseOverall = Object.assign({}, result);
     var pollingBonuses = qualities.polling_bonuses || {};
-    // Keep saved bonus values intact, but apply only half of their stored effect.
+    // Gespeicherte Bonuswerte bleiben erhalten, wirken im neuen Modell aber nur halb so stark.
     var bonusTotal = ids.reduce(function (sum, id) {
       return sum + Math.max(0, Number(pollingBonuses[id]) || 0) * 0.5;
     }, 0);
     var donorTotal = ids.reduce(function (sum, id) {
-      // Relation gains are funded by other parties' support. Protect SPD from
-      // being treated as a donor when another party receives a polling bonus.
+      // Beziehungsgewinne kommen aus anderen Parteien, die SPD wird dabei nicht als Spenderin verbucht.
       return sum + (id === "spd" || Math.max(0, Number(pollingBonuses[id]) || 0) ? 0 : result[id]);
     }, 0);
     if (bonusTotal && donorTotal) {
@@ -292,8 +289,7 @@
         }
       });
     }
-    // Event choices change the target poll; the final result eases toward it
-    // with the same monthly transition used for all polling influences.
+    // Evententscheidungen ändern den Zielwert, die Monatskurve gleicht ihn smooth an.
     var eventPolling = qualities.event_polling_adjustments || {};
     var eventPollingNet = ids.reduce(function (sum, id) {
       return sum + (Number(eventPolling[id]) || 0);
@@ -332,8 +328,7 @@
     }
     if (!qualities.historical_mode) applyCorePollingEffects(result, qualities, ids);
     if (!qualities.historical_mode) applyLowTrustGovernmentPenalty(result, qualities, ids);
-    // The Our Enemies campaign is intended to win over voters from the
-    // parties it targets. Shift a modest share from each targeted party to SPD.
+    // Die Kampagne gegen rechte Gegner verschiebt einen kleinen Stimmenanteil der Zielparteien zur SPD.
     var targets = Array.isArray(qualities.enemy_targets) ? qualities.enemy_targets : [];
     var spdTransfer = 0;
     targets.forEach(function (id) {
@@ -353,10 +348,7 @@
       nationalPollingShift[id] = (Number(finalShares[id]) || 0) - (Number(demographicBaseOverall[id]) || 0);
     });
 
-    // Apply national polling effects to every demographic group as a common
-    // swing, preserving the relative gaps created by region, settlement, and
-    // age modifiers. This keeps every displayed axis in sync with the national
-    // result while targeted campaign effects remain concentrated in their group.
+    // Nationale Umfrageeffekte bewegen alle Gruppen gemeinsam und lassen ihre regionalen Abstände bestehen.
     var shiftScale = 1;
     qualities.demographic_groups.forEach(function (group) {
       ids.forEach(function (id) {
@@ -382,8 +374,7 @@
     });
     qualities.demographic_group_shares = demographicGroupShares;
 
-    // The regional groups are a complete partition of the electorate; derive
-    // the national topline from their adjusted values to keep the figures tied.
+    // Die Regionen teilen die Wählerschaft vollständig auf, daher ergibt sich daraus der nationale Wert.
     ids.forEach(function (id) { finalShares[id] = 0; });
     Object.keys(REGION_WEIGHTS).forEach(function (region) {
       ids.forEach(function (id) {
@@ -435,7 +426,7 @@
     return smoothed;
   }
 
-  // Store full rolls for stable saves, then apply half the 0.5 to 2.5 point noise.
+  // Volle Zufallswerte bleiben save-stabil, die sichtbare Schwankung nutzt nur die halbe Dosis.
   function applyMonthlyPollingJiggle(shares, qualities, ids) {
     var monthIndex = (Number(qualities.year) || 2017) * 12 + ((Number(qualities.month) || 1) - 1);
     if (Number(qualities.polling_jiggle_month) !== monthIndex) {
@@ -669,15 +660,13 @@
         if (!trends[id]) trends[id] = { direction: "same" };
         return;
       }
-      // Arrows follow the displayed poll value, including changes during the
-      // current month. Ignore sub-tenth noise that does not change the UI.
+      // Trendpfeile folgen dem sichtbaren Umfragewert und ignorieren UI-Rauschen unter einem Zehntelpunkt.
       var currentDisplay = Math.round((Number(current[id]) || 0) * 10);
       var previousDisplay = Math.round((Number(previous.shares[id]) || 0) * 10);
       if (currentDisplay > previousDisplay) trends[id] = { direction: "up" };
       else if (currentDisplay < previousDisplay) trends[id] = { direction: "down" };
     });
-    // Keep each direction visible until that party's displayed share changes
-    // again, including when the poll screen is reopened without a new change.
+    // Die Richtung bleibt sichtbar, bis sich der angezeigte Stimmenanteil erneut ändert.
     qualities.polling_trend_previous = { month: monthIndex, shares: current };
     return trends;
   }
@@ -725,6 +714,7 @@
   }
 
   function allocateSeats(shares, seatTotal, threshold) {
+    // Sitze folgen den Stimmen und nicht der Lautstärke, das Parlament ist keine Kommentarspalte.
     seatTotal = Math.max(1, Math.floor(Number(seatTotal) || DEFAULT_SEATS));
     threshold = threshold === undefined ? THRESHOLD : Math.max(0, Number(threshold) || 0);
     var ids = Object.keys(shares).filter(function (id) { return id !== "other"; });
@@ -912,3 +902,5 @@
     installCaretaker: installCaretaker
   };
 }(window));
+
+// wieso tuhe ich mir das an? 

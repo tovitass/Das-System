@@ -1,4 +1,4 @@
-/* Render a prepared modern seat distribution. Seat calculation belongs to elections.js. */
+/* Dieses Ding hier rendert fertige Sitzverteilungen, gerechnet wird in elections.js. */
 (function (window) {
   "use strict";
 
