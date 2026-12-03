@@ -24,6 +24,7 @@ def write_scene_source_paths():
 
 
 def main():
+    subprocess.run(["python3", "tools/update_last_update.py"], cwd=ROOT, check=True)
     subprocess.run(
         ["node", "./node_modules/dendrynexus/lib/cli/main.js", "make-html", "--pretty", "--template", "./source/template", "--overwrite"],
         cwd=ROOT,
