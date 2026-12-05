@@ -15,8 +15,8 @@ unavailable-subtitle: Unemployment is below the crisis threshold or this card is
 on-arrival: {!
 var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
 var cooldowns = Q.crisis_card_cooldowns || (Q.crisis_card_cooldowns = {});
-cooldowns.economic_unemployment = now + 3;
-window.electionSystem.recordCrisisCardUse(Q, now, 3);
+cooldowns.economic_unemployment = now + 2;
+window.electionSystem.recordCrisisCardUse(Q, now, 2);
 Q.month_actions = (Number(Q.month_actions) || 0) + 1;
 !}
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
@@ -32,16 +32,16 @@ Unemployment has crossed the crisis threshold. Choose whether to invest in getti
 
 @jobs
 choose-if: budget >= 2
-on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.unemployed = Math.max(1, (Number(Q.unemployed) || 0) - 0.5); Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); !}
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; window.electionSystem.scheduleEconomicResponseEffect(Q, { unemployed: -2, economic_growth: 0.5, government_trust: 2 }); !}
 title: Fund employment and retraining
-subtitle: -2 Budget; unemployment -0.5; growth +0.1
+subtitle: -2 Budget now; over 3 months, unemployment -2, growth +0.5, and government trust +2
 
 Expand job placement and training support, focusing on workers and regions with the fewest opportunities.
 
 @retention
 choose-if: budget >= 1
-on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.unemployed = Math.max(1, (Number(Q.unemployed) || 0) - 0.3); Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); !}
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; window.electionSystem.scheduleEconomicResponseEffect(Q, { unemployed: -1, government_trust: 2 }); !}
 title: Help employers retain workers
-subtitle: -1 Budget; unemployment -0.3
+subtitle: -1 Budget now; over 3 months, unemployment -1 and government trust +2
 
 Provide temporary support to employers who keep their workforce through the downturn.

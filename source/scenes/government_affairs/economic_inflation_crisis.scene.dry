@@ -15,8 +15,8 @@ unavailable-subtitle: Inflation is below the crisis threshold or this card is on
 on-arrival: {!
 var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
 var cooldowns = Q.crisis_card_cooldowns || (Q.crisis_card_cooldowns = {});
-cooldowns.economic_inflation = now + 3;
-window.electionSystem.recordCrisisCardUse(Q, now, 3);
+cooldowns.economic_inflation = now + 2;
+window.electionSystem.recordCrisisCardUse(Q, now, 2);
 Q.month_actions = (Number(Q.month_actions) || 0) + 1;
 !}
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
@@ -32,15 +32,15 @@ Inflation has crossed the crisis threshold. Choose whether to ease pressure on h
 
 @relief
 choose-if: budget >= 1
-on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.inflation = Math.max(0, (Number(Q.inflation) || 0) - 0.4); Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); !}
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; window.electionSystem.scheduleEconomicResponseEffect(Q, { inflation: -2, government_trust: 2 }); !}
 title: Provide temporary household relief
-subtitle: -1 Budget; inflation -0.4
+subtitle: -1 Budget now; over 3 months, inflation -2 and government trust +2
 
 Use temporary, targeted support to help households manage essential costs while prices remain high.
 
 @supply
-on-arrival: {! Q.inflation = Math.max(0, (Number(Q.inflation) || 0) - 0.2); Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1; !}
+on-arrival: {! window.electionSystem.scheduleEconomicResponseEffect(Q, { inflation: -2, economic_growth: 0.2 }); !}
 title: Address supply bottlenecks
-subtitle: Inflation -0.2; growth +0.1
+subtitle: Over 3 months, inflation -2 and growth +0.2
 
 Coordinate with employers and regional authorities to ease bottlenecks in essential goods and services.

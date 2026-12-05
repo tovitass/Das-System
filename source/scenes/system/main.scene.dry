@@ -71,7 +71,7 @@ card-image: img/Coalition Negotiations.jpg
 title: Crisis Management
 unavailable-subtitle: All active crisis cards are unavailable or on cooldown.
 
-This deck stays available while a crisis is active. Response cards return after their individual cooldown.
+This deck stays available while a crisis is active. Each response card has a two-month cooldown.
 
 - #crisis_deck
 

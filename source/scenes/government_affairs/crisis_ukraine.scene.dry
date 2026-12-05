@@ -4,7 +4,7 @@ tags: crisis_deck
 card-image: img/UkraineCard.png
 choose-if: {! var now=(Number(Q.year)||0)*12+(Number(Q.month)||1); var active=Array.isArray(Q.active_crises)?Q.active_crises:[]; var cooldowns=Q.crisis_card_cooldowns||{}; return Q.modern_scenario===1 && !Q.historical_mode && Number(Q.spd_in_government)===1 && now >= (Number(cooldowns.crisis_ukraine)||0) && active.some(function(item){return item && item.id==="ukraine_invasion" && Number(item.expiresAt)>=now;}); !}
 unavailable-subtitle: This crisis is inactive or this response card is on cooldown.
-on-arrival: {! var now=(Number(Q.year)||0)*12+(Number(Q.month)||1); var cooldowns=Q.crisis_card_cooldowns||(Q.crisis_card_cooldowns={}); cooldowns.crisis_ukraine=now+3; window.electionSystem.recordCrisisCardUse(Q,now,3); Q.month_actions=(Number(Q.month_actions)||0)+1; !}
+on-arrival: {! var now=(Number(Q.year)||0)*12+(Number(Q.month)||1); var cooldowns=Q.crisis_card_cooldowns||(Q.crisis_card_cooldowns={}); cooldowns.crisis_ukraine=now+2; window.electionSystem.recordCrisisCardUse(Q,now,2); Q.month_actions=(Number(Q.month_actions)||0)+1; !}
 title: Ukraine: Choose Germany’s Support
 
 = Ukraine: Choose Germany’s Support

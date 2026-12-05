@@ -71,6 +71,7 @@ if (Q.month_actions >= 1) {
     }
     // Keep a readable month name for the monthly date heading.
     Q.month_name = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][Math.max(0, Math.min(11, (Number(Q.month) || 1) - 1))];
+    window.electionSystem.applyScheduledEconomicResponseEffects(Q, (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1));
     // Restore cooldown state for older saves and scenarios that predate the timer registry.
     window.dasSystemEnsureCooldownTimers(Q);
     Q.timers.forEach(function(timer) {

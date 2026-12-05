@@ -364,6 +364,9 @@
       var previousChildren = content ? Array.prototype.slice.call(content.children) : [];
       var previousHeadings = content ? Array.prototype.slice.call(content.querySelectorAll('h1')) : [];
       var sceneChanged = !!state && state.sceneId !== lastDisplayedSceneId;
+      if (state && state.sceneId !== lastDisplayedSceneId && crisisSuperEvents[lastDisplayedSceneId]) {
+        window.endCrisisSuperEvent(lastDisplayedSceneId);
+      }
       var isSuperEvent = state && crisisSuperEvents[state.sceneId];
       if (!isSuperEvent) {
         var displayResult = originalDisplayContent.apply(this, arguments);

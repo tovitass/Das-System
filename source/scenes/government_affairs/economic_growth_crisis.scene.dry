@@ -15,8 +15,8 @@ unavailable-subtitle: Growth is above the crisis threshold or this card is on co
 on-arrival: {!
 var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
 var cooldowns = Q.crisis_card_cooldowns || (Q.crisis_card_cooldowns = {});
-cooldowns.economic_growth = now + 3;
-window.electionSystem.recordCrisisCardUse(Q, now, 3);
+cooldowns.economic_growth = now + 2;
+window.electionSystem.recordCrisisCardUse(Q, now, 2);
 Q.month_actions = (Number(Q.month_actions) || 0) + 1;
 !}
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
@@ -32,16 +32,16 @@ Growth has fallen below zero. Choose whether to support demand now or invest in 
 
 @invest
 choose-if: budget >= 2
-on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.5; Q.unemployed = Math.max(1, (Number(Q.unemployed) || 0) - 0.2); !}
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; window.electionSystem.scheduleEconomicResponseEffect(Q, { economic_growth: 2, unemployed: -0.8 }); !}
 title: Accelerate public investment
-subtitle: -2 Budget; growth +0.5; unemployment -0.2
+subtitle: -2 Budget now; over 3 months, growth +2 and unemployment -0.8
 
 Bring forward ready-to-start infrastructure and energy projects, with a focus on work that can begin quickly.
 
 @demand
 choose-if: budget >= 1
-on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.3; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); !}
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; window.electionSystem.scheduleEconomicResponseEffect(Q, { economic_growth: 0.8, government_trust: 2 }); !}
 title: Support household demand
-subtitle: -1 Budget; growth +0.3
+subtitle: -1 Budget now; over 3 months, growth +0.8 and government trust +2
 
 Provide targeted support to households most likely to spend it locally and sustain jobs.

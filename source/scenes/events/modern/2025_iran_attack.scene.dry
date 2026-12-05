@@ -8,6 +8,9 @@ on-arrival: {!
 if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2025_iran_attack"; });
 if (Q.modern_scenario === 1 && !Q.historical_mode) { Q.inflation += 1.2; Q.economic_growth -= 0.8; Q.national_spd -= 1; Q.national_spd -= 1; Q.national_afd += 1; Q.national_afd += 1; }
 !}
+on-departure: {!
+if (window.endCrisisSuperEvent) window.endCrisisSuperEvent('2025_iran_attack');
+!}
 title: US and Israel Strike Iran
 subtitle: A major international crisis reshapes the political debate
 

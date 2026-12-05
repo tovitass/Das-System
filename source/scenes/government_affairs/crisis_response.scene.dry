@@ -6,8 +6,8 @@ on-arrival: {!
 var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
 Q.month_actions = (Number(Q.month_actions) || 0) + 1;
 var cooldowns = Q.crisis_card_cooldowns || (Q.crisis_card_cooldowns = {});
-cooldowns.crisis_response = now + 3;
-window.electionSystem.recordCrisisCardUse(Q, now, 3);
+cooldowns.crisis_response = now + 2;
+window.electionSystem.recordCrisisCardUse(Q, now, 2);
 var active = Array.isArray(Q.active_crises) ? Q.active_crises : [];
 var dedicated = ['2020_brexit', 'ukraine_invasion', 'gaza_war', '2017_trump_takes_office',
   'economic_unemployment', 'economic_inflation', 'economic_growth'];

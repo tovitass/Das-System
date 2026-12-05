@@ -5,6 +5,11 @@ const vm = require("node:vm");
 const game = JSON.parse(fs.readFileSync("out/game.json", "utf8"));
 const crisisDeck = game.scenes["main.crises"];
 assert.ok(crisisDeck && crisisDeck.chooseIf, "Crisis Management deck is compiled");
+const crisisDeckText = (Array.isArray(crisisDeck.content) ? crisisDeck.content : [crisisDeck.content])
+  .map((block) => typeof block === "string" ? block : block?.content || "")
+  .join(" ");
+assert.ok(crisisDeckText.includes("Each response card has a two-month cooldown."),
+  "Crisis Management explains the two-month card cooldown");
 const economicCards = [
   {
     sceneId: "economic_unemployment_crisis",
@@ -85,10 +90,19 @@ for (const [partyPath, electionPath] of [
     { ...baseShares }, ids, ["spd", "greens"], crises
   );
   const beforeGovernment = baseShares.spd + baseShares.greens;
+  const noCrisisShares = transfer([]);
+  assert.deepEqual(noCrisisShares, baseShares,
+    `${electionPath} does not transfer polling without an active crisis`);
+  const oneRegularShares = transfer([standardCrises[0]]);
+  assert.ok(Math.abs((beforeGovernment - oneRegularShares.spd - oneRegularShares.greens) - 0.5) < 0.0001,
+    `${electionPath} transfers 0.5 points for one regular crisis`);
+  const oneSevereShares = transfer([severeCrises[0]]);
+  assert.ok(Math.abs((beforeGovernment - oneSevereShares.spd - oneSevereShares.greens) - 1) < 0.0001,
+    `${electionPath} transfers 1 point for one severe crisis`);
   const standardShares = transfer(standardCrises);
   const standardGovernment = standardShares.spd + standardShares.greens;
-  assert.ok(Math.abs((beforeGovernment - standardGovernment) - 9) < 0.0001,
-    `${electionPath} adds a 3-point transfer for each active standard crisis`);
+  assert.ok(Math.abs((beforeGovernment - standardGovernment) - 1.5) < 0.0001,
+    `${electionPath} stacks regular crises up to the 2-point cap`);
   assert.ok(Math.abs(Object.values(standardShares).reduce((sum, share) => sum + share, 0) - 100) < 0.0001,
     `${electionPath} keeps crisis polling transfers zero-sum`);
   assert.ok(standardShares.afd - baseShares.afd >
@@ -99,10 +113,48 @@ for (const [partyPath, electionPath] of [
     `${electionPath} does not accumulate the same crisis effect on repeated polling calls`);
 
   const severeShares = transfer(severeCrises);
-  assert.ok(Math.abs((beforeGovernment - severeShares.spd - severeShares.greens) - 15) < 0.0001,
-    `${electionPath} adds the severe effect for each active crisis`);
+  assert.ok(Math.abs((beforeGovernment - severeShares.spd - severeShares.greens) - 2) < 0.0001,
+    `${electionPath} caps stacked severe crises at a 2-point transfer`);
   assert.ok(Math.abs(Object.values(severeShares).reduce((sum, share) => sum + share, 0) - 100) < 0.0001,
     `${electionPath} keeps severe crisis transfers zero-sum`);
+  const cappedMixedShares = transfer([severeCrises[0], severeCrises[1], standardCrises[2]]);
+  assert.ok(Math.abs((beforeGovernment - cappedMixedShares.spd - cappedMixedShares.greens) - 2) < 0.0001,
+    `${electionPath} caps mixed regular and severe crises at 2 points`);
+
+  const delayedEffects = {
+    year: 2024,
+    month: 4,
+    unemployed: 10,
+    inflation: 6,
+    economic_growth: -0.1,
+    government_trust: 60,
+    economic_effects: []
+  };
+  const effectStartMonth = 2024 * 12 + 4;
+  system.scheduleEconomicResponseEffect(delayedEffects, {
+    unemployed: -0.9,
+    inflation: -0.6,
+    economic_growth: 0.3,
+    government_trust: 1.5
+  });
+  assert.equal(delayedEffects.unemployed, 10,
+    `${electionPath} does not apply crisis response effects immediately`);
+  system.applyScheduledEconomicResponseEffects(delayedEffects, effectStartMonth);
+  assert.equal(delayedEffects.inflation, 6,
+    `${electionPath} waits until the next month to start crisis response effects`);
+  for (let month = 1; month <= 3; month++) {
+    system.applyScheduledEconomicResponseEffects(delayedEffects, effectStartMonth + month);
+    assert.ok(Math.abs(delayedEffects.unemployed - (10 - 0.3 * month)) < 0.0001,
+      `${electionPath} applies one third of the unemployment effect in month ${month}`);
+    assert.ok(Math.abs(delayedEffects.inflation - (6 - 0.2 * month)) < 0.0001,
+      `${electionPath} applies one third of the inflation effect in month ${month}`);
+  }
+  assert.ok(Math.abs(delayedEffects.economic_growth - 0.2) < 0.0001,
+    `${electionPath} applies the complete growth effect after three months`);
+  assert.ok(Math.abs(delayedEffects.government_trust - 61.5) < 0.0001,
+    `${electionPath} applies the complete trust effect after three months`);
+  assert.equal(delayedEffects.economic_effects.length, 0,
+    `${electionPath} removes completed crisis response effects`);
 
   const qualities = {
     modern_scenario: 1,
@@ -182,26 +234,26 @@ for (const { sceneId, crisisId, image, distinctText } of economicCards) {
     }
   };
   new Function("Q", "window", scene.onArrival[0].$code)(qualities, window);
-  assert.equal(qualities.crisis_card_cooldowns[crisisId], now + 3,
-    `${sceneId} sets a three-month cooldown when played`);
-  assert.equal(qualities.crisis_card_cooldown_months, 3,
-    `${sceneId} records a three-month crisis-card cooldown`);
+  assert.equal(qualities.crisis_card_cooldowns[crisisId], now + 2,
+    `${sceneId} sets a two-month cooldown when played`);
+  assert.equal(qualities.crisis_card_cooldown_months, 2,
+    `${sceneId} records a two-month crisis-card cooldown`);
   assert.equal(new Function("Q", scene.chooseIf.$code)(qualities), false,
     `${sceneId} respects its cooldown in the month it is played`);
   assert.equal(new Function("Q", crisisDeck.chooseIf.$code)(qualities), false,
     `${sceneId} leaves no available crisis action during its cooldown`);
-  for (const month of [5, 6]) {
+  for (const month of [5]) {
     qualities.month = month;
     assert.equal(new Function("Q", scene.chooseIf.$code)(qualities), false,
       `${sceneId} remains unavailable during cooldown month ${month}`);
     assert.equal(new Function("Q", crisisDeck.chooseIf.$code)(qualities), false,
       `${sceneId} keeps the deck unavailable during cooldown month ${month}`);
   }
-  qualities.month = 7;
+  qualities.month = 6;
   assert.equal(new Function("Q", scene.chooseIf.$code)(qualities), true,
-    `${sceneId} becomes available after three months`);
+    `${sceneId} becomes available after two months`);
   assert.equal(new Function("Q", crisisDeck.chooseIf.$code)(qualities), true,
-    `${sceneId} reopens Crisis Management after three months`);
+    `${sceneId} reopens Crisis Management after two months`);
 }
 
 const otherCrisisCards = [
@@ -237,18 +289,46 @@ for (const [sceneId, crisisId, cooldownKey] of otherCrisisCards) {
     }
   };
   new Function("Q", "window", scene.onArrival[0].$code)(qualities, window);
-  assert.equal(qualities.crisis_card_cooldowns[cooldownKey], now + 3,
-    `${sceneId} sets a three-month cooldown when played`);
-  assert.equal(qualities.crisis_card_cooldown_months, 3,
-    `${sceneId} records a three-month crisis-card cooldown`);
-  for (const month of [5, 6]) {
+  assert.equal(qualities.crisis_card_cooldowns[cooldownKey], now + 2,
+    `${sceneId} sets a two-month cooldown when played`);
+  assert.equal(qualities.crisis_card_cooldown_months, 2,
+    `${sceneId} records a two-month crisis-card cooldown`);
+  for (const month of [5]) {
     qualities.month = month;
     assert.equal(new Function("Q", scene.chooseIf.$code)(qualities), false,
       `${sceneId} remains unavailable during cooldown month ${month}`);
   }
-  qualities.month = 7;
+  qualities.month = 6;
   assert.equal(new Function("Q", scene.chooseIf.$code)(qualities), true,
-    `${sceneId} becomes available after three months`);
+    `${sceneId} becomes available after two months`);
 }
 
-console.log("Economic crisis thresholds, additive polling transfers, zero-sum totals, and crisis cards passed.");
+const compiledResponseCards = [
+  ["economic_unemployment_crisis.jobs",
+    "-2 Budget now; over 3 months, unemployment -2, growth +0.5, and government trust +2",
+    "scheduleEconomicResponseEffect(Q, { unemployed: -2, economic_growth: 0.5, government_trust: 2 })"],
+  ["economic_unemployment_crisis.retention",
+    "-1 Budget now; over 3 months, unemployment -1 and government trust +2",
+    "scheduleEconomicResponseEffect(Q, { unemployed: -1, government_trust: 2 })"],
+  ["economic_inflation_crisis.relief",
+    "-1 Budget now; over 3 months, inflation -2 and government trust +2",
+    "scheduleEconomicResponseEffect(Q, { inflation: -2, government_trust: 2 })"],
+  ["economic_inflation_crisis.supply",
+    "Over 3 months, inflation -2 and growth +0.2",
+    "scheduleEconomicResponseEffect(Q, { inflation: -2, economic_growth: 0.2 })"],
+  ["economic_growth_crisis.invest",
+    "-2 Budget now; over 3 months, growth +2 and unemployment -0.8",
+    "scheduleEconomicResponseEffect(Q, { economic_growth: 2, unemployed: -0.8 })"],
+  ["economic_growth_crisis.demand",
+    "-1 Budget now; over 3 months, growth +0.8 and government trust +2",
+    "scheduleEconomicResponseEffect(Q, { economic_growth: 0.8, government_trust: 2 })"]
+];
+for (const [sceneId, expectedSubtitle, expectedEffect] of compiledResponseCards) {
+  const scene = game.scenes[sceneId];
+  assert.ok(scene, `${sceneId} response is compiled`);
+  assert.equal(scene.subtitle, expectedSubtitle, `${sceneId} displays the current response values`);
+  assert.ok(scene.onArrival[0].$code.includes(expectedEffect),
+    `${sceneId} applies the same delayed effects shown in its subtitle`);
+}
+
+console.log("Economic crisis thresholds, capped polling transfers, zero-sum totals, and crisis cards passed.");

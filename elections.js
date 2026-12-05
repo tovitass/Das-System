@@ -12,13 +12,15 @@
     convergenceRate: 0.75,
   };
   var ECONOMIC_CRISIS_CONFIG = {
-    unemployment: { id: "economic_unemployment", crisis: 10, severe: 15, transfer: 3, severeTransfer: 5,
+    unemployment: { id: "economic_unemployment", crisis: 10, severe: 15, transfer: 0.5, severeTransfer: 1,
       title: "High unemployment", topic: "Unemployment has reached the economic crisis threshold." },
-    inflation: { id: "economic_inflation", crisis: 6, severe: 10, transfer: 3, severeTransfer: 5,
+    inflation: { id: "economic_inflation", crisis: 6, severe: 10, transfer: 0.5, severeTransfer: 1,
       title: "High inflation", topic: "Inflation has reached the economic crisis threshold." },
-    growth: { id: "economic_growth", crisis: 0, severe: -3, transfer: 3, severeTransfer: 5,
+    growth: { id: "economic_growth", crisis: 0, severe: -3, transfer: 0.5, severeTransfer: 1,
       title: "Economic stagnation", topic: "Economic growth has fallen into crisis." }
   };
+  var ECONOMIC_RESPONSE_EFFECT_MONTHS = 3;
+  var ECONOMIC_RESPONSE_EFFECT_KEYS = ["unemployed", "inflation", "economic_growth", "government_trust"];
   var DEMOGRAPHIC_MODIFIER_CONFIG = { firstTier: 5, secondTier: 5, secondWeight: 0.60, remainingWeight: 0.30, rawLimit: 30 };
   var RELATION_POLLING_BONUS_CAP = 10;
   var EVENT_POLLING_ADJUSTMENT_CAP = 10;
@@ -280,6 +282,55 @@
     });
     qualities.active_crises = active;
     return crises;
+  }
+
+  function scheduleEconomicResponseEffect(qualities, effect) {
+    if (!effect || typeof effect !== "object") {
+      throw new TypeError("Economic response effect must be an object.");
+    }
+    Object.keys(effect).forEach(function (key) {
+      if (ECONOMIC_RESPONSE_EFFECT_KEYS.indexOf(key) === -1) {
+        throw new RangeError("Unsupported economic response effect: " + key);
+      }
+    });
+    var monthlyEffects = {};
+    ECONOMIC_RESPONSE_EFFECT_KEYS.forEach(function (key) {
+      if (effect[key] === undefined) return;
+      var value = Number(effect[key]);
+      if (!isFinite(value)) throw new TypeError("Economic response effect must be numeric: " + key);
+      monthlyEffects[key] = value / ECONOMIC_RESPONSE_EFFECT_MONTHS;
+    });
+    if (!Object.keys(monthlyEffects).length) return;
+    if (!Array.isArray(qualities.economic_effects)) qualities.economic_effects = [];
+    var currentMonth = (Number(qualities.year) || 2017) * 12 + (Number(qualities.month) || 1);
+    qualities.economic_effects.push({
+      startsAt: currentMonth + 1,
+      monthsRemaining: ECONOMIC_RESPONSE_EFFECT_MONTHS,
+      monthlyEffects: monthlyEffects
+    });
+  }
+
+  function applyScheduledEconomicResponseEffects(qualities, monthIndex) {
+    var effects = Array.isArray(qualities.economic_effects) ? qualities.economic_effects : [];
+    var pending = [];
+    effects.forEach(function (effect) {
+      if (Number(monthIndex) < Number(effect.startsAt)) {
+        pending.push(effect);
+        return;
+      }
+      ECONOMIC_RESPONSE_EFFECT_KEYS.forEach(function (key) {
+        var amount = Number(effect.monthlyEffects[key]) || 0;
+        if (!amount) return;
+        var current = Number(qualities[key]) || 0;
+        if (key === "unemployed") qualities[key] = Math.max(1, current + amount);
+        else if (key === "inflation") qualities[key] = Math.max(0, current + amount);
+        else if (key === "government_trust") qualities[key] = clamp(current + amount, 0, 100);
+        else qualities[key] = current + amount;
+      });
+      effect.monthsRemaining -= 1;
+      if (effect.monthsRemaining > 0) pending.push(effect);
+    });
+    qualities.economic_effects = pending;
   }
 
   function segmentEconomicTarget(metrics) {
@@ -607,13 +658,14 @@
   }
 
   function applyEconomicCrisisPollingTransfer(shares, ids, governmentIds, crises) {
-    var transfer = 0;
+    var requestedTransfer = 0;
     var severityTotal = 0;
     (Array.isArray(crises) ? crises : []).forEach(function (crisis) {
       var amount = crisis.severe ? crisis.severeTransfer : crisis.transfer;
-      transfer += Number(amount) || 0;
+      requestedTransfer += Number(amount) || 0;
       severityTotal += (Number(amount) || 0) * (crisis.severe ? 1 : 0.5);
     });
+    var transfer = Math.min(requestedTransfer, 2);
     if (!transfer) return shares;
     var donors = ids.filter(function (id) { return isGovernmentParty(id, governmentIds); });
     var recipients = ids.filter(function (id) { return !isGovernmentParty(id, governmentIds); });
@@ -1513,6 +1565,8 @@
     syncEconomicCrises: syncEconomicCrises,
     economicCrisisStatuses: economicCrisisStatuses,
     applyEconomicCrisisPollingTransfer: applyEconomicCrisisPollingTransfer,
+    scheduleEconomicResponseEffect: scheduleEconomicResponseEffect,
+    applyScheduledEconomicResponseEffects: applyScheduledEconomicResponseEffects,
     applyEconomicGovernmentTransfer: applyEconomicGovernmentTransfer,
     demographicSegments: demographicSegments,
     recordResult: recordResult,

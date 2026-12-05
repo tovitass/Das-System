@@ -12,12 +12,12 @@ title: Finance Affairs
 
 Set fair tax and spending priorities that fund public services and investment while maintaining transparent public finances.
 
-Right now, we get [+ {! return Number(Q.annual_budget_income) || 0; !} +] Budget annually.
+Right now, we get [+ {! return Number(Q.annual_budget_income) || 0; !} +] Budget annually. Tax changes affect annual income from the next year onward, not the current budget immediately.
 
 @cut_overall
 choose-if: ((upper_tax_rates  >= -5)  and  (lower_tax_rates  >= -5))
-on-arrival: budget = budget + 1; annual_budget_income = annual_budget_income - 1 if (annual_budget_income > 0); annual_budget_income = annual_budget_income - 1 if (annual_budget_income > 0); upper_tax_rates = upper_tax_rates - 1; lower_tax_rates = lower_tax_rates - 1; national_spd = national_spd + (5 * (1 - dissent)); national_spd = national_spd + (4 * (1 - dissent)); urban_spd = urban_spd + (3 * (1 - dissent)); fdp_relation = fdp_relation + (5 * (1 - dissent)); z_relation = z_relation + (5 * (1 - dissent)); unemployed = unemployed - 1.5; capital_strike_progress = capital_strike_progress - 1 if (upper_tax_rates  < 0); inflation = inflation + 1; economic_growth = economic_growth + 0.6
-subtitle: -2 Budget
+on-arrival: annual_budget_income = annual_budget_income - 1 if (annual_budget_income > 0); annual_budget_income = annual_budget_income - 1 if (annual_budget_income > 0); upper_tax_rates = upper_tax_rates - 1; lower_tax_rates = lower_tax_rates - 1; national_spd = national_spd + (5 * (1 - dissent)); national_spd = national_spd + (4 * (1 - dissent)); urban_spd = urban_spd + (3 * (1 - dissent)); fdp_relation = fdp_relation + (5 * (1 - dissent)); z_relation = z_relation + (5 * (1 - dissent)); unemployed = unemployed - 1.5; capital_strike_progress = capital_strike_progress - 1 if (upper_tax_rates  < 0); inflation = inflation + 1; economic_growth = economic_growth + 0.6
+subtitle: Annual budget income -2 (floor 0)
 unavailable-subtitle: Tax rates are already too low.
 
 Tax rates are already too low.
@@ -26,9 +26,9 @@ Cutting taxes benefits most the rich and middle-class, who pay more taxes than t
 
 @cut_poor
 choose-if: (lower_tax_rates  >= -5)
-on-arrival: budget = budget + 1; annual_budget_income = annual_budget_income - 1 if (annual_budget_income > 0); lower_tax_rates = lower_tax_rates - 1; urban_spd = urban_spd + (5 * (1 - dissent)); unemployed = unemployed - 0.7; inflation = inflation - 0.6; economic_growth = economic_growth + 0.4; finance_goal_completed = finance_goal_completed + 1; demsocs_dissent = demsocs_dissent - 3
+on-arrival: annual_budget_income = annual_budget_income - 1 if (annual_budget_income > 0); lower_tax_rates = lower_tax_rates - 1; urban_spd = urban_spd + (5 * (1 - dissent)); unemployed = unemployed - 0.7; inflation = inflation - 0.6; economic_growth = economic_growth + 0.4; finance_goal_completed = finance_goal_completed + 1; demsocs_dissent = demsocs_dissent - 3
 title: Cut consumption taxes for the poor.
-subtitle: -1 Budget
+subtitle: Annual budget income -1 (floor 0)
 
 Tax rates are already too low.
 
@@ -36,9 +36,9 @@ Our tax cuts disproportionately benefit the poor and working class.
 
 @cut_rich
 choose-if: (upper_tax_rates  >= -5)
-on-arrival: budget = budget + 1; annual_budget_income = annual_budget_income - 1 if (annual_budget_income > 0); upper_tax_rates = upper_tax_rates - 1; national_spd = national_spd + (5 * (1 - dissent)); national_spd = national_spd + (4 * (1 - dissent)); fdp_relation = fdp_relation + (4 * (1 - dissent)); z_relation = z_relation + (4 * (1 - dissent)); capital_strike_progress = capital_strike_progress - 1 if (upper_tax_rates  < 0); unemployed = unemployed - 0.3; inflation = inflation + 0.3; economic_growth = economic_growth + 0.4; demsocs_dissent = demsocs_dissent + 3
+on-arrival: annual_budget_income = annual_budget_income - 1 if (annual_budget_income > 0); upper_tax_rates = upper_tax_rates - 1; national_spd = national_spd + (5 * (1 - dissent)); national_spd = national_spd + (4 * (1 - dissent)); fdp_relation = fdp_relation + (4 * (1 - dissent)); z_relation = z_relation + (4 * (1 - dissent)); capital_strike_progress = capital_strike_progress - 1 if (upper_tax_rates  < 0); unemployed = unemployed - 0.3; inflation = inflation + 0.3; economic_growth = economic_growth + 0.4; demsocs_dissent = demsocs_dissent + 3
 title: Cut income taxes for the rich.
-subtitle: -1 Budget
+subtitle: Annual budget income -1 (floor 0)
 
 Tax rates are already too low.
 
@@ -84,7 +84,7 @@ Q['east_relation'] = (Q['east_relation'] || 0) + 1;
 Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.4;
 !}
 title: Lower tariffs on imports.
-subtitle: -1 Budget
+subtitle: Annual budget income -1 (floor 0)
 
 There are no tariffs left to cut.
 
@@ -95,7 +95,7 @@ Farmers are hurt by this policy, as cheap imported grain leads to ruin for some 
 @raise_overall
 choose-if: ((upper_tax_rates  <= 5)  and  (lower_tax_rates  <= 5))
 on-arrival: annual_budget_income = annual_budget_income + 2; national_spd = national_spd - 4; national_spd = national_spd - 4; urban_spd = urban_spd - 4; unemployed = unemployed + 2; die_linke_coalition_dissent = die_linke_coalition_dissent + 1; lower_tax_rates = lower_tax_rates + 1; upper_tax_rates = upper_tax_rates + 1; capital_strike_progress = capital_strike_progress + 1 if (upper_tax_rates  > 1); capital_strike_progress = capital_strike_progress + 1 if (upper_tax_rates  > 2); urban_spd = urban_spd - 5 if (lower_tax_rates  > 1); inflation = inflation - 1.1; economic_growth = economic_growth - 0.6; national_spd = national_spd - 2 if (upper_tax_rates  > 1); national_spd = national_spd - 2 if (upper_tax_rates  > 1)
-subtitle: +2 Budget
+subtitle: Annual budget income +2
 unavailable-subtitle: Tax rates are already too high.
 
 Raising taxes hurts our support among all those who pay taxes. [? {!
@@ -106,7 +106,7 @@ return ((((Q['in_grand_coalition'] || 0)) !== 0) || (((Q['in_weimar_coalition'] 
 choose-if: (lower_tax_rates  <= 5)
 on-arrival: annual_budget_income = annual_budget_income + 1; unemployed = unemployed + 1; inflation = inflation + 1; economic_growth = economic_growth - 0.5; urban_spd = urban_spd - 4; die_linke_coalition_dissent = die_linke_coalition_dissent + 1; lower_tax_rates = lower_tax_rates + 1; urban_spd = urban_spd - 5 if (lower_tax_rates  >= 2); demsocs_dissent = demsocs_dissent + 3
 title: Raise consumption taxes, which disproportionately affect the poor.
-subtitle: +1 Budget
+subtitle: Annual budget income +1
 unavailable-subtitle: Tax rates are already too high.
 
 We have raised taxes for the poor and working class. This hurts our support among the workers.
@@ -128,7 +128,7 @@ Making the tax system more progressive is popular among our base, but it upsets 
 @raise_rich
 choose-if: (upper_tax_rates  <= 5)
 on-arrival: {! Q["upper_tax_rates"] = Q["upper_tax_rates"] + 1; Q["capital_strike_progress"] = Q["capital_strike_progress"] + 1; if ((Q["upper_tax_rates"]  > 1)) Q["capital_strike_progress"] = Q["capital_strike_progress"] + 1; if ((Q["upper_tax_rates"]  > 3)) Q["capital_strike_progress"] = Q["capital_strike_progress"] + 1; Q["urban_spd"] = Q["urban_spd"] + (4 * (1 - Q["dissent"])); Q["national_spd"] = Q["national_spd"] - 4; Q["national_spd"] = Q["national_spd"] - 4; if (((Q["in_grand_coalition"] ) != 0)) window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -1.0}]); if ((Q["capital_strike_progress"]  >= 5)) window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -1.0}]); Q["annual_budget_income"] = Q["annual_budget_income"] + 2; Q["fdp_relation"] = Q["fdp_relation"] - 4; Q["finance_goal_completed"] = Q["finance_goal_completed"] + 1; Q["unemployed"] = Q["unemployed"] + 0.3; Q["inflation"] = Q["inflation"] - 0.2; Q["economic_growth"] = Q["economic_growth"] - 0.4; if ((Q["upper_tax_rates"]  > 1)) Q["national_spd"] = Q["national_spd"] - 2; if ((Q["upper_tax_rates"]  > 1)) Q["national_spd"] = Q["national_spd"] - 2; Q["demsocs_dissent"] = Q["demsocs_dissent"] - 3; !}
-subtitle: +2 Budget
+subtitle: Annual budget income +2
 unavailable-subtitle: Tax rates are already too high.
 
 Raising taxes on the rich is popular among our base, but it alienates the bourgeoisie. Increasing taxes also decreases economic demand, which may lead to more unemployment.
@@ -155,7 +155,7 @@ Q['economic_growth'] = (Q['economic_growth'] || 0) - 0.4;
  if (((Q['tariffs'] || 0) >= 3) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 1; }
 !}
 title: Raise tariffs on imports.
-subtitle: +2 Budget
+subtitle: Annual budget income +2
 
 Further increases in tariffs will not raise revenue, as we have already nearly reached econonmic autarky.
 

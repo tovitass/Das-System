@@ -214,7 +214,19 @@ new-page: true
 
 = Public Support and Polling
 
-The SPD's support is shown as party support across national polling, regions, cities and rural areas, and demographic groups. No single result is guaranteed: policy choices, campaigns, crises, and competing-party actions influence support.
+Polling starts from each party's baseline support and its strengths among different groups. Region, urban or rural residence, age, and party-specific support modifiers all shape the result. National, regional, settlement, and age-group support can therefore differ.
+
+Several factors move support over time:
+
+Economic performance: unemployment above 7%, inflation above 4%, and growth below 1% create a combined penalty for governing parties. The penalty is capped and moves toward its current level over monthly updates.
+
+Economic crises: unemployment at 10% or higher, inflation at 6% or higher, or growth below 0% activates a crisis. Severe thresholds are 15% unemployment, 10% inflation, and growth below -3%. Each active crisis transfers 0.5 percentage points from the governing parties to the opposition, or 1 point if severe; transfers stack up to 2 points total.
+
+Government performance: changes in government trust and approval from their starting levels affect governing parties; polarization also affects parties according to their different polling sensitivities.
+
+Policies and events: choices can change party support, issue positions, or polling bonuses. Coalition tensions, party relationships, and other political events can also shift support.
+
+These effects are applied alongside party-specific sensitivities, so the same conditions do not benefit or hurt every party equally. Crisis-response cards pay their budget cost immediately; their doubled benefits arrive in equal installments over the next three monthly updates.
 
 An election forecast uses polling and turnout assumptions to estimate seats. Polling changes before an election can shift the composition of possible governments.
 
