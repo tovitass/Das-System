@@ -1,6 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
-/* Das Grundlayout sammelt Farben und Abstände, damit der Rest der UI nicht solo tanzt. */
 body {
   --bg-color: #f3f3e3;
   --border-color: #000;
@@ -22,7 +21,6 @@ body {
   line-height: 155%;
   overflow-y: scroll;
 }
-/* Der Dark Mode dreht die Palette um, ohne den Kontrast in den Keller zu schicken. */
 body.dark-mode {
   --bg-color: #000;
   --border-color: #fff;
@@ -53,7 +51,6 @@ header, #content, footer {
   margin: 0 auto;
   overflow: auto;
 }
-/* Der Content bleibt lesbar und zentriert, auch wenn die Story mal eskaliert. */
 #content {
   position: relative;
   background-color: var(--content-bg-color);
@@ -502,7 +499,7 @@ body.library-open #content {
   font-weight: normal;
 }
 
-/* Tabs sortieren die Ansichten, damit das Interface nicht zum Plenum ohne Tagesordnung wird. */
+/* tabs */
 .tab_container {
     background-color: var(--tab-bg-color);
     margin-top: -0.6em;
@@ -597,7 +594,7 @@ body.library-open #content {
     z-index: -99;
 }
 
-/* Krisen bekommen kurz die Bühne, denn manchmal hat die Politik den größten Plot. */
+/* Super events take over the page until the player continues. */
 body.super-event-covid #stats_sidebar,
 body.super-event-ukraine #stats_sidebar,
 body.super-event-iran #stats_sidebar {
@@ -667,7 +664,6 @@ body.super-event-iran #content > ul.choices {
 @keyframes super-event-continue-arrives {
   to { visibility: visible; }
 }
-/* Wer weniger Bewegung einstellt, bekommt den Krisenauftritt ohne Animation. */
 @media (prefers-reduced-motion: reduce) {
   body.super-event-covid #content h1,
   body.super-event-covid #content > p,
@@ -892,7 +888,6 @@ img {
     top: 50%;
 }
 
-/* Zwischen Tablet und Desktop schrumpfen die Panels, damit kein Side-Bar-Bürgerkrieg beginnt. */
 @media screen and (max-width: 1200px) {
   .tools {
       margin-right: 0.4em;
@@ -903,7 +898,6 @@ img {
   }
 }
 
-/* Auf Tablets teilen drei Spalten die Bühne mit etwas weniger Gap. */
 @media screen and (min-width: 561px) and (max-width: 1050px) {
   #tools_wrapper {
     grid-template-columns: 13rem minmax(0, 1fr) 13rem;
@@ -913,7 +907,6 @@ img {
   .tools.left { width: 13rem; }
 }
 
-/* Auf Phones wird das Layout zum Einspalten-Solidarpakt. */
 @media screen and (max-width: 560px) {
   body {
     margin: 0;
@@ -1310,7 +1303,7 @@ body.dark-mode .faction-strength-distribution { background: rgba(255,255,255,.24
 .firewall-detail-stats { padding: .2em .5em; }
 .firewall-detail-stats p { margin: .55em 0; }
 
-/* Die Statuspanels bekommen genug Platz, damit Zahlen nicht aus dem Layout flüchten. */
+/* Keep status panels wide enough for their labels and values. */
 .tools.left {
   box-sizing: border-box;
   width: 21rem;
@@ -1326,7 +1319,7 @@ body.dark-mode .faction-strength-distribution { background: rgba(255,255,255,.24
 .main-status-row span {
   font-size: 0.94em;
 }
-/* Diese Meter zeigen Straßenpolitik, weil Demokratie auch draußen stattfindet. */
+/* Modern street and civil-society indicators */
 .street-metric { margin: .8em 0 1.05em; }
 .street-metric-heading { display: flex; justify-content: space-between; gap: .75em; align-items: baseline; }
 .street-metric-heading > span { text-align: right; font-size: .92em; }
@@ -1345,7 +1338,7 @@ body.dark-mode .street-impact { border-top-color: rgba(255,255,255,.35); }
 
 .street-legacy-row { display: flex; justify-content: space-between; gap: .5em; padding: .4em 0; }
 
-/* Koalitionswahl und SPD-Ministerien bleiben neben dem Parlament im Blick. */
+/* Modern election coalition and SPD ministry choices stay beside the parliament. */
 .modern-election-controls { margin: 1rem 0 0; }
 .modern-election-controls h2 { margin: .5rem 0; }
 .modern-coalition-option { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .8rem; padding: .7rem; border: 1px solid var(--border-color, #887864); }
@@ -1397,7 +1390,7 @@ body.dark-mode .gender-reform-note { color: #aaa; }
 .modern-coalition-choice { font-weight: 400; }
 .modern-coalition-choice strong { font-weight: 700; }
 
-/* Klare Koalitionszeilen zeigen sofort, welche Mehrheiten politisch machbar sind. */
+/* Flat coalition rows read as choices, with unmistakable feasibility states. */
 .modern-coalition-option {
   position: relative;
   display: grid;
@@ -1448,7 +1441,7 @@ body.dark-mode .modern-coalition-option.unavailable { background: rgba(255,255,2
 body.dark-mode .modern-coalition-seat-share { color: #aaa; }
 body.dark-mode .modern-coalition-option.unavailable .modern-coalition-status { color: #c0c0c0; }
 
-/* Große Koalitionsbuttons machen den Klickbereich fair und den Hover-State freundlich. */
+/* Coalition choices are full-card buttons with clear spacing and rounded borders. */
 .modern-coalition-option {
   width: 100%;
   margin: .65rem 0;
@@ -1486,7 +1479,7 @@ body.dark-mode .modern-coalition-option { border-color: #8e8579; }
 body.dark-mode .modern-coalition-option.possible { background: rgba(77, 170, 95, .12); }
 body.dark-mode .modern-coalition-option.unavailable { border-color: #777; background: rgba(255,255,255,.07); }
 
-/* Die Library bündelt Nachschlagewissen, damit die Story nicht zur Fußnotenparty wird. */
+/* The Library is a compact reference hub, distinct from story scenes. */
 #content.library-screen {
   --library-accent: #92283a;
   box-sizing: border-box;

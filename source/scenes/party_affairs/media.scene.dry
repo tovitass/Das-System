@@ -2,7 +2,7 @@ new-page: true
 is-card: true
 tags: party_affairs
 view-if: (media_timer  <= 0)
-on-arrival: month_actions = month_actions + 1; media_timer = media_timer + 6
+on-arrival: month_actions = month_actions + 1; media_timer = media_timer + 1
 card-image: img/social_media.jpg
 title: Media and Journalism
 
@@ -22,7 +22,7 @@ Support independent journalism, communicate clearly, and respond quickly to fals
 - @cancel_advisor_action: Cancel
 
 @campaign
-on-arrival: campaign_media = campaign_media + 1; urban_spd = urban_spd + (4 * (1 - dissent)); national_spd = national_spd + (2 * (1 - dissent))
+on-arrival: campaign_media = campaign_media + 1; urban_spd = urban_spd + (2 * (1 - dissent)); national_spd = national_spd + (1 * (1 - dissent)); polling_transition_duration = 3
 title: Focus our media on reaching voters and winning elections.
 subtitle: Use our media outreach to make the case for the SPD.
 
@@ -44,7 +44,7 @@ Open debate across our media helps members feel heard and gives different parts 
 @radio
 choose-if: (resources  >= 2)
 view-if: (radio =0)
-on-arrival: radio = radio + 1; resources = resources - 2; national_spd = national_spd + (4 * (1 - dissent)); national_spd = national_spd + (3 * (1 - dissent)); urban_spd = urban_spd + (2 * (1 - dissent)); demsocs_dissent = demsocs_dissent + 5; socialism = socialism + (3 * (1 - dissent)); nationalism = nationalism - (3 * (1 - dissent)) if (pacifism  > 1); pro_republic = pro_republic + (3 * (1 - dissent)) if (democratization  > 1)
+on-arrival: radio = radio + 1; resources = resources - 2; age_16_19_spd = age_16_19_spd + (2 * (1 - dissent)); age_20_39_spd = age_20_39_spd + (2.5 * (1 - dissent)); polling_transition_duration = 3; demsocs_dissent = demsocs_dissent + 5; socialism = socialism + (3 * (1 - dissent)); nationalism = nationalism - (3 * (1 - dissent)) if (pacifism  > 1); pro_republic = pro_republic + (3 * (1 - dissent)) if (democratization  > 1)
 title: Launch a podcast or a video channel!
 subtitle: -2 resources
 unavailable-subtitle: Not enough resources.
@@ -57,9 +57,8 @@ view-if: ((radio  > 0)  and  (radio  <= 3))
 on-arrival: {!
 Q['radio'] = (Q['radio'] || 0) + 1;
 Q['resources'] = (Q['resources'] || 0) - 2;
-Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
-Q['national_spd'] = (Q['national_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
-Q['urban_spd'] = (Q['urban_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
+Q['age_16_19_spd'] = (Q['age_16_19_spd'] || 0) + (2.5 * (1 - (Q['dissent'] || 0)));
+Q['age_20_39_spd'] = (Q['age_20_39_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
 Q['socialism'] = (Q['socialism'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
  if (((Q['pacifism'] || 0) > 2) ) { Q['nationalism'] = (Q['nationalism'] || 0) - ((3 * (1 - (Q['dissent'] || 0))) * (Q['pacifism-2'] || 0)); } 
  if (((Q['democratization'] || 0) > 2) ) { Q['pro_republic'] = (Q['pro_republic'] || 0) + ((3 * (1 - (Q['dissent'] || 0))) * (Q['democratization-2'] || 0)); }
@@ -74,11 +73,8 @@ Our growing mix of podcasts, short videos, and livestreams is reaching a wider a
 view-if: (((radio  > 3)  and  (radio  <= 5))  and  (year  <= 2020))
 on-arrival: {!
 Q['radio'] = (Q['radio'] || 0) + 1;
-Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
-Q['national_spd'] = (Q['national_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
-Q['urban_spd'] = (Q['urban_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
-Q['rural_spd'] = (Q['rural_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
-Q['national_spd'] = (Q['national_spd'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
+Q['age_16_19_spd'] = (Q['age_16_19_spd'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
+Q['age_20_39_spd'] = (Q['age_20_39_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
 Q['socialism'] = (Q['socialism'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
  if (((Q['pacifism'] || 0) > 2) ) { Q['nationalism'] = (Q['nationalism'] || 0) - ((3 * (1 - (Q['dissent'] || 0))) * (Q['pacifism-2'] || 0)); } 
  if (((Q['democratization'] || 0) > 2) ) { Q['pro_republic'] = (Q['pro_republic'] || 0) + ((3 * (1 - (Q['dissent'] || 0))) * (Q['democratization-2'] || 0)); }
@@ -94,11 +90,8 @@ view-if: (((radio  > 3)  and  (((radio  >= 6)  or  (year  >= 2021))))  and  (rad
 on-arrival: {!
 Q['radio'] = (Q['radio'] || 0) + 1;
 Q['resources'] = (Q['resources'] || 0) - 1;
-Q['national_spd'] = (Q['national_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
-Q['national_spd'] = (Q['national_spd'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
-Q['urban_spd'] = (Q['urban_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
-Q['rural_spd'] = (Q['rural_spd'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
-Q['national_spd'] = (Q['national_spd'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
+Q['age_16_19_spd'] = (Q['age_16_19_spd'] || 0) + (2.5 * (1 - (Q['dissent'] || 0)));
+Q['age_20_39_spd'] = (Q['age_20_39_spd'] || 0) + (3.5 * (1 - (Q['dissent'] || 0)));
 Q['socialism'] = (Q['socialism'] || 0) + (2 * (1 - (Q['dissent'] || 0)));
  if (((Q['pacifism'] || 0) > 2) ) { Q['nationalism'] = (Q['nationalism'] || 0) - ((2 * (1 - (Q['dissent'] || 0))) * (Q['pacifism-2'] || 0)); } 
  if (((Q['democratization'] || 0) > 2) ) { Q['pro_republic'] = (Q['pro_republic'] || 0) + ((2 * (1 - (Q['dissent'] || 0))) * (Q['democratization-2'] || 0)); }

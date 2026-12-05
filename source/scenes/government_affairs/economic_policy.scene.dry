@@ -2,7 +2,7 @@ new-page: true
 is-card: true
 tags: govt_affairs cabinet
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
-on-arrival: economic_policy_timer = economic_policy_timer + 6; month_actions = month_actions + 1; nationalize_budget = 4; nationalize_budget = nationalize_budget - 1 if (works_councils  >= 2); nationalize_budget = nationalize_budget - 1 if (works_councils  >= 3); nationalize_budget = nationalize_budget - 1 if ((socializations  + nationalization_progress ) >= 2); wtb_budget = 4; wtb_budget = wtb_budget - 1 if (((works_councils  >= 2)  or  (socializations  >= 1))  or  (pro_labor  >= 2))
+on-arrival: economic_policy_timer = economic_policy_timer + 1; month_actions = month_actions + 1; nationalize_budget = 4; nationalize_budget = nationalize_budget - 1 if (works_councils  >= 2); nationalize_budget = nationalize_budget - 1 if (works_councils  >= 3); nationalize_budget = nationalize_budget - 1 if ((socializations  + nationalization_progress ) >= 2); wtb_budget = 4; wtb_budget = wtb_budget - 1 if (((works_councils  >= 2)  or  (socializations  >= 1))  or  (pro_labor  >= 2))
 view-if: false
 title: Jobs and Climate
 
@@ -34,7 +34,7 @@ Q['coup_progress'] = (Q['coup_progress'] || 0) + 5;
 Q['works_program'] = (Q['works_program'] || 0) + 1;
 Q['urban_spd'] = (Q['urban_spd'] || 0) + (10 * (1 - (Q['dissent'] || 0)));
 Q['national_spd'] = (Q['national_spd'] || 0) + (10 * (1 - (Q['dissent'] || 0)));
-Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 2;
+window.partySystem.adjustRelations(Q, [{first: "spd", second: "z", delta: -2}]);
 
 Q['z_relation'] = (Q['z_relation'] || 0) - 8;
 
@@ -75,7 +75,7 @@ Fascists have been taking increasingly violent actions around the occupied facto
 @implement_wtb_deficit
 view-if: (((budget  < wtb_budget )  and  (wtb_implemented  == 0))  and  (wtb_adopted  == 1))
 choose-if: (unemployed  > 8)
-on-arrival: coalition_dissent = coalition_dissent + 1; works_program = works_program + 1; budget = budget - wtb_budget; unemployed = unemployed - 4; workers = workers + 2; urban_spd = urban_spd + (8 * (1 - dissent)); national_spd = national_spd + (8 * (1 - dissent)); capital_strike_progress = capital_strike_progress + 1; wtb_implemented = wtb_implemented + 1; inflation = inflation + 3; economic_growth = economic_growth + 3; pro_republic = pro_republic + (3 * (1 - dissent))
+on-arrival: {! window.partySystem.adjustRelations(Q, [{first: "spd", second: "z", delta: -1.0}]); Q["works_program"] = Q["works_program"] + 1; Q["budget"] = Q["budget"] - Q["wtb_budget"]; Q["unemployed"] = Q["unemployed"] - 4; Q["workers"] = Q["workers"] + 2; Q["urban_spd"] = Q["urban_spd"] + (8 * (1 - Q["dissent"])); Q["national_spd"] = Q["national_spd"] + (8 * (1 - Q["dissent"])); Q["capital_strike_progress"] = Q["capital_strike_progress"] + 1; Q["wtb_implemented"] = Q["wtb_implemented"] + 1; Q["inflation"] = Q["inflation"] + 3; Q["economic_growth"] = Q["economic_growth"] + 3; Q["pro_republic"] = Q["pro_republic"] + (3 * (1 - Q["dissent"])); !}
 achievement: wirtschaftspolitik
 title: Implement the public investment programme.
 subtitle: Costs 3–4 Budget; this option uses deficit spending. Our pro-labor policies can reduce the cost of the plan.
@@ -232,7 +232,7 @@ Q['budget'] = (Q['budget'] || 0) - (Q['nationalize_budget'] || 0);
 Q['works_program'] = (Q['works_program'] || 0) + 1;
 Q['urban_spd'] = (Q['urban_spd'] || 0) + (8 * (1 - (Q['dissent'] || 0)));
 Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
-Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 2;
+window.partySystem.adjustRelations(Q, [{first: "spd", second: "z", delta: -2}]);
 
 Q['z_relation'] = (Q['z_relation'] || 0) - 4;
 Q['national_spd'] = (Q['national_spd'] || 0) - 3;
@@ -263,7 +263,7 @@ Q['budget'] = (Q['budget'] || 0) - (Q['nationalize_budget'] || 0);
 Q['works_program'] = (Q['works_program'] || 0) + 1;
 Q['urban_spd'] = (Q['urban_spd'] || 0) + (8 * (1 - (Q['dissent'] || 0)));
 Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
-Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1;
+window.partySystem.adjustRelations(Q, [{first: "spd", second: "z", delta: -1}]);
 
 Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) - 5;
 Q['national_spd'] = (Q['national_spd'] || 0) - 2;
@@ -288,7 +288,7 @@ Q['coup_progress'] = (Q['coup_progress'] || 0) + 3;
 Q['works_program'] = (Q['works_program'] || 0) + 1;
 Q['urban_spd'] = (Q['urban_spd'] || 0) + (8 * (1 - (Q['dissent'] || 0)));
 Q['national_spd'] = (Q['national_spd'] || 0) + (6 * (1 - (Q['dissent'] || 0)));
-Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 2;
+window.partySystem.adjustRelations(Q, [{first: "spd", second: "z", delta: -2}]);
 
 Q['z_relation'] = (Q['z_relation'] || 0) - 8;
 
@@ -354,7 +354,7 @@ Q['urban_spd'] = (Q['urban_spd'] || 0) + (6 * (1 - (Q['dissent'] || 0)));
 Q['national_spd'] = (Q['national_spd'] || 0) + (6 * (1 - (Q['dissent'] || 0)));
 
 
-Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1;
+window.partySystem.adjustRelations(Q, [{first: "spd", second: "z", delta: -1}]);
 Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) + 1;
 Q['wtb_implemented'] = (Q['wtb_implemented'] || 0) + 1;
 
@@ -388,7 +388,7 @@ Q['national_spd'] = (Q['national_spd'] || 0) + (8 * (1 - (Q['dissent'] || 0)));
 Q['works_program'] = (Q['works_program'] || 0) + 1;
 Q['z_relation'] = (Q['z_relation'] || 0) + 3;
 
- if (((Q['coalition_dissent'] || 0) >= 1) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) - 1; } 
+ if (((Q['coalition_dissent'] || 0) >= 1) ) { window.partySystem.adjustRelations(Q, [{first: "spd", second: "z", delta: 1}]); } 
 Q['wtb_implemented'] = (Q['wtb_implemented'] || 0) + 1;
  if (((Q['capital_strike_progress'] || 0) >= 3) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) - 1; } 
 Q['inflation'] = (Q['inflation'] || 0) + 1.5;

@@ -1,6 +1,6 @@
 go-to: modern_form_kenya_nospd
-choose-if: false
-view-if: false
+choose-if: modern_can_form_kenya_nospd = 1
+view-if: show_non_spd_coalitions
 title: Form a Kenya Coalition
 subtitle: CDU/CSU + Greens
 unavailable-subtitle: This coalition cannot command a majority or fails party compatibility.

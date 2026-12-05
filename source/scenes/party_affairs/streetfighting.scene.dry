@@ -1,7 +1,7 @@
 new-page: true
 is-card: true
 on-arrival: {!
-Q['streetfighting_timer'] = 6;
+Q['streetfighting_timer'] = 1;
 Q['month_actions'] = (Q['month_actions'] || 0) + 1;
  if (((Q['rb_militancy'] || 0) > 0.1) ) { 
 Q['rb_militarization_cost'] = 2;;

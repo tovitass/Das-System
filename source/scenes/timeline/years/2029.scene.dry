@@ -6,7 +6,7 @@ view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2029 and month 
 on-arrival: {!
 if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2029"; });
 !}
-title: 2029 — Federal Election Year
-subtitle: The government faces the voters
+title: 2029 — A Year of Political Debate
+subtitle: Parties make their case for the country’s direction
 
-A federal election is due this year. The SPD must defend its record, present a credible programme for the next term, and decide how to respond to a fragmented political landscape. Coalition choices will shape both the campaign and the government that follows.
+Debate turns to the country’s direction and priorities for the years ahead. The SPD must present a credible programme, assess its record and current role, and respond to a changing political landscape. The balance of support among parties shapes which proposals can be implemented through parliament.

@@ -2,7 +2,7 @@ new-page: true
 is-card: true
 tags: govt_affairs cabinet
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
-on-arrival: military_policy_timer = military_policy_timer + 6; month_actions = month_actions + 1
+on-arrival: military_policy_timer = military_policy_timer + 1; month_actions = month_actions + 1
 view-if: spd_in_government = 1 and ((defense_minister_party = "SPD") or (not defense_minister_party and reichswehr_minister_party = "SPD")) and military_policy_timer <= 0
 title: Defence Policy
 
@@ -21,7 +21,7 @@ Set a responsible Bundeswehr policy with democratic oversight, credible readines
 choose-if: (reichswehr_strength  > 0)
 on-arrival: {!
 Q['budget'] = (Q['budget'] || 0) + 1;
- if (((Q['in_grand_coalition'] || 0) == 1) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1; } 
+ if (((Q['in_grand_coalition'] || 0) == 1) ) { window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -1}]); } 
 Q['fdp_relation'] = (Q['fdp_relation'] || 0) - 8;
 Q['reichswehr_militancy'] = (Q['reichswehr_militancy'] || 0) - 1;
 Q['reichswehr_strength'] = (Q['reichswehr_strength'] || 0) - 20;
@@ -45,7 +45,7 @@ Reducing defense spending may limit readiness and support for service members tr
 choose-if: (budget  >= 1)
 on-arrival: {!
 Q['budget'] = (Q['budget'] || 0) - 1;
- if (((Q['coalition_dissent'] || 0) > 0) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) - 1; } 
+ if (((Q['coalition_dissent'] || 0) > 0) ) { window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: 1}]); } 
  if (((Q['reichswehr_loyalty'] || 0) < 1) ) { Q['reichswehr_loyalty'] = (Q['reichswehr_loyalty'] || 0) + 0.07; } 
 Q['reichswehr_strength'] = (Q['reichswehr_strength'] || 0) + 20;
 Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) + 5;
@@ -65,7 +65,7 @@ return ((Q['reparations'] || 0) >= 0);
 
 @reform
 choose-if: ((budget  >= 1)  and  (reichswehr_loyalty  < 1))
-on-arrival: coalition_dissent = coalition_dissent + 1 if (in_grand_coalition  == 1); reichswehr_loyalty = reichswehr_loyalty + 0.15; reichswehr_militancy = reichswehr_militancy - 0.5 if (reichswehr_loyalty  < 0.5); budget = budget - 1; coup_progress = coup_progress + 1; fdp_relation = fdp_relation - 5; pacifism = pacifism + 1; democratization = democratization + 1
+on-arrival: {! if ((Q["in_grand_coalition"]  == 1)) window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -1.0}]); Q["reichswehr_loyalty"] = Q["reichswehr_loyalty"] + 0.15; if ((Q["reichswehr_loyalty"]  < 0.5)) Q["reichswehr_militancy"] = Q["reichswehr_militancy"] - 0.5; Q["budget"] = Q["budget"] - 1; Q["coup_progress"] = Q["coup_progress"] + 1; Q["fdp_relation"] = Q["fdp_relation"] - 5; Q["pacifism"] = Q["pacifism"] + 1; Q["democratization"] = Q["democratization"] + 1; !}
 subtitle: -1 budget
 unavailable-subtitle: We do not have the budget. 
 

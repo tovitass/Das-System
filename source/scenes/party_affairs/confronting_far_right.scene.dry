@@ -1,7 +1,7 @@
 new-page: true
 is-card: true
 view-if: (((((afd_r  >= 10)  and  (far_right_urgency  > 1)))  and  (confronting_far_right_timer  == 0))  and  (iron_front_formed  == 0))
-on-arrival: confronting_far_right_seen = confronting_far_right_seen + 1; confronting_far_right_timer = 5; month_actions = month_actions + 1
+on-arrival: confronting_far_right_seen = confronting_far_right_seen + 1; confronting_far_right_timer = 1; month_actions = month_actions + 1
 tags: party_affairs antifascism
 title: Countering Far-Right Extremism
 

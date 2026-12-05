@@ -1,276 +1,220 @@
 new-page: true
 is-card: true
-view-if: (spd_in_government != 0  and  education_science_timer = 0  and  (black_thursday_seen = 0  or  return_to_normalcy = 1)  and  (((modern_scenario = 1  and  not historical_mode)  and  education_minister_party = 'spd')  or  ((not (modern_scenario = 1  and  not historical_mode))  and  spd_prussia != 0  and  chancellor_party = 'SPD')))
-on-arrival: education_science_timer = education_science_timer + 6; month_actions = month_actions + 1
+view-if: (spd_in_government != 0 and education_science_timer = 0 and (black_thursday_seen = 0 or return_to_normalcy = 1) and (((modern_scenario = 1 and not historical_mode) and education_minister_party = 'spd') or ((not (modern_scenario = 1 and not historical_mode)) and spd_prussia != 0 and chancellor_party = 'SPD')))
+on-arrival: education_science_timer = education_science_timer + 1; month_actions = month_actions + 1
 go-to: .education_science.ed_menu
 tags: govt_affairs cabinet
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
 title: Education and Research
 
-= Education and Research
+*** Education and Research ***
 
-Expand equal access to education and support independent research, innovation, and lifelong learning.
+Germany's education system faces persistent inequalities. A student's opportunities are still strongly influenced by family background, while schools and universities face pressure from staff shortages, uneven infrastructure, and growing demands for digital and scientific skills.
 
-@applied
-choose-if: (budget  >= 1)
-on-arrival: {!
-Q['budget'] = (Q['budget'] || 0) - 1;
-Q['science'] = (Q['science'] || 0) + 1;
-Q['applied_research'] = (Q['applied_research'] || 0) + 1;
- if ((((Q['economic_growth'] || 0) <= 8) && ((Q['applied_research'] || 0) <= 1)) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.5; } 
- if (((Q['applied_research'] || 0) > 1) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 3; } 
-Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
-Q['urban_spd'] = (Q['urban_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
-Q['greens_relation'] = (Q['greens_relation'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
- if (((Q['unemployed'] || 0) >= 4) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 0.5; } 
- if (((Q['capital_strike_progress'] || 0) > 1) ) { Q['capital_strike_progress'] = (Q['capital_strike_progress'] || 0) - 1; } 
-Q['science_funding'] = (Q['science_funding'] || 0) + 1;
-!}
-title: Fund applied research in economically useful technologies.
-subtitle: -1 budget
+Education policy is primarily the responsibility of the Länder. The federal government cannot impose a national curriculum or reorganize schools on its own, but it can support research, provide funding, negotiate joint programs with the states, and expand opportunities in areas where federal action is possible.
 
-Our research program focuses on collaborating with industry to develop useful technologies, creating new research institutions for applied science. This collaboration is focused on economic growth and development.
+Our goal is to strengthen public education, improve social mobility, and ensure that scientific and technological progress benefits society as a whole.
 
-@curriculum
-choose-if: (curriculum_timer =0)
-title: Change the educational curriculum.
-unavailable-subtitle: [? {!
-return ((Q['curriculum_timer'] || 0) > 0);
-!}: It is too early to change the curriculum again.  ?][? {!
-return (!(((Q['spd_prussia'] || 0)) !== 0));
-!}: We are not in control of the federal-state state government. ?]
+@ed_menu
+view-if: (not ((last_advisor_action) != 0))
 
-Many socialists believe that education in Germany is not fit for the modern era. Much of the educational system still follows imperial-era traditions of militaristic discipline, and far-right professors and students rule the universities. Nevertheless, there have been strides in bringing working-class children into the schools.
-
-What should be the major focus of our new curriculum?
-
-- @.education_science.dem_major
-- @.education_science.science_major
-- @.education_science.human_major
-- @.education_science.vocational_major
-- @.education_science.trad_major
-- @.education_science.ed_menu: Do not change the curriculum now.
+- @.education_science.increase_science: Invest in research and innovation.
+- @.education_science.structure: Negotiate an education program with the Länder.
+- @.education_science.public_hs: Improve access to higher education.
+- @.education_science.school_boards: Strengthen educational opportunity.
+- @.education_science.curriculum: Support civic and media education.
+- @.education_science.vocational: Strengthen vocational and continuing education.
+- @.education_science.cut_funding: Reduce research and education spending.
+- @return: Do not enact any policies for now.
 - @cancel_advisor_action
 
-@curriculum_minor
+@increase_science
+choose-if: ((economic_minister_party == "SPD") or (economic_minister_party == "spd"))
+title: Invest in research and innovation.
+unavailable-subtitle: This requires the Economic Ministry.
 
-And what should be a secondary focus of the curriculum?
+Federal research funding can strengthen Germany's scientific and technological capacity. We should support independent basic research as well as applied research that addresses public needs, including climate protection, industrial modernization, health, and sustainable production.
 
-- @.education_science.dem_minor
-- @.education_science.science_minor
-- @.education_science.human_minor
-- @.education_science.vocational_minor
-- @.education_science.trad_minor
+Funding should be allocated transparently, protect academic freedom, and ensure that publicly funded innovation creates public value.
+
+- @.education_science.kwg: Strengthen independent basic research.
+- @.education_science.applied: Expand applied research and technology transfer.
+- @.education_science.medical: Expand biomedical research.
+- @.education_science.cut_funding: Reduce research and education spending.
+- @.education_science.ed_menu: Return to education and research.
+
+@kwg
+choose-if: (budget >= 1)
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.science = (Number(Q.science) || 0) + 1; Q.kwg_research = (Number(Q.kwg_research) || 0) + 1; Q.science_funding = (Number(Q.science_funding) || 0) + 1; Q.education_science = (Number(Q.education_science) || 0) + 0.2; !}
+title: Strengthen independent basic research.
+subtitle: -1 budget
+
+Basic research is essential to scientific progress, even when its practical applications are not immediately apparent. We will provide stable funding for universities and independent research institutions, allocated through transparent and peer-reviewed processes.
+
+Research must remain independent of short-term commercial and political pressure. Public investment should protect academic freedom and strengthen Germany's long-term scientific capacity.
+
+@applied
+choose-if: (budget >= 1)
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.science = (Number(Q.science) || 0) + 1; Q.applied_research = (Number(Q.applied_research) || 0) + 1; Q.science_funding = (Number(Q.science_funding) || 0) + 1; Q.education_science = (Number(Q.education_science) || 0) + 0.2; !}
+title: Expand applied research and technology transfer.
+subtitle: -1 budget
+
+We will expand support for applied research in areas such as energy, industrial modernization, medical technology, and sustainable production. Federal funding will support cooperation between universities, research institutions, and industry, with public-interest conditions attached to publicly funded projects.
+
+The aim is to strengthen Germany's technological capacity and ensure that innovation contributes to high-quality employment and the ecological transformation of the economy.
+
+@medical
+choose-if: (budget >= 1)
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.science = (Number(Q.science) || 0) + 1; Q.medical_research = (Number(Q.medical_research) || 0) + 1; Q.science_funding = (Number(Q.science_funding) || 0) + 1; Q.education_science = (Number(Q.education_science) || 0) + 0.2; !}
+title: Expand public biomedical research.
+subtitle: -1 budget
+
+We will strengthen biomedical research, clinical studies, and cooperation between universities, hospitals, and public research institutions. Funding will support improved prevention, diagnosis, and treatment, while maintaining research ethics and patient rights.
+
+Public investment should help ensure that medical progress serves the public and improves access to effective healthcare.
 
 @cut_funding
-choose-if: (science_funding  >= 1)
-on-arrival: budget = budget + 1; science = science - 1; science_funding = science_funding - 1; applied_research = applied_research - 0.33; kwg_research = kwg_research - 0.33; medical_research = medical_research - 0.33; economic_growth = economic_growth - 0.5; national_spd = national_spd - 5; urban_spd = urban_spd - 2; greens_relation = greens_relation - 5; unemployed = unemployed + 0.3
-title: Cut science funding.
+choose-if: (science_funding >= 1)
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) + 1; Q.science = Math.max(0, (Number(Q.science) || 0) - 1); Q.science_funding = Math.max(0, (Number(Q.science_funding) || 0) - 1); Q.applied_research = Math.max(0, (Number(Q.applied_research) || 0) - 0.33); Q.kwg_research = Math.max(0, (Number(Q.kwg_research) || 0) - 0.33); Q.medical_research = Math.max(0, (Number(Q.medical_research) || 0) - 0.33); Q.education_science = Math.max(0, (Number(Q.education_science) || 0) - 0.2); Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) - 0.5; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) - 0.25; !}
+title: Reduce research and education spending.
 subtitle: +1 budget
-unavailable-subtitle: We have not funded science.
 
-We have cut funding for science. This has a negative effect on our economic growth, and unemployed scientists are less likely to support the SPD.
+In order to reduce public expenditure, the government has decided to scale back selected research and education programs. Existing commitments will be reviewed, and some planned initiatives will be delayed or cancelled.
+
+The cuts may weaken research capacity and slow the implementation of education programs. Their longer-term consequences will depend on which projects are affected and whether the Länder or other institutions compensate for the reduction.
+
+@structure
+title: Negotiate an education program with the Länder.
+
+Educational opportunity should not depend on a child's family income or the resources of their municipality. We will seek an agreement with the Länder to improve support for disadvantaged schools, strengthen all-day education, and expand access to tutoring and learning assistance.
+
+The federal government will contribute funding and coordinate national goals, while the Länder retain responsibility for school administration and curricula.
+
+- @.education_science.public_hs: Improve access to higher education.
+- @.education_science.school_boards: Strengthen participation in school life.
+- @.education_science.public_schools: Support school infrastructure.
+- @.education_science.ed_menu: Return to education and research.
+
+@public_schools
+choose-if: (budget >= 1)
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.public_hs = (Number(Q.public_hs) || 0) + 1; Q.education_science = (Number(Q.education_science) || 0) + 0.3; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.5; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.25; !}
+title: Support modern school infrastructure.
+subtitle: -1 budget
+
+Many schools need better buildings, accessible facilities, reliable internet, and modern learning environments. We will work with the Länder and municipalities to expand investment in school infrastructure, particularly in communities with limited financial resources.
+
+The program will prioritize long-term improvements rather than short-term announcements.
+
+@public_hs
+choose-if: (budget >= 1)
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.public_hs = (Number(Q.public_hs) || 0) + 1; Q.education_science = (Number(Q.education_science) || 0) + 0.3; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.25; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.5; !}
+title: Improve access to higher education.
+subtitle: -1 budget
+
+Access to university should not depend on a student's family wealth. We will work with the Länder to improve student support, reduce financial barriers, and strengthen access for students from disadvantaged backgrounds.
+
+Public universities should remain accessible institutions that serve education, research, and society.
+
+@school_boards
+view-if: (school_boards = 0)
+on-arrival: {! Q.school_boards = (Number(Q.school_boards) || 0) + 1; Q.education_science = (Number(Q.education_science) || 0) + 0.2; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.35; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.15; !}
+title: Strengthen participation in school life.
+
+Students, parents, teachers, and local communities should have meaningful opportunities to participate in school decision-making. We will support stronger participation through cooperation with the Länder, while respecting the different structures established under state law.
+
+@curriculum
+title: Support civic and media education.
+
+Democratic society depends on people being able to evaluate information, recognize disinformation, and understand their constitutional rights. We will support civic education, media literacy, and educational projects that encourage democratic participation and critical thinking.
+
+The program will be developed in cooperation with the Länder and independent educational institutions, while respecting academic freedom and political neutrality.
 
 @dem_major
-on-arrival: curriculum_timer = 50; major_curriculum = "democratic"; pro_republic = pro_republic + (5 * (1 - dissent)); urban_spd = urban_spd + (3 * (1 - dissent)); democratization = democratization + 1; z_relation = z_relation - 3; fdp_relation = fdp_relation - 5; coalition_dissent = coalition_dissent + 1 if ((in_grand_coalition ) != 0); pacifism = pacifism + 1; education_science = education_science + 0.3
-go-to: .education_science.curriculum_minor
-title: Democratic curriculum
-subtitle: Critical thinking, democratic citizenship, and collaboration
+on-arrival: {! Q.curriculum_timer = 50; Q.major_curriculum = "democratic"; Q.pro_republic = (Number(Q.pro_republic) || 0) + 1; Q.democratization = (Number(Q.democratization) || 0) + 0.5; Q.education_science = (Number(Q.education_science) || 0) + 0.2; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.3; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.2; !}
+go-to: .education_science.ed_menu
+title: Support civic and media education.
+subtitle: Civic education, media literacy, and democratic participation
 
-We should teach students how to be citizens of a democratic republic, by teaching them to critically evaluate politics and current events, to exercise their rights and to respect the rights of other citizens. Traditionalists of all stripes are critical of this curriculum.
+We will support civic education, media literacy, and democratic participation through federal grants and cooperation with the Länder. The initiative aims to strengthen democratic resilience and critical thinking without imposing a uniform curriculum.
 
 @dem_minor
 view-if: (major_curriculum != "democratic")
-on-arrival: minor_curriculum = "democratic"; pro_republic = pro_republic + (3 * (1 - dissent)); urban_spd = urban_spd + (2 * (1 - dissent)); democratization = democratization + 1; z_relation = z_relation - 2; fdp_relation = fdp_relation - 3
-title: Democratic curriculum
-subtitle: Critical thinking, democratic citizenship, and collaboration
+on-arrival: {! Q.minor_curriculum = "democratic"; Q.pro_republic = (Number(Q.pro_republic) || 0) + 0.5; Q.education_science = (Number(Q.education_science) || 0) + 0.1; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.15; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.1; !}
+title: Support civic and media education.
+subtitle: Civic education, media literacy, and democratic participation
 
-We should teach students how to be citizens of a democratic republic, by teaching them to critically evaluate politics and current events, to exercise their rights and to respect the rights of other citizens. Traditionalists of all stripes are critical of this curriculum.
+The federal government will support educational projects that help young people understand democratic institutions, evaluate information, and participate responsibly in public life.
 
-@ed_menu
-view-if: (not ((last_advisor_action ) != 0))
-
-- @.education_science.increase_science
-- @.education_science.structure
-- @.education_science.curriculum
-- @return: Do not enact any policies for now.
-- @easy_discard
-- @cancel_advisor_action
-
-@human_major
-on-arrival: curriculum_timer = 50; major_curriculum = "humanist"; greens_relation = greens_relation + (3 * (1 - dissent)); national_spd = national_spd + (4 * (1 - dissent)); education_science = education_science + 0.2
-go-to: .education_science.curriculum_minor
-title: Humanist curriculum
-subtitle: Arts, literature, history, and philosophy
-
-Our educational curriculum should be focused on the humanities, including arts, literature, history, and philosophy. Some criticize this curriculum as focusing too much on "useless" subjects, while others worry that the arts establishment is too closely tied to romantic nationalism.
-
-@human_minor
-view-if: (major_curriculum != "humanist")
-on-arrival: minor_curriculum = "humanist"; national_spd = national_spd + (3 * (1 - dissent)); greens_relation = greens_relation + (3 * (1 - dissent))
-title: Humanist curriculum
-subtitle: Arts, literature, history, and philosophy
-
-Our educational curriculum should be focused on the humanities, including arts, literature, history, and philosophy. Some criticize this curriculum as focusing too much on "useless" subjects, while others worry that the arts establishment is too closely tied to romantic nationalism.
-
-@increase_science
-choose-if: (economic_minister_party == "SPD")
-title: Increase funding for scientific research.
-unavailable-subtitle: This requires the Economic Ministry.
-
-Socialism has always stood for science and rationality. Despite the setbacks of the First World War, hyperinflation, and the politicized and reactionary attitudes of many academics, science in the German Republic is still the envy of the world. With a great expansion of funding, we hope to keep it that way, and expand on our achievements.
-
-- @.education_science.kwg
-- @.education_science.applied
-- @.education_science.medical
-- @.education_science.cut_funding
-- @.education_science.ed_menu: Do not increase research funding.
-- @cancel_advisor_action
-
-@kwg
-choose-if: (budget  >= 1)
-on-arrival: {!
-Q['budget'] = (Q['budget'] || 0) - 1;
-Q['science'] = (Q['science'] || 0) + 1;
-Q['kwg_research'] = (Q['kwg_research'] || 0) + 1;
- if (((Q['economic_growth'] || 0) <= 8) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.3; } 
-Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
-Q['greens_relation'] = (Q['greens_relation'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
- if (((Q['unemployed'] || 0) >= 4) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 0.2; } 
-Q['west_relation'] = (Q['west_relation'] || 0) + 1;
-Q['science_funding'] = (Q['science_funding'] || 0) + 1;
-!}
-title: Fund the Kaiser Wilhelm Society for basic scientific research.
+@vocational
+choose-if: (budget >= 1)
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.education_science = (Number(Q.education_science) || 0) + 0.3; Q.vocational_education = (Number(Q.vocational_education) || 0) + 1; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.45; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.3; !}
+title: Strengthen vocational and continuing education.
 subtitle: -1 budget
 
-The Kaiser Wilhelm Society is one of the most respected scientific research institutions in the world, with physicist Albert Einstein as its most famous employee. Our research program is to provide the Society with additional resources to hire and train scientists and conduct fundamental research, based on the scientists' own interests.
+Germany's vocational education system is a major strength, but young people still face difficulties finding suitable apprenticeships, while many industries need new skills. We will work with employers, trade unions, and the Länder to improve training quality, expand apprenticeship opportunities, and strengthen cooperation between vocational schools and workplaces.
 
-@medical
-choose-if: (budget  >= 1)
-on-arrival: {!
-Q['budget'] = (Q['budget'] || 0) - 1;
-Q['science'] = (Q['science'] || 0) + 1;
-Q['medical_research'] = (Q['medical_research'] || 0) + 1;
- if (((Q['economic_growth'] || 0) <= 8) ) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.4; } 
-Q['national_spd'] = (Q['national_spd'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
-Q['urban_spd'] = (Q['urban_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
-Q['greens_relation'] = (Q['greens_relation'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
- if (((Q['unemployed'] || 0) >= 4) ) { Q['unemployed'] = (Q['unemployed'] || 0) - 0.2; } 
-Q['science_funding'] = (Q['science_funding'] || 0) + 1;
-!}
-title: Fund biomedical research at the hospitals and medical schools.
-subtitle: -1 budget
-
-Our research program focuses on medical research to improve the treatment of diseases and public health. [? {!
-return (((Q['change_sex'] || 0)) !== 0);
-!}: Some of our medical advancements include new methods for sex change surgery and hormone therapy for transsexual individuals. ?]
-
-@public_hs
-choose-if: (budget  >= 1)
-on-arrival: budget = budget - 1; public_hs = public_hs + 1; urban_spd = urban_spd + (6 * (1 - dissent)); national_spd = national_spd + (3 * (1 - dissent)); prussian_police_loyalty = prussian_police_loyalty + 0.04; education_science = education_science + 0.5; unemployed = unemployed - 0.2; economic_growth = economic_growth + 0.2; pro_republic = pro_republic + (4 * (1 - dissent))
-max-visits: 3
-count-visits-max: 3
-title: Increase educational opportunities for the working class by funding public high schools.
-subtitle: -1 budget
-
-We have funded more public secondary schools so that proletarian children may receive the same education as middle and upper-class children, and can be prepared for universities.
-
-@school_boards
-on-arrival: school_boards = school_boards + 1; urban_spd = urban_spd + (3 * (1 - dissent)); national_spd = national_spd + (3 * (1 - dissent)); national_spd = national_spd + (2 * (1 - dissent)); education_science = education_science + 0.2
-view-if: (school_boards =0)
-title: Create elected school boards to give local areas more control over education.
-
-We have created local elected school boards, and delegated some of the decision-making for local schools to them.
-
-@science_major
-on-arrival: curriculum_timer = 50; major_curriculum = "scientific"; education_science = education_science + 1; coalition_dissent = coalition_dissent + 1 if ((in_weimar_coalition ) != 0); z_relation = z_relation - 5; greens_relation = greens_relation + (4 * (1 - dissent)); die_linke_relation = die_linke_relation + (3 * (1 - dissent)); national_spd = national_spd + (3 * (1 - dissent)); urban_spd = urban_spd + (2 * (1 - dissent))
-go-to: .education_science.curriculum_minor
-title: Scientific curriculum
-subtitle: Modern science, mathematics, and technical skills
-
-Our educational system should reflect the modern age, and we should teach science and rational thinking. Religious conservatives tend to react negatively against this.
-
-@science_minor
-view-if: (major_curriculum != "scientific")
-on-arrival: minor_curriculum = "scientific"; education_science = education_science + 0.5; z_relation = z_relation - 3; greens_relation = greens_relation + (3 * (1 - dissent)); die_linke_relation = die_linke_relation + (2 * (1 - dissent)); national_spd = national_spd + (2 * (1 - dissent)); urban_spd = urban_spd + (2 * (1 - dissent))
-title: Scientific curriculum
-subtitle: Modern science, mathematics, and technical skills
-
-Our educational system should reflect the modern age, and we should teach science and rational thinking. Religious conservatives tend to react negatively against this.
-
-@secularize
-choose-if: budget >= 1
-view-if: (secularized =0)
-title: Support secular schools to end the religious dominance in education.
-subtitle: -1 budget
-unavailable-subtitle: -1 budget - requres a majority of parties to support secular schools.
-
-Are you sure about this? Coalition partners may oppose a rapid change to the school system.
-
-- @.education_science.secularize_2: Yes, do it.
-- @.education_science.ed_menu: No, do not touch religious education.
-- @cancel_advisor_action
-
-@secularize_2
-on-arrival: {! Q.secularized = 1; Q.budget = (Number(Q.budget) || 0) - 1; Q.education_science = (Number(Q.education_science) || 0) + 0.5; Q.government_trust = Math.max(0, (Number(Q.government_trust) || 0) - 2); if (window.partySystem && (Q.government_parties || []).indexOf('cdu') !== -1) window.partySystem.adjustRelation(Q, 'spd', 'cdu', -3); !}
-go-to: root
-subtitle: -1 Budget.
-
-The government has funded secular community schools to expand access to education while respecting families’ choices.
-
-[? {!
-return false;
-!}: Of course, the CDU/CSU is in revolt at this proposal, and have called for a vote of no confidence in our government. ?]
-
-@structure
-title: Change the structure and funding of education.
-
-Education in Germany has traditionally been organized on religious and class lines. Schools are often either Protestant or Catholic (or rarely Jewish), and religious classes are required in most mixed-denomination schools. In addition, the working class has at most eight years of public education in primary and middle schools, while the middle and upper classes have access to private schools and Gymnasiums that prepare students for universities. Thus, the universities tend to be dominated by conservatives and reactionaries, which has negative consequences for bureaucratic recruitment.
-
-- @.education_science.secularize
-- @.education_science.public_hs
-- @.education_science.school_boards
-- @.education_science.ed_menu: Do not change school funding or organization.
-- @cancel_advisor_action
-
-@trad_major
-on-arrival: {!
-Q['curriculum_timer'] = 50;
-Q['major_curriculum'] = "traditional";
-Q['fdp_relation'] = (Q['fdp_relation'] || 0) + (5 * (1 - (Q['dissent'] || 0)));
-Q['z_relation'] = (Q['z_relation'] || 0) + (4 * (1 - (Q['dissent'] || 0)));
-Q['national_spd'] = (Q['national_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
-Q['rural_spd'] = (Q['rural_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
- if (((Q['pacifism'] || 0) > 0) ) { Q['pacifism'] = (Q['pacifism'] || 0) - 1; } 
-Q['pro_republic'] = (Q['pro_republic'] || 0) - 5;
-Q['education_science'] = (Q['education_science'] || 0) + 0.2;
-!}
-go-to: .education_science.curriculum_minor
-title: Traditional curriculum
-subtitle: Classics, discipline, and nationalism
-
-The traditional curriculum had a focus on ancient history and language (particularly Latin and Greek), as well as rigid discipline and some level of militarism.
-
-@trad_minor
-view-if: (major_curriculum != "traditional")
-on-arrival: minor_curriculum = "traditional"; fdp_relation = fdp_relation + (2 * (1 - dissent)); z_relation = z_relation + (2 * (1 - dissent)); national_spd = national_spd + (2 * (1 - dissent)); rural_spd = rural_spd + (2 * (1 - dissent)); pro_republic = pro_republic - 3
-title: Traditional curriculum
-subtitle: Classics, discipline, and nationalism
-
-The traditional curriculum had a focus on ancient history and language (particularly Latin and Greek), as well as rigid discipline.
+Vocational education should be a respected pathway with opportunities for further qualification and career progression.
 
 @vocational_major
-on-arrival: curriculum_timer = 50; major_curriculum = "vocational"; fdp_relation = fdp_relation + (3 * (1 - dissent)); greens_relation = greens_relation + (3 * (1 - dissent)); urban_spd = urban_spd + (4 * (1 - dissent)); rural_spd = rural_spd + (2 * (1 - dissent)); national_spd = national_spd + (3 * (1 - dissent)); national_spd = national_spd - 1; unemployed = unemployed - 0.1; education_science = education_science + 0.5
-go-to: .education_science.curriculum_minor
-title: Vocational curriculum
-subtitle: Useful technical skills for future careers
+on-arrival: {! Q.curriculum_timer = 50; Q.major_curriculum = "vocational"; Q.education_science = (Number(Q.education_science) || 0) + 0.3; Q.vocational_education = (Number(Q.vocational_education) || 0) + 1; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.4; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.3; !}
+go-to: .education_science.ed_menu
+title: Strengthen vocational training.
+subtitle: Apprenticeships and practical skills
 
-Education should be focused on providing a useful hands-on education, and teach the skills that will be most useful for students' future lives.
+We will improve apprenticeship opportunities, training quality, and cooperation between vocational schools and workplaces. The goal is to make vocational pathways attractive, respected, and open to further qualification.
 
 @vocational_minor
 view-if: (major_curriculum != "vocational")
-on-arrival: minor_curriculum = "vocational"; education_science = education_science + 0.3; urban_spd = urban_spd + (3 * (1 - dissent)); national_spd = national_spd + (2 * (1 - dissent))
-title: Vocational curriculum
-subtitle: Useful technical skills for future careers
+on-arrival: {! Q.minor_curriculum = "vocational"; Q.education_science = (Number(Q.education_science) || 0) + 0.1; Q.vocational_education = (Number(Q.vocational_education) || 0) + 0.5; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.2; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.15; !}
+title: Support lifelong learning.
+subtitle: Continuing education and retraining
 
-Education should be focused on providing a useful hands-on education, and teach the skills that will be most useful for students' future lives.
+Workers should have opportunities to develop new skills throughout their careers. We will expand support for continuing education and retraining, particularly for people affected by industrial transformation, technological change, or long-term unemployment.
+
+@human_major
+on-arrival: {! Q.curriculum_timer = 50; Q.major_curriculum = "humanist"; Q.education_science = (Number(Q.education_science) || 0) + 0.2; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.2; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.15; !}
+go-to: .education_science.ed_menu
+title: Support humanities and cultural education.
+subtitle: Arts, literature, history, and philosophy
+
+Education should provide a strong grounding in history, literature, philosophy, languages, and the arts. These subjects develop cultural understanding and critical thinking, even when their benefits are not easily measured in immediate economic output.
+
+@human_minor
+view-if: (major_curriculum != "humanist")
+on-arrival: {! Q.minor_curriculum = "humanist"; Q.education_science = (Number(Q.education_science) || 0) + 0.1; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.1; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.1; !}
+title: Support humanities and cultural education.
+subtitle: Arts, literature, history, and philosophy
+
+We will support humanities teaching and educational projects in cooperation with the Länder, universities, and cultural institutions.
+
+@science_major
+on-arrival: {! Q.curriculum_timer = 50; Q.major_curriculum = "scientific"; Q.education_science = (Number(Q.education_science) || 0) + 0.3; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.3; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.2; !}
+go-to: .education_science.ed_menu
+title: Support scientific and digital literacy.
+subtitle: Mathematics, scientific knowledge, and digital skills
+
+We will support initiatives that strengthen mathematics, scientific literacy, digital skills, and rational inquiry. The aim is to prepare people to understand a rapidly changing world and participate in technological and social development.
+
+@science_minor
+view-if: (major_curriculum != "scientific")
+on-arrival: {! Q.minor_curriculum = "scientific"; Q.education_science = (Number(Q.education_science) || 0) + 0.1; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.15; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.1; !}
+title: Support scientific and digital literacy.
+subtitle: Mathematics, scientific knowledge, and digital skills
+
+The federal government will support educational projects that strengthen scientific understanding, digital competence, and evidence-based reasoning.
+
+@trad_major
+on-arrival: {! Q.curriculum_timer = 50; Q.major_curriculum = "traditional"; Q.education_science = (Number(Q.education_science) || 0) + 0.2; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.2; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.15; !}
+go-to: .education_science.ed_menu
+title: Strengthen foundational knowledge and academic standards.
+subtitle: Core knowledge, structured learning, and academic rigor
+
+Students need secure foundations in reading, writing, mathematics, history, and other core subjects. We will support initiatives that improve teaching quality, strengthen foundational skills, and provide appropriate academic challenge.
+
+@trad_minor
+view-if: (major_curriculum != "traditional")
+on-arrival: {! Q.minor_curriculum = "traditional"; Q.education_science = (Number(Q.education_science) || 0) + 0.1; Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.1; Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.1; !}
+title: Strengthen foundational knowledge.
+subtitle: Core knowledge and academic rigor
+
+We will support initiatives that help students develop strong foundational skills and access high-quality teaching.

@@ -6,7 +6,7 @@ view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2027 and month 
 on-arrival: {!
 if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2027"; });
 !}
-title: 2027 — Delivering on the Coalition’s Promises
-subtitle: A governing programme meets the pressures of daily life
+title: 2027 — Choices and Compromises
+subtitle: Public priorities meet the pressures of daily life
 
-The government enters a demanding year. Household costs, secure work, public services, migration, climate policy, and European security all shape the political debate. The SPD must show what it can achieve in government while keeping its coalition together and rebuilding public trust.
+Household costs, secure work, public services, migration, climate policy, and European security shape the political debate. Parties face pressure to show what their proposals can achieve and where compromise is possible. The SPD must explain its record and priorities in light of its role in parliament, while working to strengthen public trust.

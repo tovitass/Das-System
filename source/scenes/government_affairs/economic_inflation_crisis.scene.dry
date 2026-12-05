@@ -1,0 +1,46 @@
+new-page: true
+is-card: true
+tags: crisis_deck
+card-image: img/inflation.jpg
+choose-if: {!
+var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
+var cooldowns = Q.crisis_card_cooldowns || {};
+return Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.spd_in_government) === 1 &&
+  now >= (Number(cooldowns.economic_inflation) || 0) &&
+  (Array.isArray(Q.active_crises) ? Q.active_crises : []).some(function(crisis) {
+    return crisis && crisis.id === "economic_inflation" && Number(crisis.expiresAt) >= now;
+  });
+!}
+unavailable-subtitle: Inflation is below the crisis threshold or this card is on cooldown.
+on-arrival: {!
+var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
+var cooldowns = Q.crisis_card_cooldowns || (Q.crisis_card_cooldowns = {});
+cooldowns.economic_inflation = now + 3;
+window.electionSystem.recordCrisisCardUse(Q, now, 3);
+Q.month_actions = (Number(Q.month_actions) || 0) + 1;
+!}
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+title: Respond to High Inflation
+
+= Respond to High Inflation
+
+Inflation has crossed the crisis threshold. Choose whether to ease pressure on household costs or address the supply constraints driving prices.
+
+- @.economic_inflation_crisis.relief: Provide temporary household relief
+- @.economic_inflation_crisis.supply: Address supply bottlenecks
+- @easy_discard
+
+@relief
+choose-if: budget >= 1
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.inflation = Math.max(0, (Number(Q.inflation) || 0) - 0.4); Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); !}
+title: Provide temporary household relief
+subtitle: -1 Budget; inflation -0.4
+
+Use temporary, targeted support to help households manage essential costs while prices remain high.
+
+@supply
+on-arrival: {! Q.inflation = Math.max(0, (Number(Q.inflation) || 0) - 0.2); Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1; !}
+title: Address supply bottlenecks
+subtitle: Inflation -0.2; growth +0.1
+
+Coordinate with employers and regional authorities to ease bottlenecks in essential goods and services.

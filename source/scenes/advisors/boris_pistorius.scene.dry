@@ -20,7 +20,7 @@ Boris Pistorius advises on Defence policy, security, and military readiness.
 choose-if: ((advisor_action_timer  <= 0)  and  (spd_in_government =1))
 on-arrival: {!
 Q['advisor_action_timer'] = 6;
- if ((((Q['spd_in_government'] || 0)===1) && ((Q['coalition_dissent'] || 0) > 0)) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) - 1; } 
+ if ((((Q['spd_in_government'] || 0)===1) && ((Q['coalition_dissent'] || 0) > 0)) ) { window.partySystem.adjustRelations(Q, [{first: "spd", second: "cdu", delta: 1}]); } 
 Q['z_relation'] = (Q['z_relation'] || 0) + 5;
 Q['greens_relation'] = (Q['greens_relation'] || 0) + 5;
 Q['fdp_relation'] = (Q['fdp_relation'] || 0) + 5;

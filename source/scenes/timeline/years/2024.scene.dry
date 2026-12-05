@@ -7,6 +7,6 @@ on-arrival: {!
 if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2024"; }); }
 if (Q.modern_scenario === 1 && !Q.historical_mode) { window.electionSystem.scheduleEarlyElection(Q, 13); window.electionSystem.installCaretaker(Q); }
 !}
-title: 2024 — Coalition Breakdown
+title: 2024 — Political Uncertainty
 
-The traffic-light coalition collapses after months of disputes over the federal budget and economic policy. Chancellor Olaf Scholz dismisses Finance Minister Christian Lindner in November; a confidence vote and early election now loom. The SPD must defend its record while preparing for a campaign on jobs, public services, security, and the cost of living.
+Disputes over the federal budget and economic policy deepen uncertainty in national politics. Questions of confidence, parliamentary cooperation, and the timing of the next election come into focus. The SPD and other parties must explain their positions on jobs, public services, security, and the cost of living as voters weigh the choices ahead.

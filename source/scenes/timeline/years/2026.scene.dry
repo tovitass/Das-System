@@ -6,6 +6,6 @@ view-if: (year  = 2026  and  month  = 1)
 on-arrival: {!
 if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2026"; }); }
 !}
-title: 2026 — Governing in a Fractured Parliament
+title: 2026 — A Shifting Parliamentary Landscape
 
-A year into the CDU/CSU–SPD government led by Friedrich Merz, the SPD must decide how to influence policy from inside the coalition. Pressure is growing over the cost of living, migration, climate targets, public investment, and Germany’s role in European security. The next federal election is scheduled for September 2029.
+The balance of power in parliament shapes which policies can move forward and where compromise is possible. Public attention stays on the cost of living, migration, climate targets, public investment, and Germany’s role in European security. The SPD must consider how to advance its priorities from its current position and prepare for the political choices still to come.

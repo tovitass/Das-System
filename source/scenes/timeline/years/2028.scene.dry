@@ -6,7 +6,7 @@ view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2028 and month 
 on-arrival: {!
 if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2028"; });
 !}
-title: 2028 — A Government Under Pressure
-subtitle: Policy disputes sharpen as the next election approaches
+title: 2028 — Public Priorities in Focus
+subtitle: Policy debates sharpen as public priorities evolve
 
-With the next federal election due next year, coalition disagreements become harder to contain. Voters judge the government on jobs, living standards, housing, climate action, and its response to international instability. The SPD must decide which compromises it can defend and what it wants to offer voters next.
+Disagreements over policy become more prominent as people weigh competing plans for jobs, living standards, housing, climate action, and international instability. The SPD must decide which proposals to defend and how to explain its priorities in the political landscape of the moment.

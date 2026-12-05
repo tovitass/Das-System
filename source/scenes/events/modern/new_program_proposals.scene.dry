@@ -37,19 +37,15 @@ Q.demsocs_strength = 51; Q.pragmatists_strength = 25; Q.reformists_strength = 24
 Q.demsocs_dissent = Math.max(0, (Number(Q.demsocs_dissent) || 0) - 10);
 window.partySystem.setRelation(Q, "spd", "cdu", 15);
 window.partySystem.setRelation(Q, "spd", "csu", 15);
+window.partySystem.adjustRelation(Q, "spd", "die_linke", 15, 0);
 var unionPartners = (Array.isArray(Q.government_parties) ? Q.government_parties : []).map(function(id) { return String(id).toLowerCase(); });
 if (unionPartners.indexOf("cdu") !== -1 || unionPartners.indexOf("csu") !== -1) {
-  window.electionSystem.installCaretaker(Q);
-  window.electionSystem.scheduleEarlyElection(Q, 5);
-  var electionMonthIndex = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1) - 1 + 5;
-  Q.next_election_time = (Number(Q.time) || 0) + 5;
-  Q.next_election_year = Math.floor(electionMonthIndex / 12);
-  Q.next_election_month = electionMonthIndex % 12 + 1;
-  Q.time_to_election = 5; Q.early_election_scheduled = 1;
   Q.coalition_break_reason = "The SPD’s United Left programme made continued government with the CDU/CSU impossible.";
+  window.electionSystem.collapseCoalition(Q, Q.coalition_break_reason, 5);
   if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "modern_federal_election"; });
 }
 !}
+go-to: coalition_collapse if (coalition_collapse_event_pending = 1)
 title: The United Left
 
 The Democratic Socialists propose confronting the Schröder legacy and Agenda 2010, mobilising trade unions, rebuilding relations with Die Linke, and negotiating a common political programme. They aim to unite the SPD and Die Linke as one democratic socialist party.

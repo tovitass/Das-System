@@ -70,7 +70,8 @@ return (Q['next_election_year'] || 0);
 !} +].
 
 @ministry_affairs
-choose-if: (finance_minister_party == "SPD")
+choose-if: ((advisor_action_timer == 0) and (spd_in_government == 1) and (finance_minister_party == "SPD"))
+on-arrival: advisor_action_timer = 6; fiscal_policy_timer = fiscal_policy_timer - 6; last_advisor_action = 1
 unavailable-subtitle: We don't have the Finance Ministry.
 go-to: fiscal_policy
 title: Finance Affairs

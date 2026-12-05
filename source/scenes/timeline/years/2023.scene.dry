@@ -8,7 +8,7 @@ if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_ev
 if (Q.unemployed >= 20) { Q.unemployed -= 2; Q.inflation += 1; }
 !}
 count-visits-max: 1
-title: 2023 — The Coalition Under Pressure
+title: 2023 — Political Choices Under Pressure
 subtitle: Happy new year!
 
-The governing coalition is under strain. High energy costs, inflation, housing shortages, and disputes over climate policy test public patience. The government must show that the transition to a climate-neutral economy can be fair, practical, and compatible with secure jobs.
+High energy costs, inflation, housing shortages, and climate policy test public patience. Political parties face pressure to show how the transition to a climate-neutral economy can be fair, practical, and compatible with secure jobs. The SPD must weigh the proposals it can support and the alternatives it wants voters to consider.

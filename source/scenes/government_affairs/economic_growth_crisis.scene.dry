@@ -1,0 +1,47 @@
+new-page: true
+is-card: true
+tags: crisis_deck
+card-image: img/EconGrowth.jpg
+choose-if: {!
+var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
+var cooldowns = Q.crisis_card_cooldowns || {};
+return Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.spd_in_government) === 1 &&
+  now >= (Number(cooldowns.economic_growth) || 0) &&
+  (Array.isArray(Q.active_crises) ? Q.active_crises : []).some(function(crisis) {
+    return crisis && crisis.id === "economic_growth" && Number(crisis.expiresAt) >= now;
+  });
+!}
+unavailable-subtitle: Growth is above the crisis threshold or this card is on cooldown.
+on-arrival: {!
+var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
+var cooldowns = Q.crisis_card_cooldowns || (Q.crisis_card_cooldowns = {});
+cooldowns.economic_growth = now + 3;
+window.electionSystem.recordCrisisCardUse(Q, now, 3);
+Q.month_actions = (Number(Q.month_actions) || 0) + 1;
+!}
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+title: Respond to Economic Stagnation
+
+= Respond to Economic Stagnation
+
+Growth has fallen below zero. Choose whether to support demand now or invest in projects that create work and increase productive capacity.
+
+- @.economic_growth_crisis.invest: Accelerate public investment
+- @.economic_growth_crisis.demand: Support household demand
+- @easy_discard
+
+@invest
+choose-if: budget >= 2
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.5; Q.unemployed = Math.max(1, (Number(Q.unemployed) || 0) - 0.2); !}
+title: Accelerate public investment
+subtitle: -2 Budget; growth +0.5; unemployment -0.2
+
+Bring forward ready-to-start infrastructure and energy projects, with a focus on work that can begin quickly.
+
+@demand
+choose-if: budget >= 1
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.3; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); !}
+title: Support household demand
+subtitle: -1 Budget; growth +0.3
+
+Provide targeted support to households most likely to spend it locally and sustain jobs.

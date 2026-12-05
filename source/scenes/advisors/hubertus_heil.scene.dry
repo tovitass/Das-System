@@ -20,7 +20,7 @@ Hubertus Heil advises on Employment, training, and workers’ rights.
 choose-if: ((advisor_action_timer  <= 0)  and  ((((((spd_prussia ) != 0)  or  ((in_weimar_coalition ) != 0))  or  ((in_grand_coalition ) != 0))  or  ((in_popular_front ) != 0))))
 on-arrival: {!
 Q['advisor_action_timer'] = 6;
- if ((((Q['spd_in_government'] || 0)===1) && ((Q['coalition_dissent'] || 0) > 0)) ) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) - 1; } 
+ if ((((Q['spd_in_government'] || 0)===1) && ((Q['coalition_dissent'] || 0) > 0)) ) { window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: 1}]); } 
 Q['z_relation'] = (Q['z_relation'] || 0) + 6;
 Q['greens_relation'] = (Q['greens_relation'] || 0) + 6;
 Q['fdp_relation'] = (Q['fdp_relation'] || 0) + 2;

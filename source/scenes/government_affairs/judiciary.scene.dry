@@ -1,7 +1,7 @@
 new-page: true
 is-card: true
 view-if: spd_in_government = 1 and justice_minister_party = "SPD" and judiciary_timer = 0
-on-arrival: month_actions = month_actions + 1; judiciary_timer = judiciary_timer + 6
+on-arrival: month_actions = month_actions + 1; judiciary_timer = judiciary_timer + 1
 tags: govt_affairs cabinet
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
 card-image: img/Justice_Ministry_Card.png
@@ -26,7 +26,7 @@ Q.democratization = (Number(Q.democratization) || 0) + 1;
 if (Q.democratization >= 3) Q.urban_spd = (Number(Q.urban_spd) || 0) + 3 * (1 - (Number(Q.dissent) || 0));
 Q.judicial_reform = (Number(Q.judicial_reform) || 0) + 1;
 Q.pro_republic = (Number(Q.pro_republic) || 0) + 3 * (1 - (Number(Q.dissent) || 0));
-Q.judiciary_timer = (Number(Q.judiciary_timer) || 0) + 3;
+Q.judiciary_timer = (Number(Q.judiciary_timer) || 0) + 1;
 if (Q.modern_scenario === 1 && !Q.historical_mode) {
   Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 5);
   if ((Q.government_parties || []).indexOf('cdu') !== -1 && window.partySystem) window.partySystem.adjustRelation(Q, 'spd', 'cdu', -2);
@@ -40,12 +40,12 @@ choose-if: (budget  >= 1)
 on-arrival: {!
 Q.budget = (Number(Q.budget) || 0) - 1;
 Q.democratization = (Number(Q.democratization) || 0) + 2;
-if (Q.in_grand_coalition === 1) Q.coalition_dissent = (Number(Q.coalition_dissent) || 0) + 1;
 if (Q.democratization >= 3) Q.urban_spd = (Number(Q.urban_spd) || 0) + 5 * (1 - (Number(Q.dissent) || 0));
 Q.judicial_reform = (Number(Q.judicial_reform) || 0) + 2;
 Q.pro_republic = (Number(Q.pro_republic) || 0) + 5 * (1 - (Number(Q.dissent) || 0));
 Q.coup_progress = (Number(Q.coup_progress) || 0) + 1;
-if (Q.historical_mode) Q.coalition_dissent = (Number(Q.coalition_dissent) || 0) + 1;
+// Historical coalition partners vary by scenario; the conservative opposition described here has no stable party target.
+if (Q.historical_mode && Q.in_grand_coalition === 1) Q.coalition_dissent = (Number(Q.coalition_dissent) || 0) + 1;
 if (Q.modern_scenario === 1 && !Q.historical_mode) {
   Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 10);
   if ((Q.government_parties || []).indexOf('cdu') !== -1 && window.partySystem) window.partySystem.adjustRelation(Q, 'spd', 'cdu', -5);

@@ -1,6 +1,31 @@
 (function() {
   var game;
   var ui;
+  var cooldownTimerNames = [
+    'advisor_action', 'confronting_far_right', 'fundraising', 'ideology',
+    'inter_party_relationships', 'international_relations', 'iron_front', 'media',
+    'enemies', 'party_organizations', 'rally', 'reichsbanner', 'shuffle_leadership',
+    'streetfighting', 'party_disunity', 'domestic_enemies', 'fiscal_policy',
+    'foreign_policy', 'judiciary', 'labor_affairs', 'military_policy', 'police',
+    'shuffle_cabinet', 'social_welfare', 'homosexual_rights', 'economic_policy',
+    'coalition_affairs', 'womens_rights', 'economic_democracy', 'constitutional_reform',
+    'labor_rights', 'education_science', 'health_policy', 'environment_policy', 'energy_policy',
+    'transportation_policy', 'transport_policy', 'campaigning'
+  ];
+
+  window.dasSystemEnsureCooldownTimers = function(qualities) {
+    var timers = Array.isArray(qualities.timers) ? qualities.timers : [];
+    cooldownTimerNames.forEach(function(timer) {
+      if (timers.indexOf(timer) === -1) timers.push(timer);
+    });
+    qualities.timers = timers.filter(function(timer, index) {
+      return timers.indexOf(timer) === index;
+    });
+    qualities.timers.forEach(function(timer) {
+      var key = timer + '_timer';
+      if (!isFinite(Number(qualities[key]))) qualities[key] = 0;
+    });
+  };
 
   function colorCovidMentions(root) {
     if (!root || !document.createTreeWalker) return;
@@ -136,6 +161,15 @@
     // At high coalition dissent, make Coalition Negotiations the next
     // Government Affairs draw whenever the card is available.
     var engine = ui.dendryEngine;
+    var originalRunActions = engine._runActions;
+    if (typeof originalRunActions === 'function' && window.partySystem) {
+      engine._runActions = function(actions) {
+        var qualities = this.state && this.state.qualities;
+        if (qualities) window.partySystem.beginRelationBatch(qualities);
+        try { return originalRunActions.apply(this, arguments); }
+        finally { if (qualities) window.partySystem.endRelationBatch(qualities); }
+      };
+    }
     var previousOnAchieve = window.onAchieve;
     window.onAchieve = function(achievementName) {
       var state = engine && engine.state;
@@ -274,6 +308,7 @@
     var originalDrawFromDeck = engine._drawFromDeck;
     engine._drawFromDeck = function(deckId) {
       var qualities = this.state && this.state.qualities || {};
+      window.dasSystemEnsureCooldownTimers(qualities);
       var hand = this.state && this.state.currentHands && this.state.currentHands[this.state.sceneId] || [];
       var coalitionScene = this.game.scenes.coalition_affairs;
       var inCoalitionGovernment = (qualities.in_grand_coalition || 0) !== 0 ||
@@ -1127,9 +1162,14 @@
     var qualities = state.qualities || {};
     var queue = qualities.pending_event_queue;
     if (Array.isArray(queue)) {
+      var removedQueuedEvent = false;
       var queuedEventIndex = queue.indexOf(scene);
-      if (queuedEventIndex !== -1) {
+      while (queuedEventIndex !== -1) {
         queue.splice(queuedEventIndex, 1);
+        removedQueuedEvent = true;
+        queuedEventIndex = queue.indexOf(scene);
+      }
+      if (removedQueuedEvent) {
         // Once the player has chosen an event, keep draining the other events
         // captured for this month after that event's choices are resolved.
         qualities.draining_event_queue = 1;
@@ -1151,6 +1191,12 @@
     if ((isMainScene || (isEventChooser && qualities.draining_event_queue)) && Array.isArray(queue) && queue.length) {
       while (queue.length) {
         var nextQueuedEvent = queue[0];
+        // A stale saved queue can contain an event already completed before
+        // the save. Do not replay the one-time BSW polling card in that case.
+        if (nextQueuedEvent === 'bsw_poll_surge' && Number(qualities.bsw_polling_rise_done) === 1) {
+          while (queue.indexOf(nextQueuedEvent) !== -1) queue.splice(queue.indexOf(nextQueuedEvent), 1);
+          continue;
+        }
         if (engine.game.scenes[nextQueuedEvent]) {
           engine.goToScene(nextQueuedEvent);
           return;
@@ -1304,9 +1350,10 @@
       { id:'traffic', name:'Traffic Light Coalition', parts:['spd','greens','fdp'], spd:true, chancellor:'Olaf Scholz', chancellorParty:'SPD' },
       { id:'spd_greens', name:'Red-Green Coalition', parts:['spd','greens'], spd:true, chancellor:'Olaf Scholz', chancellorParty:'SPD' },
       { id:'spd_linke', name:'Red–Pink Coalition', parts:['spd','die_linke'], spd:true, chancellor:'Olaf Scholz', chancellorParty:'SPD' },
-      { id:'left', name:'Left Coalition', parts:['spd','greens','die_linke'], spd:true, warning:'Relations with the CDU/CSU and FDP will suffer severely.', chancellor:'Olaf Scholz', chancellorParty:'SPD' },
+      { id:'left', name:'Leftist Coalition', parts:['spd','greens','die_linke'], spd:true, warning:'Relations with the CDU/CSU and FDP will suffer severely.', chancellor:'Olaf Scholz', chancellorParty:'SPD' },
       { id:'spd_majority', name:'SPD Majority Government', parts:['spd'], spd:true, spdMajority:true, chancellor:'Olaf Scholz', chancellorParty:'SPD' },
       { id:'minority', name:'SPD-Led Minority Government', parts:['spd'], spd:true, minority:true, chancellor:'Olaf Scholz', chancellorParty:'SPD' },
+      { id:'kenya_nospd', name:'CDU/CSU–Greens Coalition', parts:['cdu','csu','greens'], spd:false, chancellor:'Angela Merkel', chancellorParty:'CDU' },
       { id:'jamaica', name:'Jamaica Coalition', parts:['cdu','csu','greens','fdp'], spd:false, chancellor:'Angela Merkel', chancellorParty:'CDU' },
       { id:'right', name:'Right Coalition', parts:['cdu','csu','afd'], spd:false, chancellor:'Angela Merkel', chancellorParty:'CDU' },
       { id:'bourgeoisie', name:'Bourgeoisie Coalition', parts:['fdp','cdu','csu','afd'], spd:false, chancellor:'Friedrich Merz', chancellorParty:'CDU' }
@@ -1317,7 +1364,7 @@
     var leftRightVoteShare = afdPolling + (Number(result.shares && result.shares.bsw) || 0);
     if (bswEntersParliament && leftRightVoteShare > 50) {
       coalitionOptions.push({ id:'left_right', name:'Left-Right Coalition', parts:['afd','bsw'], spd:false,
-        allowFirewallOverride:true, chancellor:'Sahra Wagenknecht', chancellorParty:'BSW' });
+        chancellor:'Sahra Wagenknecht', chancellorParty:'BSW' });
     }
     function appendButton(parent, label, callback, className) {
       var button = document.createElement('button');
@@ -1333,6 +1380,14 @@
       qualities.government_formation_pending = 0;
       qualities.government_formed_summary_time = Number(qualities.time) || 0;
       window.dendryUI.dendryEngine.goToScene('modern_government_return');
+    }
+    function coalitionRelationsOkay(parts) {
+      for (var first = 0; first < parts.length; first++) {
+        for (var second = first + 1; second < parts.length; second++) {
+          if (window.partySystem.relationValue(qualities, parts[first], parts[second]) < 50) return false;
+        }
+      }
+      return true;
     }
     if (mode === 'toleration' && qualities.modern_selected_coalition === 'minority') {
       var toleranceHeading = document.createElement('h2');
@@ -1517,7 +1572,7 @@
     if (isNoSpd) {
       var intro = document.createElement('p');
       intro.className = 'modern-election-intro';
-      intro.textContent = 'Compare the available parliamentary coalitions and choose one that can govern.';
+      intro.textContent = 'Compare the available parliamentary coalitions and choose one that can govern. An AfD coalition requires a majority, willing partners (relations above 60), and national firewall integrity at 35 or lower.';
       controls.appendChild(intro);
     }
     if (isNoSpd) {
@@ -1533,7 +1588,7 @@
           parts.push('ucd');
         }
         var shares = coalitionSeatShare(result, parts);
-        var compatible = option.allowFirewallOverride || window.partySystem.canFormCoalition(qualities, parts, 'national');
+        var compatible = window.partySystem.canFormCoalition(qualities, parts, 'national') && coalitionRelationsOkay(parts);
         var hasMajority = shares.seats >= majority;
         var available = compatible && hasMajority;
         var card = document.createElement('button');
@@ -1550,7 +1605,7 @@
         card.appendChild(seatSummary);
         if (!available) {
           var unavailableReasons = [];
-          if (!compatible) unavailableReasons.push('Party compatibility prevents this coalition.');
+          if (!compatible) unavailableReasons.push('The parties are unwilling or politically incompatible.');
           if (!hasMajority) unavailableReasons.push('This coalition does not have a parliamentary majority.');
           var note = document.createElement('p');
           note.className = 'modern-coalition-unavailable-note';
@@ -1629,7 +1684,7 @@
         'spd+union':'Grand Coalition', 'greens+spd':'Red-Green Coalition', 'fdp+spd':'Social-Liberal Coalition',
         'die_linke+spd':'Red-Pink Coalition', 'greens+spd+union':'Kenya Coalition',
         'fdp+spd+union':'Deutschland Coalition', 'fdp+greens+spd':'Traffic Light Coalition',
-        'die_linke+greens+spd':'Left Coalition', 'fdp+greens+spd+union':'Great Centrist Coalition',
+        'die_linke+greens+spd':'Leftist Coalition', 'fdp+greens+spd+union':'Great Centrist Coalition',
         'bsw+spd':'Red-Purple Coalition', 'bvp+spd':'Red-Blue Coalition',
         'afd+bsw':'Left-Right Coalition', 'spd':'SPD Majority Government'
       };
@@ -1638,7 +1693,7 @@
     function coloredCoalitionName(parts) {
       var label = matchingCoalitionName(parts);
       if (!parts.length || label === 'Governing Majority') return label;
-      var named = ['Grand Coalition','Kenya Coalition','Deutschland Coalition','Traffic Light Coalition','Great Centrist Coalition','Left Coalition','Left-Right Coalition','SPD Majority Government'];
+      var named = ['Grand Coalition','Kenya Coalition','Deutschland Coalition','Traffic Light Coalition','Great Centrist Coalition','Leftist Coalition','Left Coalition','Left-Right Coalition','SPD Majority Government'];
       if (named.indexOf(label) !== -1) return window.partySystem.colorizeText(label);
       var colorOrder = ['spd','greens','fdp','ucd','cdu','csu','die_linke','bsw','bvp','afd'];
       var colors = parts.slice().sort(function(a,b) { return colorOrder.indexOf(a)-colorOrder.indexOf(b); });
@@ -1686,7 +1741,10 @@
     }
     function evaluateCoalition() {
       coalition = buildCoalition();
-      var partyRelationsOkay = selectedParts.every(function(id) { return id === 'spd' || relationToSpd(id) > 50; });
+      var includesSpd = selectedParts.indexOf('spd') !== -1;
+      var partyRelationsOkay = includesSpd
+        ? selectedParts.every(function(id) { return id === 'spd' || relationToSpd(id) > 50; })
+        : coalitionRelationsOkay(selectedParts);
       var includesUnion = selectedParts.some(function(id) { return id === 'cdu' || id === 'csu' || id === 'ucd'; });
       var partyMixOkay = !(selectedParts.indexOf('die_linke') !== -1 &&
         (selectedParts.indexOf('fdp') !== -1 || includesUnion));
@@ -1714,7 +1772,9 @@
         if (group.indexOf('die_linke') !== -1 &&
             selectedParts.some(function(member) { return member === 'cdu' || member === 'csu' || member === 'ucd'; })) return;
         if (group.indexOf('fdp') !== -1 && selectedParts.indexOf('spd') !== -1 && spdFactionStrength(qualities,'seeheimer_kreis') < 35) return;
-        var compatibleRelations = group.every(function(member) { return relationToSpd(member) > 50; });
+        var compatibleRelations = selectedParts.indexOf('spd') !== -1
+          ? group.every(function(member) { return relationToSpd(member) > 50; })
+          : coalitionRelationsOkay(selectedParts.concat(group));
         if (!compatibleRelations) return;
         group.forEach(function(member) { if (selectedParts.indexOf(member) === -1) selectedParts.push(member); });
       }

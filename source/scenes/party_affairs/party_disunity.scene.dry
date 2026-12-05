@@ -1,7 +1,7 @@
 new-page: true
 is-card: true
 view-if: (modern_scenario = 1 and not historical_mode and party_disunity_timer = 0 and (demsocs_dissent >= 80 or reformists_dissent >= 80 or pragmatists_dissent >= 80))
-on-arrival: month_actions = month_actions + 1; party_disunity_timer = 6
+on-arrival: month_actions = month_actions + 1; party_disunity_timer = 1
 frequency: 200
 tags: party_affairs
 title: Internal Party Democracy

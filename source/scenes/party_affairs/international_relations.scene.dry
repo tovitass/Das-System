@@ -3,7 +3,7 @@ new-page: true
 is-card: true
 tags: party_affairs
 view-if: (international_relations_timer <= 0)
-on-arrival: month_actions = month_actions + 1; international_relations_timer = international_relations_timer + 12
+on-arrival: month_actions = month_actions + 1; international_relations_timer = international_relations_timer + 1
 max-visits: 4
 count-visits-max: 4
 card-image: img/International Relations.jpg

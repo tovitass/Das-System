@@ -1,0 +1,20 @@
+new-page: true
+tags: event
+priority: 20
+view-if: {! return Number(Q.coalition_collapse_event_pending) === 1; !}
+on-arrival: {!
+Q.coalition_collapse_event_pending = 0;
+if (Array.isArray(Q.pending_event_queue)) {
+  Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "coalition_collapse"; });
+}
+!}
+title: The Coalition Has Collapsed
+subtitle: The partners have withdrawn their support
+
+= The coalition breaks apart
+
+The coalition has reached a breaking point. [+ {! return Q.coalition_collapse_reason || "Our partners have withdrawn their support."; !} +] The government has fallen, and a caretaker cabinet led by [+ {! return Q.caretaker_party === "cdu" && (Q.caretaker_parties || []).indexOf("csu") !== -1 ? "CDU/CSU" : (window.partySystem.name(Q.caretaker_party) || Q.caretaker_party || "the largest party in the former coalition"); !} +] will serve until the vote.
+
+New elections are scheduled for [+ {! return ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][(Number(Q.next_election_month) || 1) - 1] + " " + (Number(Q.next_election_year) || Q.year); !} +].
+
+- @return: Continue

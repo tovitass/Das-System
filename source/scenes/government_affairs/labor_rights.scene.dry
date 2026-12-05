@@ -3,7 +3,7 @@ new-page: true
 is-card: true
 tags: govt_affairs cabinet
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
-on-arrival: labor_rights_timer = labor_rights_timer + 10; month_actions = month_actions + 1
+on-arrival: labor_rights_timer = labor_rights_timer + 1; month_actions = month_actions + 1
 view-if: ((((spd_in_government =1)  and  (labor_minister_party == "SPD"))  and  (labor_rights_timer  <= 0))  and  (labor_affairs_seen =1))
 max-visits: 6
 go-to: .labor_rights.labor_rights_menu
@@ -15,7 +15,7 @@ title: Fair Work and Workers’ Rights
 Secure jobs, fair pay, safe workplaces, and a meaningful voice at work are essential to a fair economy. Set priorities for workers across traditional workplaces, remote jobs, and platform-based work.
 
 @balance
-on-arrival: urban_spd = urban_spd - 4; national_spd = national_spd - 5; urban_die_linke = urban_die_linke + 4; national_die_linke = national_die_linke + 3; national_afd = national_afd + 3; demsocs_dissent = demsocs_dissent + 10; demsocs_dissent = demsocs_dissent + 8; pragmatists_dissent = pragmatists_dissent + 5; welfare = welfare - 1; budget = budget + 1; month = month + 1; die_linke_relation = die_linke_relation - 4; inflation = inflation - 1; unemployment_insurance_threshold = unemployed; unemployment_insurance_timer = 10; coalition_dissent = 2 if (((in_grand_coalition ) != 0)  and  (fdp_relation  < 30)); coalition_dissent = coalition_dissent + 1 if ((in_grand_coalition ) != 0); economic_growth = economic_growth - 0.1
+on-arrival: {! Q["urban_spd"] = Q["urban_spd"] - 4; Q["national_spd"] = Q["national_spd"] - 5; Q["urban_die_linke"] = Q["urban_die_linke"] + 4; Q["national_die_linke"] = Q["national_die_linke"] + 3; Q["national_afd"] = Q["national_afd"] + 3; Q["demsocs_dissent"] = Q["demsocs_dissent"] + 10; Q["demsocs_dissent"] = Q["demsocs_dissent"] + 8; Q["pragmatists_dissent"] = Q["pragmatists_dissent"] + 5; Q["welfare"] = Q["welfare"] - 1; Q["budget"] = Q["budget"] + 1; Q["month"] = Q["month"] + 1; Q["die_linke_relation"] = Q["die_linke_relation"] - 4; Q["inflation"] = Q["inflation"] - 1; Q["unemployment_insurance_threshold"] = Q["unemployed"]; Q["unemployment_insurance_timer"] = 10; if ((((Q["in_grand_coalition"] ) != 0)  &&  (Q["fdp_relation"]  < 30))) window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -2.0}]); if (((Q["in_grand_coalition"] ) != 0)) window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -1.0}]); Q["economic_growth"] = Q["economic_growth"] - 0.1; !}
 title: Share the cost through higher contributions
 subtitle: +1 Budget. A negotiated compromise may keep protections and coverage in place, but leave both sides wanting more.
 
@@ -31,7 +31,7 @@ subtitle: +1 Budget. Cutting support would reduce costs, but leave people betwee
 We have reduced unemployment insurance benefits to ease pressure on the public budget. People who lose their jobs now face greater financial insecurity, and many workers and party members see the decision as a retreat from our commitment to social protection.
 
 @increase_employers
-on-arrival: capital_strike_progress = capital_strike_progress + 2; coalition_dissent = 2 if ((in_grand_coalition ) != 0); coalition_dissent = coalition_dissent + 1; welfare = welfare + 1; urban_spd = urban_spd + (6 * (1 - dissent)); national_spd = national_spd + (6 * (1 - dissent)); national_spd = national_spd - (6 * (1 - dissent)); national_spd = national_spd - (2 * (1 - dissent)); unemployment_insurance_threshold = unemployed; unemployment_insurance_timer = 10; economic_growth = economic_growth - 0.2
+on-arrival: {! Q["capital_strike_progress"] = Q["capital_strike_progress"] + 2; if (((Q["in_grand_coalition"] ) != 0)) window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -2.0}]); window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -1.0}]); Q["welfare"] = Q["welfare"] + 1; Q["urban_spd"] = Q["urban_spd"] + (6 * (1 - Q["dissent"])); Q["national_spd"] = Q["national_spd"] + (6 * (1 - Q["dissent"])); Q["national_spd"] = Q["national_spd"] - (6 * (1 - Q["dissent"])); Q["national_spd"] = Q["national_spd"] - (2 * (1 - Q["dissent"])); Q["unemployment_insurance_threshold"] = Q["unemployed"]; Q["unemployment_insurance_timer"] = 10; Q["economic_growth"] = Q["economic_growth"] - 0.2; !}
 title: Increase employer contributions
 subtitle: Employers are strongly against this. 
 
@@ -62,7 +62,7 @@ return ((Q['urban_safety'] || 0) >= 3);
 
 @shorten_hours
 view-if: ((working_hours  >= 2)  and  (black_thursday_seen =1))
-on-arrival: working_hours = working_hours + 1; demsocs_dissent = demsocs_dissent - 8; demsocs_dissent = demsocs_dissent - 5; demsocs_strength = demsocs_strength + 5; urban_spd = urban_spd + (7 * (1 - dissent)); fdp_relation = fdp_relation - 4; coalition_dissent = coalition_dissent + 1; capital_strike_progress = capital_strike_progress + 1; labor_goal_completed = 1; unemployed = unemployed - 0.3; economic_growth = economic_growth - 0.2
+on-arrival: {! Q["working_hours"] = Q["working_hours"] + 1; Q["demsocs_dissent"] = Q["demsocs_dissent"] - 8; Q["demsocs_dissent"] = Q["demsocs_dissent"] - 5; Q["demsocs_strength"] = Q["demsocs_strength"] + 5; Q["urban_spd"] = Q["urban_spd"] + (7 * (1 - Q["dissent"])); Q["fdp_relation"] = Q["fdp_relation"] - 4; window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -1.0}]); Q["capital_strike_progress"] = Q["capital_strike_progress"] + 1; Q["labor_goal_completed"] = 1; Q["unemployed"] = Q["unemployed"] - 0.3; Q["economic_growth"] = Q["economic_growth"] - 0.2; !}
 title: Further reduce standard working hours
 subtitle: A shorter standard work week could improve work-life balance and spread available work more widely.
 
@@ -82,7 +82,7 @@ When more people are out of work, unemployment insurance must support more claim
 
 @working_hours
 view-if: (working_hours  < 2)
-on-arrival: working_hours = working_hours + 1; demsocs_dissent = demsocs_dissent - 8; demsocs_dissent = demsocs_dissent - 5; demsocs_strength = demsocs_strength + 5; urban_spd = urban_spd + (7 * (1 - dissent)); fdp_relation = fdp_relation - 4; coalition_dissent = coalition_dissent + 1; capital_strike_progress = capital_strike_progress + 1 if (fdp_relation  <= 30); labor_goal_completed = 1; inflation = inflation + 0.1; economic_growth = economic_growth - 0.1
+on-arrival: {! Q["working_hours"] = Q["working_hours"] + 1; Q["demsocs_dissent"] = Q["demsocs_dissent"] - 8; Q["demsocs_dissent"] = Q["demsocs_dissent"] - 5; Q["demsocs_strength"] = Q["demsocs_strength"] + 5; Q["urban_spd"] = Q["urban_spd"] + (7 * (1 - Q["dissent"])); Q["fdp_relation"] = Q["fdp_relation"] - 4; window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -1.0}]); if ((Q["fdp_relation"]  <= 30)) Q["capital_strike_progress"] = Q["capital_strike_progress"] + 1; Q["labor_goal_completed"] = 1; Q["inflation"] = Q["inflation"] + 0.1; Q["economic_growth"] = Q["economic_growth"] - 0.1; !}
 title: Enforce working-time limits and overtime protections
 subtitle: Make existing limits meaningful through stronger oversight and enforcement.
 

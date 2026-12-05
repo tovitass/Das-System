@@ -1,0 +1,11 @@
+new-page: true
+tags: event
+priority: 1
+view-if: {! return Number(Q.government_card_inactivity_event_pending) === 1; !}
+on-arrival: {! Q.government_card_inactivity_event_pending = 0; if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "government_card_inactivity"; }); !}
+title: The SPD Looks Inactive
+subtitle: The government has gone months without taking action
+
+Voters are starting to notice that the SPD has not used a Government Affairs card in more than six months. Its polling falls by 5 percentage points until it acts.
+
+- @return: Wait, we actually have to do something?

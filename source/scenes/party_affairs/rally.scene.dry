@@ -1,14 +1,33 @@
 new-page: true
 is-card: true
 tags: party_affairs
-view-if: (rally_timer <= 0)
+view-if: {!
+var electionTime = Number(Q.next_election_time);
+var currentTime = Number(Q.time);
+var monthsRemaining = isFinite(electionTime) && electionTime > 0 && isFinite(currentTime) ? electionTime - currentTime : null;
+if (monthsRemaining === null) {
+  var electionYear = Number(Q.next_election_year);
+  var electionMonth = Number(Q.next_election_month);
+  var currentYear = Number(Q.year);
+  var currentMonth = Number(Q.month);
+  if ([electionYear, electionMonth, currentYear, currentMonth].every(isFinite) &&
+      electionYear > 0 && electionMonth >= 1 && electionMonth <= 12) {
+    monthsRemaining = (electionYear - currentYear) * 12 + electionMonth - currentMonth;
+  }
+}
+var currentMonthIndex = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
+var activeCovid = (Array.isArray(Q.active_crises) ? Q.active_crises : []).some(function(crisis) {
+  return crisis && crisis.id === 'covid19' && Number(crisis.expiresAt) >= currentMonthIndex;
+});
+return (Number(Q.rally_timer) || 0) <= 0 && !activeCovid && monthsRemaining !== null && monthsRemaining <= 12;
+!}
 on-arrival: {!
 var activeRallyCrises = (Array.isArray(Q.active_crises) ? Q.active_crises : []).filter(function(crisis) { return Number(crisis.expiresAt) >= (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1); });
 Q.modern_rally_covid = activeRallyCrises.some(function(crisis) { return crisis.id === 'covid19'; }) ? 1 : 0;
 Q.modern_rally_ukraine = activeRallyCrises.some(function(crisis) { return crisis.id === 'ukraine_invasion'; }) ? 1 : 0;
 if (!Q.modern_rally_covid) {
   Q.month_actions = (Number(Q.month_actions) || 0) + 1;
-  Q.rally_timer = 6;
+  Q.rally_timer = 1;
   Q.modern_rally_blocked = Math.random() < window.partySystem.streetRallyBlockChance(Q) ? 1 : 0;
 }
 !}
@@ -127,13 +146,13 @@ What should the SPD put at the centre of its message?
 @rally_cost_of_living
 subtitle: Put rent, bills, and family budgets first.
 on-arrival: {!
-Q.urban_spd = (Number(Q.urban_spd) || 0) + 1.5;
-Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 1.2;
-Q.age_40_59_spd = (Number(Q.age_40_59_spd) || 0) + 0.5;
-Q.national_spd = (Number(Q.national_spd) || 0) + 1.2;
+Q.urban_spd = (Number(Q.urban_spd) || 0) + 0.75;
+Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.6;
+Q.age_40_59_spd = (Number(Q.age_40_59_spd) || 0) + 0.25;
+Q.national_spd = (Number(Q.national_spd) || 0) + 0.6;
 Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1);
 Q.grassroots_mobilization = Math.min(100, (Number(Q.grassroots_mobilization) || 45) + 2);
-window.partySystem.applyStreetRallyEffectiveness(Q);
+Q.polling_transition_duration = 3; window.partySystem.applyStreetRallyEffectiveness(Q);
 !}
 
 Speakers connect the cost of rent, energy, and childcare to practical action: more affordable homes, fair bills, and services families can rely on.
@@ -141,14 +160,14 @@ Speakers connect the cost of rent, energy, and childcare to practical action: mo
 @rally_fair_work
 subtitle: Strengthen wages, job security, and collective bargaining.
 on-arrival: {!
-Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 1;
-Q.age_40_59_spd = (Number(Q.age_40_59_spd) || 0) + 1.4;
-Q.rural_spd = (Number(Q.rural_spd) || 0) + 0.5;
-Q.east_spd = (Number(Q.east_spd) || 0) + 0.5;
-Q.national_spd = (Number(Q.national_spd) || 0) + 1.2;
+Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.5;
+Q.age_40_59_spd = (Number(Q.age_40_59_spd) || 0) + 0.7;
+Q.rural_spd = (Number(Q.rural_spd) || 0) + 0.25;
+Q.east_spd = (Number(Q.east_spd) || 0) + 0.25;
+Q.national_spd = (Number(Q.national_spd) || 0) + 0.6;
 Q.demsocs_strength = (Number(Q.demsocs_strength) || 0) + 3;
 Q.grassroots_mobilization = Math.min(100, (Number(Q.grassroots_mobilization) || 45) + 3);
-window.partySystem.applyStreetRallyEffectiveness(Q);
+Q.polling_transition_duration = 3; window.partySystem.applyStreetRallyEffectiveness(Q);
 !}
 
 The SPD calls for fair wages, secure work, and stronger collective bargaining, with unions and workers shaping the future of their industries.
@@ -156,14 +175,14 @@ The SPD calls for fair wages, secure work, and stronger collective bargaining, w
 @rally_industry
 subtitle: Pair climate action with good jobs and investment.
 on-arrival: {!
-Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 1.2;
-Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.8;
-Q.east_spd = (Number(Q.east_spd) || 0) + 0.8;
-Q.urban_spd = (Number(Q.urban_spd) || 0) + 0.8;
-Q.national_spd = (Number(Q.national_spd) || 0) + 1;
+Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.6;
+Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.4;
+Q.east_spd = (Number(Q.east_spd) || 0) + 0.4;
+Q.urban_spd = (Number(Q.urban_spd) || 0) + 0.4;
+Q.national_spd = (Number(Q.national_spd) || 0) + 0.5;
 Q.reformists_strength = (Number(Q.reformists_strength) || 0) + 3;
 Q.reformists_dissent = Math.max(0, (Number(Q.reformists_dissent) || 0) - 2);
-window.partySystem.applyStreetRallyEffectiveness(Q);
+Q.polling_transition_duration = 3; window.partySystem.applyStreetRallyEffectiveness(Q);
 !}
 
 The rally links climate targets to investment, retraining, and secure industrial jobs, making the transition fair for workers and their communities.
@@ -171,14 +190,14 @@ The rally links climate targets to investment, retraining, and secure industrial
 @rally_services
 subtitle: Focus on healthcare, schools, transport, and local infrastructure.
 on-arrival: {!
-Q.rural_spd = (Number(Q.rural_spd) || 0) + 1.4;
-Q.age_60_79_spd = (Number(Q.age_60_79_spd) || 0) + 0.8;
-Q.age_80_plus_spd = (Number(Q.age_80_plus_spd) || 0) + 1;
-Q.east_spd = (Number(Q.east_spd) || 0) + 0.5;
-Q.national_spd = (Number(Q.national_spd) || 0) + 1;
+Q.rural_spd = (Number(Q.rural_spd) || 0) + 0.7;
+Q.age_60_79_spd = (Number(Q.age_60_79_spd) || 0) + 0.4;
+Q.age_80_plus_spd = (Number(Q.age_80_plus_spd) || 0) + 0.5;
+Q.east_spd = (Number(Q.east_spd) || 0) + 0.25;
+Q.national_spd = (Number(Q.national_spd) || 0) + 0.5;
 Q.pragmatists_strength = (Number(Q.pragmatists_strength) || 0) + 2;
 Q.grassroots_mobilization = Math.min(100, (Number(Q.grassroots_mobilization) || 45) + 2);
-window.partySystem.applyStreetRallyEffectiveness(Q);
+Q.polling_transition_duration = 3; window.partySystem.applyStreetRallyEffectiveness(Q);
 !}
 
 Speakers promise dependable doctors, schools, public transport, and digital infrastructure in rural areas and city neighbourhoods alike.
@@ -186,15 +205,15 @@ Speakers promise dependable doctors, schools, public transport, and digital infr
 @rally_democracy
 subtitle: Stand up for equal rights and democratic institutions.
 on-arrival: {!
-Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 1;
-Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.6;
-Q.urban_spd = (Number(Q.urban_spd) || 0) + 1;
-Q.east_spd = (Number(Q.east_spd) || 0) + 0.6;
-Q.national_spd = (Number(Q.national_spd) || 0) + 1;
+Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.5;
+Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.3;
+Q.urban_spd = (Number(Q.urban_spd) || 0) + 0.5;
+Q.east_spd = (Number(Q.east_spd) || 0) + 0.3;
+Q.national_spd = (Number(Q.national_spd) || 0) + 0.5;
 Q.grassroots_mobilization = Math.min(100, (Number(Q.grassroots_mobilization) || 45) + 4);
 Q.right_wing_agitation = Math.max(0, (Number(Q.right_wing_agitation) || 45) - 2);
 Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1);
-window.partySystem.applyStreetRallyEffectiveness(Q);
+Q.polling_transition_duration = 3; window.partySystem.applyStreetRallyEffectiveness(Q);
 !}
 
 A broad coalition of neighbours, unions, and civic groups rejects political violence and stands up for equal rights, democratic institutions, and respectful public debate.
@@ -211,10 +230,10 @@ The Russian invasion has made support for Ukraine a central public issue. Choose
 
 @ukraine_support
 on-arrival: {!
-Q.national_spd = (Number(Q.national_spd) || 0) + 1;
-Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.6;
+Q.national_spd = (Number(Q.national_spd) || 0) + 0.5;
+Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.3;
 Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1);
-window.partySystem.applyStreetRallyEffectiveness(Q);
+Q.polling_transition_duration = 3; window.partySystem.applyStreetRallyEffectiveness(Q);
 !}
 go-to: .rally.ukraine_support_outcome
 
@@ -229,12 +248,12 @@ Speakers call for continued military and humanitarian support for Ukraine, along
 subtitle: Make peace, diplomacy, and civilian protection part of the SPD’s message.
 on-arrival: {!
 window.partySystem.prepareStreetRally(Q);
-Q.national_spd = (Number(Q.national_spd) || 0) + 1;
-Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.8;
-Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.5;
+Q.national_spd = (Number(Q.national_spd) || 0) + 0.5;
+Q.age_16_19_spd = (Number(Q.age_16_19_spd) || 0) + 0.4;
+Q.age_20_39_spd = (Number(Q.age_20_39_spd) || 0) + 0.25;
 Q.demsocs_strength = (Number(Q.demsocs_strength) || 0) + 2;
 Q.political_polarization = Math.max(0, (Number(Q.political_polarization) || 25) - 1);
-window.partySystem.applyStreetRallyEffectiveness(Q);
+Q.polling_transition_duration = 3; window.partySystem.applyStreetRallyEffectiveness(Q);
 !}
 
 The rally calls for diplomacy, humanitarian protection, and a European security policy that keeps people safe without glorifying war.

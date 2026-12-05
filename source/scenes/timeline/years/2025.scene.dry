@@ -6,6 +6,6 @@ view-if: (year  = 2025  and  month  = 1)
 on-arrival: {!
 if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2025"; }); }
 !}
-title: 2025 — A New Bundestag
+title: 2025 — A Year of Political Change
 
-The early federal election on 23 February produces a fragmented Bundestag. The CDU/CSU finishes first, the AfD becomes the second-largest force, and the SPD records a historic low. Coalition negotiations test whether the democratic centre can form a stable government and agree on investment, migration, social security, and support for Ukraine.
+National political choices may reshape the Bundestag and set the terms of debate for the years ahead. The balance of support among parties will determine which proposals can advance on investment, migration, social security, and support for Ukraine. The SPD must assess its position and decide how to pursue its priorities in the parliament that emerges.

@@ -8,7 +8,7 @@ Q.starting_dues = Number.parseInt(document.getElementById("fundraising_income").
 Q.dues = Q.starting_dues;
 
 Q.annual_income = Number.parseInt(document.getElementById("annual_income").value);
-Q.annual_budget_income = 3;
+Q.annual_budget_income = 8;
 Q.starting_budget = Number.parseInt(document.getElementById("budget").value);
 Q.budget = Q.starting_budget;
 

@@ -4,7 +4,25 @@
 
   var DEFAULT_SEATS = 598;
   var THRESHOLD = 5;
-  var ECONOMIC_POLLING_MULTIPLIER = 4;
+  var POLLING_SMOOTHING_MONTHS = 3;
+  var ECONOMIC_POLLING_CONFIG = {
+    punishmentThresholds: { inflation: 4, unemployment: 7, growth: 1 },
+    coefficients: { unemployment: 1.00, inflation: 0.75, stagnation: 0.90 },
+    supportAdjustmentMin: -15, supportAdjustmentMax: 0,
+    convergenceRate: 0.75,
+  };
+  var ECONOMIC_CRISIS_CONFIG = {
+    unemployment: { id: "economic_unemployment", crisis: 10, severe: 15, transfer: 3, severeTransfer: 5,
+      title: "High unemployment", topic: "Unemployment has reached the economic crisis threshold." },
+    inflation: { id: "economic_inflation", crisis: 6, severe: 10, transfer: 3, severeTransfer: 5,
+      title: "High inflation", topic: "Inflation has reached the economic crisis threshold." },
+    growth: { id: "economic_growth", crisis: 0, severe: -3, transfer: 3, severeTransfer: 5,
+      title: "Economic stagnation", topic: "Economic growth has fallen into crisis." }
+  };
+  var DEMOGRAPHIC_MODIFIER_CONFIG = { firstTier: 5, secondTier: 5, secondWeight: 0.60, remainingWeight: 0.30, rawLimit: 30 };
+  var RELATION_POLLING_BONUS_CAP = 10;
+  var EVENT_POLLING_ADJUSTMENT_CAP = 10;
+  var ECONOMIC_PROTEST_WEIGHTING = { afd: 5, die_linke: 0.6 };
   var STARTING_SHARES = {
     die_linke: 8, bsw: 0, greens: 23, spd: 13, fdp: 9,
     cdu: 21.6, csu: 5.4, ucd: 0, afd: 14, other: 6
@@ -164,51 +182,554 @@
     return qualities.polling_baseline;
   }
 
+  function clamp(value, minimum, maximum) {
+    return Math.max(minimum, Math.min(maximum, Number(value) || 0));
+  }
+
+  function diminishingDemographicModifier(value) {
+    var bounded = clamp(value, -DEMOGRAPHIC_MODIFIER_CONFIG.rawLimit, DEMOGRAPHIC_MODIFIER_CONFIG.rawLimit);
+    var magnitude = Math.abs(bounded);
+    var effect = Math.min(magnitude, DEMOGRAPHIC_MODIFIER_CONFIG.firstTier) +
+      Math.min(Math.max(0, magnitude - DEMOGRAPHIC_MODIFIER_CONFIG.firstTier), DEMOGRAPHIC_MODIFIER_CONFIG.secondTier) * DEMOGRAPHIC_MODIFIER_CONFIG.secondWeight +
+      Math.max(0, magnitude - DEMOGRAPHIC_MODIFIER_CONFIG.firstTier - DEMOGRAPHIC_MODIFIER_CONFIG.secondTier) * DEMOGRAPHIC_MODIFIER_CONFIG.remainingWeight;
+    return bounded < 0 ? -effect : effect;
+  }
+
+  function boundDemographicModifiers(qualities, ids) {
+    var groups = (qualities.demographic_groups || []).concat(["national"]);
+    groups.forEach(function (group) {
+      ids.forEach(function (id) {
+        var key = group + "_" + id;
+        qualities[key] = clamp(qualities[key], -DEMOGRAPHIC_MODIFIER_CONFIG.rawLimit,
+          DEMOGRAPHIC_MODIFIER_CONFIG.rawLimit);
+      });
+    });
+  }
+
+  function economicMetrics(qualities) {
+    return {
+      inflation: isFinite(Number(qualities.inflation)) ? Number(qualities.inflation) : ECONOMIC_POLLING_CONFIG.punishmentThresholds.inflation,
+      unemployment: isFinite(Number(qualities.unemployed)) ? Number(qualities.unemployed) : ECONOMIC_POLLING_CONFIG.punishmentThresholds.unemployment,
+      growth: isFinite(Number(qualities.economic_growth)) ? Number(qualities.economic_growth) : ECONOMIC_POLLING_CONFIG.punishmentThresholds.growth
+    };
+  }
+
+  function calculateEconomicPenalty(metrics) {
+    metrics = metrics || {};
+    var unemployment = Number(metrics.unemployment !== undefined ? metrics.unemployment : metrics.unemployed) || 0;
+    var inflation = Number(metrics.inflation) || 0;
+    var growth = Number(metrics.growth !== undefined ? metrics.growth : metrics.economic_growth) || 0;
+    var unemploymentPenalty = Math.max(0, unemployment - ECONOMIC_POLLING_CONFIG.punishmentThresholds.unemployment) *
+      ECONOMIC_POLLING_CONFIG.coefficients.unemployment;
+    var inflationPenalty = Math.max(0, inflation - ECONOMIC_POLLING_CONFIG.punishmentThresholds.inflation) *
+      ECONOMIC_POLLING_CONFIG.coefficients.inflation;
+    var stagnationPenalty = Math.max(0, ECONOMIC_POLLING_CONFIG.punishmentThresholds.growth - growth) *
+      ECONOMIC_POLLING_CONFIG.coefficients.stagnation;
+    return Math.min(-ECONOMIC_POLLING_CONFIG.supportAdjustmentMin,
+      unemploymentPenalty + inflationPenalty + stagnationPenalty);
+  }
+
+  function calculateEconomicScore(metrics) {
+    var penalty = calculateEconomicPenalty(metrics);
+    return { penalty: penalty, reward: 0, trendEffect: 0, score: -penalty };
+  }
+
+  function economicCrisisStatuses(metrics) {
+    return Object.keys(ECONOMIC_CRISIS_CONFIG).reduce(function (crises, factor) {
+      var config = ECONOMIC_CRISIS_CONFIG[factor];
+      var value = Number(metrics[factor]) || 0;
+      var isGrowth = factor === "growth";
+      var active = isGrowth ? value < config.crisis : value >= config.crisis;
+      if (!active) return crises;
+      crises.push({
+        id: config.id,
+        title: config.title,
+        topic: config.topic,
+        severe: isGrowth ? value < config.severe : value >= config.severe,
+        transfer: config.transfer,
+        severeTransfer: config.severeTransfer
+      });
+      return crises;
+    }, []);
+  }
+
+  function syncEconomicCrises(qualities, metrics) {
+    var configs = Object.keys(ECONOMIC_CRISIS_CONFIG).map(function (factor) {
+      return ECONOMIC_CRISIS_CONFIG[factor];
+    });
+    var existing = Array.isArray(qualities.active_crises) ? qualities.active_crises : [];
+    var active = existing.filter(function (crisis) {
+      return !crisis || !configs.some(function (config) { return crisis.id === config.id; });
+    });
+    if (Number(qualities.modern_scenario) !== 1 || qualities.historical_mode) {
+      qualities.active_crises = active;
+      return [];
+    }
+
+    var currentIndex = (Number(qualities.year) || 2017) * 12 + (Number(qualities.month) || 1);
+    var crises = economicCrisisStatuses(metrics || economicMetrics(qualities));
+    crises.forEach(function (crisis) {
+      active.push({
+        id: crisis.id,
+        title: crisis.title,
+        topic: crisis.topic,
+        expiresAt: currentIndex,
+        economic: true,
+        severity: crisis.severe ? "severe" : "crisis"
+      });
+    });
+    qualities.active_crises = active;
+    return crises;
+  }
+
+  function segmentEconomicTarget(metrics) {
+    return calculateEconomicScore(metrics).score;
+  }
+
+  function updateEconomicPollingState(qualities, segments) {
+    var monthIndex = (Number(qualities.year) || 2017) * 12 + ((Number(qualities.month) || 1) - 1);
+    var metrics = economicMetrics(qualities);
+    var state = qualities.economic_polling_state;
+    var validState = state && Number(state.version) === 3 && state.previousMetrics && state.segmentAdjustments && state.segmentTargets && isFinite(Number(state.month));
+    if (!validState || monthIndex < Number(state.month)) {
+      var previousState = state;
+      state = qualities.economic_polling_state = { version: 3, month: monthIndex, previousMetrics: metrics, segmentAdjustments: {}, segmentTargets: {}, lastTrend: 0 };
+      ["governmentWeightStart", "governmentWeightTarget", "governmentWeights",
+        "governmentWeightTransitionMonth"].forEach(function (key) {
+        if (previousState && previousState[key] !== undefined) state[key] = previousState[key];
+      });
+      segments.forEach(function (segment) {
+        var target = segmentEconomicTarget(metrics);
+        state.segmentTargets[segment.key] = target;
+        state.segmentAdjustments[segment.key] = clamp(target,
+          ECONOMIC_POLLING_CONFIG.supportAdjustmentMin, ECONOMIC_POLLING_CONFIG.supportAdjustmentMax);
+      });
+      updateGovernmentPollingWeights(state, qualities, monthIndex);
+      return state;
+    }
+    var monthsPassed = monthIndex - Number(state.month);
+    if (monthsPassed > 0) {
+      segments.forEach(function (segment) {
+        var target = segmentEconomicTarget(metrics);
+        var current = Number(state.segmentAdjustments[segment.key]) || 0;
+        state.segmentTargets[segment.key] = target;
+        for (var month = 0; month < monthsPassed; month++) current += (target - current) * ECONOMIC_POLLING_CONFIG.convergenceRate;
+        state.segmentAdjustments[segment.key] = clamp(current, ECONOMIC_POLLING_CONFIG.supportAdjustmentMin, ECONOMIC_POLLING_CONFIG.supportAdjustmentMax);
+      });
+      state.previousMetrics = metrics;
+      state.month = monthIndex;
+      state.lastTrend = 0;
+    }
+    segments.forEach(function (segment) {
+      if (state.segmentAdjustments[segment.key] === undefined) state.segmentAdjustments[segment.key] = 0;
+      state.segmentTargets[segment.key] = segmentEconomicTarget(metrics);
+    });
+    updateGovernmentPollingWeights(state, qualities, monthIndex);
+    return state;
+  }
+
+  function updateGovernmentPollingWeights(state, qualities, monthIndex) {
+    var ids = Array.isArray(qualities.parties) ? qualities.parties : window.partySystem.activeIds();
+    var governmentIds = Array.isArray(qualities.government_parties) ? qualities.government_parties : [];
+    var target = {};
+    ids.forEach(function (id) { target[id] = isGovernmentParty(id, governmentIds) ? 1 : 0; });
+    var hasTransition = state.governmentWeightStart && state.governmentWeightTarget &&
+      isFinite(Number(state.governmentWeightTransitionMonth));
+    if (!hasTransition) {
+      state.governmentWeightStart = Object.assign({}, target);
+      state.governmentWeightTarget = Object.assign({}, target);
+      state.governmentWeights = Object.assign({}, target);
+      state.governmentWeightTransitionMonth = monthIndex;
+      return;
+    }
+
+    var elapsed = Math.max(0, Math.min(POLLING_SMOOTHING_MONTHS,
+      monthIndex - Number(state.governmentWeightTransitionMonth)));
+    var current = {};
+    ids.forEach(function (id) {
+      var start = Number(state.governmentWeightStart[id]);
+      var destination = Number(state.governmentWeightTarget[id]);
+      if (!isFinite(start)) start = target[id];
+      if (!isFinite(destination)) destination = target[id];
+      current[id] = start + (destination - start) * elapsed / POLLING_SMOOTHING_MONTHS;
+    });
+    var changed = ids.some(function (id) {
+      return Math.abs(target[id] - Number(state.governmentWeightTarget[id] || 0)) > 0.000001;
+    });
+    if (changed) {
+      state.governmentWeightStart = Object.assign({}, current);
+      state.governmentWeightTarget = Object.assign({}, target);
+      state.governmentWeightTransitionMonth = monthIndex;
+    }
+    state.governmentWeights = current;
+  }
+
+  function applyEconomicGovernmentTransfer(shares, ids, governmentIds, adjustment, governmentWeights, metrics) {
+    var output = {};
+    var total = ids.reduce(function (sum, id) { return sum + Math.max(0, Number(shares[id]) || 0); }, 0);
+    if (!total) { ids.forEach(function (id) { output[id] = 0; }); return output; }
+    ids.forEach(function (id) { output[id] = 100 * Math.max(0, Number(shares[id]) || 0) / total; });
+    var governmentPortions = {};
+    var oppositionPortions = {};
+    var governmentShare = ids.reduce(function (sum, id) {
+      var weight = governmentWeights && isFinite(Number(governmentWeights[id])) ?
+        clamp(governmentWeights[id], 0, 1) : (isGovernmentParty(id, governmentIds) ? 1 : 0);
+      governmentPortions[id] = output[id] * weight;
+      oppositionPortions[id] = output[id] - governmentPortions[id];
+      return sum + governmentPortions[id];
+    }, 0);
+    var oppositionShare = 100 - governmentShare;
+    var transfer = clamp(governmentShare + Number(adjustment || 0), 0, 100) - governmentShare;
+    transfer = transfer > 0 ? Math.min(transfer, oppositionShare, governmentShare) :
+      Math.max(transfer, -governmentShare, -oppositionShare);
+    var targetGovernment = governmentShare + transfer;
+    var targetOpposition = 100 - targetGovernment;
+    var oppositionRecipients = ids.filter(function (id) { return oppositionPortions[id] > 0; });
+    var redistributedOpposition = Object.assign({}, oppositionPortions);
+    if (transfer < 0) {
+      distributeProtestWeightedDiscontent(redistributedOpposition, ids, oppositionRecipients, -transfer, 0);
+    } else if (transfer > 0 && oppositionShare > 0) {
+      ids.forEach(function (id) {
+        redistributedOpposition[id] *= targetOpposition / oppositionShare;
+      });
+    }
+    ids.forEach(function (id) {
+      var governmentShareForParty = governmentShare > 0 ?
+        governmentPortions[id] * targetGovernment / governmentShare : governmentPortions[id];
+      output[id] = governmentShareForParty + redistributedOpposition[id];
+    });
+    return output;
+  }
+
+  function applyEnemyTargetTransfers(shares, ids, targets) {
+    var targetIds = (Array.isArray(targets) ? targets : []).map(function (id) { return String(id).toLowerCase(); })
+      .filter(function (id, index, list) { return ids.indexOf(id) !== -1 && list.indexOf(id) === index; });
+    targetIds.forEach(function (targetId) {
+      var loss = Math.min(0.75, Math.max(0, Number(shares[targetId]) || 0));
+      if (!loss) return;
+      var recipients = ids.filter(function (id) { return id !== targetId && targetIds.indexOf(id) === -1; });
+      if (!recipients.length) recipients = ids.filter(function (id) { return id !== targetId; });
+      var pool = recipients.reduce(function (total, id) { return total + Math.max(0, Number(shares[id]) || 0); }, 0);
+      if (!pool) return;
+      shares[targetId] -= loss;
+      recipients.forEach(function (id) {
+        shares[id] = (Number(shares[id]) || 0) + loss * Math.max(0, Number(shares[id]) || 0) / pool;
+      });
+    });
+    return shares;
+  }
+
+  function applyBswSplitPollingTransfer(shares, qualities, ids, segment) {
+    if (ids.indexOf("bsw") === -1) return shares;
+    var transfers = qualities.bsw_split_polling_transfers ||
+      (qualities.bsw_split_polling_transfers = {});
+    if (Number(qualities.bsw_split_polling_seed_pending) === 1 &&
+        !Object.prototype.hasOwnProperty.call(transfers, segment.key)) {
+      var transfer = {};
+      var isTargetDemographic = segment.region === "east" || segment.settlement === "rural" ||
+        segment.age === "age_60_79" || segment.age === "age_80_plus";
+      if (isTargetDemographic) {
+        var linkeSupport = Math.max(0, Number(shares.die_linke) || 0);
+        var linkeLoss = linkeSupport / 3;
+        if (linkeLoss > 0) transfer.die_linke = -linkeLoss;
+        var conservativeIds = ids.filter(function (id) {
+          return id === "cdu" || id === "csu" || id === "ucd";
+        });
+        var conservativeSupport = conservativeIds.reduce(function (sum, id) {
+          return sum + Math.max(0, Number(shares[id]) || 0);
+        }, 0);
+        var conservativeLoss = conservativeSupport * 0.2;
+        if (conservativeSupport > 0) {
+          conservativeIds.forEach(function (id) {
+            var loss = conservativeLoss * Math.max(0, Number(shares[id]) || 0) / conservativeSupport;
+            if (loss > 0) transfer[id] = -loss;
+          });
+        }
+        transfer.bsw = linkeLoss + conservativeLoss;
+      }
+      transfers[segment.key] = transfer;
+    }
+
+    var segmentTransfer = transfers[segment.key] || {};
+    var received = 0;
+    Object.keys(segmentTransfer).forEach(function (id) {
+      if (id === "bsw" || ids.indexOf(id) === -1) return;
+      var requestedLoss = Math.max(0, -(Number(segmentTransfer[id]) || 0));
+      var actualLoss = Math.min(requestedLoss, Math.max(0, Number(shares[id]) || 0));
+      shares[id] = Math.max(0, (Number(shares[id]) || 0) - actualLoss);
+      received += actualLoss;
+    });
+    shares.bsw = (Number(shares.bsw) || 0) + received;
+    return shares;
+  }
+
+  function getSpdCoalitionPollingLosses(qualities, ids, governmentIds) {
+    var losses = qualities.spd_coalition_polling_losses ||
+      (qualities.spd_coalition_polling_losses = []);
+    var coalition = Number(qualities.government_active) === 1 &&
+      ids.indexOf("spd") !== -1 && isGovernmentParty("spd", governmentIds) &&
+      governmentIds.some(function(id) {
+        return id === "cdu" || id === "csu" || id === "ucd" || id === "fdp";
+      });
+    if (!coalition) return losses;
+
+    var monthIndex = (Number(qualities.year) || 2017) * 12 + ((Number(qualities.month) || 1) - 1);
+    if (losses.some(function(loss) { return Number(loss.month) === monthIndex; })) return losses;
+    var roll = Math.random();
+    losses.push({
+      month: monthIndex,
+      amount: roll < 0.4 ? 1 : (roll < 0.5 ? 2 : 0),
+      demographic: null
+    });
+    return losses;
+  }
+
+  function transferPollingLossFromSegment(shares, ids, amount) {
+    var spdShare = Math.max(0, Number(shares.spd) || 0);
+    var recipientIds = ids.filter(function(id) { return id !== "spd"; });
+    var recipientTotal = recipientIds.reduce(function(sum, id) {
+      return sum + Math.max(0, Number(shares[id]) || 0);
+    }, 0);
+    var loss = Math.min(Math.max(0, Number(amount) || 0), spdShare);
+    if (!loss || !recipientTotal) return 0;
+    shares.spd = spdShare - loss;
+    recipientIds.forEach(function(id) {
+      shares[id] = (Number(shares[id]) || 0) +
+        loss * Math.max(0, Number(shares[id]) || 0) / recipientTotal;
+    });
+    return loss;
+  }
+
+  function applySpdCoalitionPollingLosses(segmentShares, segments, ids, losses) {
+    var candidates = segments.filter(function(segment) {
+      return Number(segment.weight) > 0 && segmentShares[segment.key];
+    });
+    losses.forEach(function(loss) {
+      var remaining = Math.max(0, Number(loss.amount) || 0);
+      if (!remaining) return;
+      if (!loss.demographic) {
+        var eligible = candidates.filter(function(segment) {
+          return segment.weight * Math.max(0, Number(segmentShares[segment.key].spd) || 0) >= remaining;
+        });
+        var choices = eligible.length ? eligible : candidates.filter(function(segment) {
+          return Math.max(0, Number(segmentShares[segment.key].spd) || 0) > 0;
+        });
+        if (!choices.length) return;
+        loss.demographic = choices[Math.floor(Math.random() * choices.length)].key;
+      }
+
+      var target = candidates.filter(function(segment) { return segment.key === loss.demographic; })[0];
+      if (!target) return;
+      var targetShares = segmentShares[target.key];
+      var targetAvailable = target.weight * Math.max(0, Number(targetShares.spd) || 0);
+      var targetLoss = Math.min(remaining, targetAvailable);
+      var actualTargetLoss = transferPollingLossFromSegment(targetShares, ids, targetLoss / target.weight);
+      remaining -= actualTargetLoss * target.weight;
+      if (remaining <= 0.000001) return;
+
+      var otherSegments = candidates.filter(function(segment) { return segment.key !== target.key; });
+      var otherAvailable = otherSegments.reduce(function(sum, segment) {
+        return sum + segment.weight * Math.max(0, Number(segmentShares[segment.key].spd) || 0);
+      }, 0);
+      var spill = Math.min(remaining, otherAvailable);
+      if (!spill || !otherAvailable) return;
+      otherSegments.forEach(function(segment) {
+        var shares = segmentShares[segment.key];
+        var available = segment.weight * Math.max(0, Number(shares.spd) || 0);
+        var nationalLoss = spill * available / otherAvailable;
+        transferPollingLossFromSegment(shares, ids, nationalLoss / segment.weight);
+      });
+    });
+  }
+
+  function transferFromPartyToOthers(shares, ids, partyId, amount) {
+    var loss = Math.min(Math.max(0, Number(amount) || 0), Math.max(0, Number(shares[partyId]) || 0));
+    var recipients = ids.filter(function (id) { return id !== partyId; });
+    var pool = recipients.reduce(function (total, id) { return total + Math.max(0, Number(shares[id]) || 0); }, 0);
+    if (!loss || !pool) return shares;
+    shares[partyId] -= loss;
+    recipients.forEach(function (id) {
+      shares[id] = (Number(shares[id]) || 0) + loss * Math.max(0, Number(shares[id]) || 0) / pool;
+    });
+    return shares;
+  }
+
+  function transferFromOthersToParty(shares, ids, partyId, amount) {
+    var donors = ids.filter(function (id) { return id !== partyId; });
+    var pool = donors.reduce(function (total, id) { return total + Math.max(0, Number(shares[id]) || 0); }, 0);
+    var gain = Math.min(Math.max(0, Number(amount) || 0), pool);
+    if (!gain || !pool) return shares;
+    donors.forEach(function (id) {
+      shares[id] = Math.max(0, (Number(shares[id]) || 0) - gain * Math.max(0, Number(shares[id]) || 0) / pool);
+    });
+    shares[partyId] = (Number(shares[partyId]) || 0) + gain;
+    return shares;
+  }
+
+  function isGovernmentParty(id, governmentIds) {
+    var key = String(id).toLowerCase();
+    var government = governmentIds.map(function (partyId) { return String(partyId).toLowerCase(); });
+    return government.indexOf(key) !== -1 ||
+      (key === "ucd" && (government.indexOf("cdu") !== -1 || government.indexOf("csu") !== -1)) ||
+      ((key === "cdu" || key === "csu") && government.indexOf("ucd") !== -1);
+  }
+
+  function distributeProtestWeightedDiscontent(shares, ids, recipients, amount, crisisSeverity) {
+    var recipientIds = recipients.filter(function (id) { return ids.indexOf(id) !== -1; });
+    var weights = {};
+    crisisSeverity = clamp(crisisSeverity, 0, 1);
+    recipientIds.forEach(function (id) {
+      weights[id] = Math.max(0, Number(shares[id]) || 0);
+      if (ECONOMIC_PROTEST_WEIGHTING[id]) {
+        weights[id] *= 1 + ECONOMIC_PROTEST_WEIGHTING[id] * crisisSeverity;
+      }
+    });
+    var totalWeight = recipientIds.reduce(function (sum, id) { return sum + weights[id]; }, 0);
+    var gain = Math.min(Math.max(0, Number(amount) || 0), 100);
+    if (!gain || !totalWeight) return shares;
+    recipientIds.forEach(function (id) {
+      shares[id] = (Number(shares[id]) || 0) + gain * weights[id] / totalWeight;
+    });
+    return shares;
+  }
+
+  function transferToProtestWeightedOpposition(shares, ids, donors, recipients, amount, crisisSeverity) {
+    var donorIds = donors.filter(function (id) { return ids.indexOf(id) !== -1; });
+    var recipientIds = recipients.filter(function (id) { return ids.indexOf(id) !== -1; });
+    var donorPool = donorIds.reduce(function (sum, id) { return sum + Math.max(0, Number(shares[id]) || 0); }, 0);
+    var recipientPool = recipientIds.reduce(function (sum, id) { return sum + Math.max(0, Number(shares[id]) || 0); }, 0);
+    var loss = Math.min(Math.max(0, Number(amount) || 0), donorPool);
+    if (!loss || !donorPool || !recipientPool) return shares;
+    donorIds.forEach(function (id) {
+      shares[id] = Math.max(0, (Number(shares[id]) || 0) - loss * Math.max(0, Number(shares[id]) || 0) / donorPool);
+    });
+    return distributeProtestWeightedDiscontent(shares, ids, recipientIds, loss, crisisSeverity);
+  }
+
+  function applyEconomicCrisisPollingTransfer(shares, ids, governmentIds, crises) {
+    var transfer = 0;
+    var severityTotal = 0;
+    (Array.isArray(crises) ? crises : []).forEach(function (crisis) {
+      var amount = crisis.severe ? crisis.severeTransfer : crisis.transfer;
+      transfer += Number(amount) || 0;
+      severityTotal += (Number(amount) || 0) * (crisis.severe ? 1 : 0.5);
+    });
+    if (!transfer) return shares;
+    var donors = ids.filter(function (id) { return isGovernmentParty(id, governmentIds); });
+    var recipients = ids.filter(function (id) { return !isGovernmentParty(id, governmentIds); });
+    return transferToProtestWeightedOpposition(shares, ids, donors, recipients, transfer,
+      severityTotal / transfer);
+  }
+
+  function transferGovernmentDiscontent(shares, ids, governmentIds, amount) {
+    var donors = ids.filter(function (id) { return isGovernmentParty(id, governmentIds); });
+    var recipients = ids.filter(function (id) { return !isGovernmentParty(id, governmentIds); });
+    return transferToProtestWeightedOpposition(shares, ids, donors, recipients, amount);
+  }
+
   function applyCorePollingEffects(shares, qualities, ids) {
     var baseline = ensureCorePollingState(qualities);
     var government = Array.isArray(qualities.government_parties) ? qualities.government_parties : [];
     var radioStrength = Math.max(0, Math.min(9, Number(qualities.radio) || 0));
     var discourseScale = 1 / (1 + radioStrength * 0.12);
     var changes = {
-      growth: (Number(qualities.economic_growth) || 0) - baseline.growth,
-      inflation: (Number(qualities.inflation) || 0) - baseline.inflation,
-      unemployment: (Number(qualities.unemployed) || 0) - baseline.unemployment,
       governmentTrust: (qualities.government_trust - baseline.governmentTrust),
       governmentApproval: (Number(qualities.government_approval) || 50) - baseline.governmentApproval,
-      economicApproval: Number(qualities.economic_approval) || 0,
       polarization: (qualities.political_polarization - baseline.polarization) / 10
     };
+    var governmentDiscontentChange = ids.reduce(function (sum, id) {
+      if (!isGovernmentParty(id, government)) return sum;
+      var sensitivity = (window.partySystem.get(id) || {}).pollingSensitivity || {};
+      return sum + 0.5 * (changes.governmentTrust * (Number(sensitivity.governmentTrust) || 0) +
+        changes.governmentApproval * 0.04);
+    }, 0);
+    var redirectDiscontent = governmentDiscontentChange < 0;
     ids.forEach(function (id) {
       var party = window.partySystem.get(id) || {};
       var sensitivity = party.pollingSensitivity || {};
-      var incumbent = government.indexOf(id) !== -1 ||
-        (id === "ucd" && (government.indexOf("cdu") !== -1 || government.indexOf("csu") !== -1));
-      var economicDirection = incumbent ? 1 : -1;
-      var economicPollingMultiplier = ECONOMIC_POLLING_MULTIPLIER * (incumbent ? 1 : 1.25);
-      var change = 0;
-      change += changes.growth * Math.abs(Number(sensitivity.growth) || 0) * economicDirection * economicPollingMultiplier;
-      change -= changes.inflation * Math.abs(Number(sensitivity.inflation) || 0) * economicDirection * economicPollingMultiplier;
-      change -= changes.unemployment * Math.abs(Number(sensitivity.unemployment) || 0) * economicDirection * economicPollingMultiplier;
-      change += changes.governmentTrust * (Number(sensitivity.governmentTrust) || 0) * (incumbent ? 1 : -1);
-      change += discourseScale * changes.polarization * (Number(sensitivity.polarization) || 0);
-      change += changes.governmentApproval * (incumbent ? 0.04 : -0.04);
+      var incumbent = isGovernmentParty(id, government);
+      var change = discourseScale * changes.polarization * (Number(sensitivity.polarization) || 0);
+      if (!redirectDiscontent) {
+        change += changes.governmentTrust * (Number(sensitivity.governmentTrust) || 0) * (incumbent ? 1 : -1);
+        change += changes.governmentApproval * (incumbent ? 0.04 : -0.04);
+      }
       change *= 0.5;
       shares[id] = Math.max(0, (Number(shares[id]) || 0) + change);
     });
     var total = ids.reduce(function (sum, id) { return sum + (Number(shares[id]) || 0); }, 0) || 1;
     ids.forEach(function (id) { shares[id] = 100 * (Number(shares[id]) || 0) / total; });
+    if (redirectDiscontent) transferGovernmentDiscontent(shares, ids, government, -governmentDiscontentChange);
     return shares;
   }
 
   function applyLowTrustGovernmentPenalty(shares, qualities, ids) {
     var accumulated = qualities.government_polling_decay || {};
+    var government = Array.isArray(qualities.government_parties) ? qualities.government_parties : [];
+    var opposition = ids.filter(function (id) { return !isGovernmentParty(id, government); });
     ids.forEach(function (id) {
       var penalty = Math.max(0, Number(accumulated[String(id).toLowerCase()]) || 0);
-      if (penalty) shares[id] = Math.max(0, (Number(shares[id]) || 0) - penalty);
+      if (!penalty || isGovernmentParty(id, government)) return;
+      shares[id] = Math.max(0, (Number(shares[id]) || 0) - penalty);
     });
     var total = ids.reduce(function (sum, id) { return sum + (Number(shares[id]) || 0); }, 0) || 1;
     ids.forEach(function (id) { shares[id] = 100 * (Number(shares[id]) || 0) / total; });
+    ids.forEach(function (id) {
+      if (!isGovernmentParty(id, government)) return;
+      var penalty = Math.max(0, Number(accumulated[String(id).toLowerCase()]) || 0);
+      transferToProtestWeightedOpposition(shares, ids, [id], opposition, penalty);
+    });
     return shares;
+  }
+
+  function applyCardInactivityPollingPenalty(shares, qualities, ids) {
+    if (Number(qualities.modern_scenario) !== 1 || qualities.historical_mode) return shares;
+    var spdInGovernment = Number(qualities.spd_in_government) === 1 && ids.indexOf("spd") !== -1;
+    var monthIndex = (Number(qualities.year) || 2017) * 12 + (Number(qualities.month) || 1) + (Number(qualities.month_actions) > 0 ? 1 : 0);
+    var lastGovernmentUse = spdInGovernment ? Number(qualities.government_affairs_last_action_month) : monthIndex;
+    if (spdInGovernment && (!isFinite(lastGovernmentUse) || lastGovernmentUse <= 0)) {
+      lastGovernmentUse = monthIndex;
+      qualities.government_affairs_last_action_month = monthIndex;
+    }
+    var governmentOverdue = spdInGovernment && monthIndex - lastGovernmentUse > 6;
+    var penalty = governmentOverdue ? 5 : 0;
+    var activeCrises = (spdInGovernment && Array.isArray(qualities.active_crises) ? qualities.active_crises : []).filter(function(crisis) {
+      return crisis && Number(crisis.expiresAt) >= monthIndex;
+    });
+    if (activeCrises.length) {
+      var crisisSince = Number(qualities.crisis_card_inactivity_since);
+      if (!isFinite(crisisSince) || crisisSince <= 0) {
+        crisisSince = monthIndex;
+        qualities.crisis_card_inactivity_since = crisisSince;
+      }
+      var cooldownMonths = Math.max(0, Number(qualities.crisis_card_cooldown_months) || 6);
+      var crisisOverdue = monthIndex - crisisSince > cooldownMonths + 3;
+      if (crisisOverdue) penalty += 7;
+    } else {
+      qualities.crisis_card_inactivity_since = null;
+      var crisisOverdue = false;
+    }
+    var queueWarning = function(id, pendingKey, reportedKey, overdue) {
+      var queue = Array.isArray(qualities.pending_event_queue) ? qualities.pending_event_queue : (qualities.pending_event_queue = []);
+      if (overdue) {
+        if (Number(qualities[reportedKey]) !== 1) {
+          qualities[pendingKey] = 1;
+          qualities[reportedKey] = 1;
+          var existing = queue.indexOf(id);
+          if (existing !== -1) queue.splice(existing, 1);
+          queue.unshift(id);
+        }
+      } else {
+        qualities[pendingKey] = 0;
+        qualities[reportedKey] = 0;
+        qualities.pending_event_queue = queue.filter(function(eventId) { return eventId !== id; });
+      }
+    };
+    queueWarning("government_card_inactivity", "government_card_inactivity_event_pending", "government_card_inactivity_event_reported", governmentOverdue);
+    queueWarning("crisis_card_inactivity", "crisis_card_inactivity_event_pending", "crisis_card_inactivity_event_reported", crisisOverdue);
+    if (!penalty) return shares;
+    if (!spdInGovernment) return shares;
+    return transferToProtestWeightedOpposition(shares, ids, ["spd"],
+      ids.filter(function (id) { return !isGovernmentParty(id, ["spd"]); }), penalty);
   }
 
   function voteShares(qualities, options) {
@@ -218,8 +739,16 @@
     var pollingProfile = pollingProfileFor(qualities);
     var ids = Array.isArray(qualities.parties) ? qualities.parties.filter(function (id) { return !!partySystem.get(id); }) : partySystem.activeIds();
     initializeDemographics(qualities);
+    boundDemographicModifiers(qualities, ids);
+    var modernEconomicPolling = Number(qualities.modern_scenario) === 1 && !qualities.historical_mode;
+    var currentEconomicMetrics = modernEconomicPolling ? economicMetrics(qualities) : null;
+    var economicState = modernEconomicPolling ? updateEconomicPollingState(qualities, qualities.demographic_segments) : null;
+    var activeEconomicCrises = modernEconomicPolling ? syncEconomicCrises(qualities, currentEconomicMetrics) : [];
+    var governmentIds = (Array.isArray(qualities.government_parties) ? qualities.government_parties : []).map(function (id) { return String(id).toLowerCase(); });
+    var coalitionPollingLosses = getSpdCoalitionPollingLosses(qualities, ids, governmentIds);
     var result = {};
     ids.forEach(function (id) { result[id] = 0; });
+    var segmentShareResults = {};
     var groupResults = {};
     qualities.demographic_groups.forEach(function (group) {
       groupResults[group] = {};
@@ -228,9 +757,10 @@
     qualities.demographic_segments.forEach(function (segment) {
       var modifiers = {};
       ids.forEach(function (id) {
-        modifiers[id] = ["national", segment.region, segment.settlement, segment.age].reduce(function (sum, group) {
+        var accumulated = ["national", segment.region, segment.settlement, segment.age].reduce(function (sum, group) {
           return sum + (Number(qualities[group + "_" + id]) || 0);
         }, 0);
+        modifiers[id] = diminishingDemographicModifier(accumulated);
       });
       var raw = {};
       var rawTotal = ids.reduce(function (sum, id) {
@@ -252,14 +782,33 @@
         raw[id] = Math.max(0, baseline + profileAdjustment + modifiers[id]);
         return sum + raw[id];
       }, 0) || 1;
+      var segmentShares = {};
+      ids.forEach(function (id) { segmentShares[id] = 100 * raw[id] / rawTotal; });
+      if (economicState) {
+        segmentShares = applyEconomicGovernmentTransfer(segmentShares, ids, governmentIds,
+          economicState.segmentAdjustments[segment.key] || 0, economicState.governmentWeights,
+          null);
+      }
+      segmentShares = applyEconomicCrisisPollingTransfer(segmentShares, ids, governmentIds, activeEconomicCrises);
+      segmentShares = applyEnemyTargetTransfers(segmentShares, ids, qualities.enemy_targets);
+      if (!options.excludeStreet) segmentShares = applyStreetEffects(segmentShares, qualities, ids);
+      segmentShares = applyBswSplitPollingTransfer(segmentShares, qualities, ids, segment);
+      segmentShareResults[segment.key] = segmentShares;
+    });
+    applySpdCoalitionPollingLosses(segmentShareResults, qualities.demographic_segments, ids, coalitionPollingLosses);
+    qualities.demographic_segments.forEach(function (segment) {
+      var segmentShares = segmentShareResults[segment.key];
       ids.forEach(function (id) {
-        var share = 100 * raw[id] / rawTotal;
+        var share = segmentShares[id];
         result[id] += segment.weight * share;
         groupResults[segment.region][id] += segment.weight / (REGION_WEIGHTS[segment.region] / 100) * share;
         groupResults[segment.settlement][id] += segment.weight / (SETTLEMENT_WEIGHTS[segment.settlement] / 100) * share;
         groupResults[segment.age][id] += segment.weight / (AGE_WEIGHTS[segment.age] / AGE_TOTAL) * share;
       });
     });
+    if (Number(qualities.bsw_split_polling_seed_pending) === 1 && ids.indexOf("bsw") !== -1) {
+      qualities.bsw_split_polling_seed_pending = 0;
+    }
     var demographicGroupShares = {};
     qualities.demographic_groups.forEach(function (group) {
       var total = ids.reduce(function (sum, id) { return sum + groupResults[group][id]; }, 0) || 1;
@@ -270,35 +819,32 @@
       });
     });
     var demographicBaseOverall = Object.assign({}, result);
-    var pollingBonuses = qualities.polling_bonuses || {};
-    // Gespeicherte Bonuswerte bleiben erhalten, wirken im neuen Modell aber nur halb so stark.
+    var pollingBonuses = qualities.polling_bonuses || (qualities.polling_bonuses = {});
+    var bonusByParty = {};
     var bonusTotal = ids.reduce(function (sum, id) {
-      return sum + Math.max(0, Number(pollingBonuses[id]) || 0) * 0.5;
+      bonusByParty[id] = clamp(pollingBonuses[id], 0, RELATION_POLLING_BONUS_CAP) * 0.5;
+      pollingBonuses[id] = clamp(pollingBonuses[id], 0, RELATION_POLLING_BONUS_CAP);
+      return sum + bonusByParty[id];
     }, 0);
-    var donorTotal = ids.reduce(function (sum, id) {
-      // Beziehungsgewinne kommen aus anderen Parteien, die SPD wird dabei nicht als Spenderin verbucht.
-      return sum + (id === "spd" || Math.max(0, Number(pollingBonuses[id]) || 0) ? 0 : result[id]);
-    }, 0);
+    var donorTotal = ids.reduce(function (sum, id) { return sum + Math.max(0, Number(result[id]) || 0); }, 0);
     if (bonusTotal && donorTotal) {
+      var fundedBonusTotal = Math.min(bonusTotal, donorTotal);
+      var bonusScale = fundedBonusTotal / bonusTotal;
       ids.forEach(function (id) {
-        var bonus = Math.max(0, Number(pollingBonuses[id]) || 0) * 0.5;
-        if (bonus) {
-          result[id] += bonus;
-        } else if (id !== "spd") {
-          result[id] = Math.max(0, result[id] - bonusTotal * result[id] / donorTotal);
-        }
+        result[id] = Math.max(0, (Number(result[id]) || 0) - fundedBonusTotal *
+          Math.max(0, Number(result[id]) || 0) / donorTotal);
       });
+      ids.forEach(function (id) { result[id] += bonusByParty[id] * bonusScale; });
     }
-    // Evententscheidungen ändern den Zielwert, die Monatskurve gleicht ihn smooth an.
-    var eventPolling = qualities.event_polling_adjustments || {};
-    var eventPollingNet = ids.reduce(function (sum, id) {
-      return sum + (Number(eventPolling[id]) || 0);
-    }, 0);
-    if (Math.abs(eventPollingNet) < 0.000001) {
-      ids.forEach(function (id) {
-        result[id] = Math.max(0, (Number(result[id]) || 0) + (Number(eventPolling[id]) || 0) * 0.5);
-      });
-    } else ids.forEach(function (id) {
+    var rawEventPolling = qualities.event_polling_adjustments || {};
+    var eventPolling = {};
+    ids.forEach(function (id) {
+      eventPolling[id] = clamp(rawEventPolling[id], -EVENT_POLLING_ADJUSTMENT_CAP, EVENT_POLLING_ADJUSTMENT_CAP);
+      rawEventPolling[id] = eventPolling[id];
+    });
+    ids.filter(function (id) { return (Number(eventPolling[id]) || 0) < 0; })
+      .concat(ids.filter(function (id) { return (Number(eventPolling[id]) || 0) > 0; }))
+      .forEach(function (id) {
       var adjustment = (Number(eventPolling[id]) || 0) * 0.5;
       if (!adjustment) return;
       var others = ids.filter(function (other) { return other !== id; });
@@ -307,6 +853,13 @@
         var gain = Math.min(adjustment, pool);
         others.forEach(function (other) { result[other] -= gain * Math.max(0, result[other] || 0) / pool; });
         result[id] += gain;
+      } else if (adjustment < 0 && result[id] > 0 &&
+          isGovernmentParty(id, Array.isArray(qualities.government_parties) ? qualities.government_parties : [])) {
+        var governmentParties = (Array.isArray(qualities.government_parties) ? qualities.government_parties : []).map(function (partyId) {
+          return String(partyId).toLowerCase();
+        });
+        transferToProtestWeightedOpposition(result, ids, [id],
+          ids.filter(function (other) { return !isGovernmentParty(other, governmentParties); }), -adjustment);
       } else if (adjustment < 0 && result[id] > 0) {
         var loss = Math.min(-adjustment, result[id]);
         result[id] -= loss;
@@ -328,21 +881,12 @@
     }
     if (!qualities.historical_mode) applyCorePollingEffects(result, qualities, ids);
     if (!qualities.historical_mode) applyLowTrustGovernmentPenalty(result, qualities, ids);
-    // Die Kampagne gegen rechte Gegner verschiebt einen kleinen Stimmenanteil der Zielparteien zur SPD.
-    var targets = Array.isArray(qualities.enemy_targets) ? qualities.enemy_targets : [];
-    var spdTransfer = 0;
-    targets.forEach(function (id) {
-      if (id !== "spd" && ids.indexOf(id) !== -1 && result[id] > 0) {
-        var transfer = Math.min(0.75, result[id]);
-        result[id] -= transfer;
-        spdTransfer += transfer;
-      }
-    });
-    if (ids.indexOf("spd") !== -1) result.spd += spdTransfer;
+    applyCardInactivityPollingPenalty(result, qualities, ids);
     if (!options.excludeJiggle) applyMonthlyPollingJiggle(result, qualities, ids);
-    if (!options.excludeStreet) applyStreetEffects(result, qualities, ids);
     var finalShares = applyGuaranteedPollingShare(result, qualities, ids, "bsw");
-    finalShares = smoothPollingShares(finalShares, qualities, ids);
+    if (!options.excludePollingTransition) finalShares = smoothPollingShares(finalShares, qualities, ids);
+    finalShares = applyGuaranteedPollingShare(finalShares, qualities, ids, "bsw");
+    finalShares = applyPollingPointIncrease(finalShares, ids, "bsw", qualities.bsw_polling_rise_bonus);
     var nationalPollingShift = {};
     ids.forEach(function (id) {
       nationalPollingShift[id] = (Number(finalShares[id]) || 0) - (Number(demographicBaseOverall[id]) || 0);
@@ -388,6 +932,10 @@
     var month = (Number(qualities.year) || 2017) * 12 + (Number(qualities.month) || 1);
     var state = qualities.polling_transition || (qualities.polling_transition = { month: month, target: {}, displayed: {}, remaining: {}, monthsLeft: {} });
     if (state.month == null) state.month = month;
+    state.target = state.target || {};
+    state.displayed = state.displayed || {};
+    state.remaining = state.remaining || {};
+    state.monthsLeft = state.monthsLeft || {};
     if (!state.initialized) {
       ids.forEach(function (id) {
         state.displayed[id] = Number(targetShares[id]) || 0;
@@ -395,6 +943,16 @@
       });
       state.month = month;
       state.initialized = true;
+    } else if (ids.some(function (id) { return !Object.prototype.hasOwnProperty.call(state.displayed, id); })) {
+      state.displayed = {};
+      state.target = {};
+      state.remaining = {};
+      state.monthsLeft = {};
+      ids.forEach(function (id) {
+        state.displayed[id] = Number(targetShares[id]) || 0;
+        state.target[id] = Number(targetShares[id]) || 0;
+      });
+      state.month = month;
     }
     if (Number(state.month) !== month) {
       ids.forEach(function (id) {
@@ -407,7 +965,7 @@
         if (Math.abs(target - (Number(state.target[id]) || 0)) > 0.000001) {
           state.target[id] = target;
           state.remaining[id] = target - (Number(state.displayed[id]) || 0);
-          state.monthsLeft[id] = 3 + Math.floor(Math.random() * 3);
+          state.monthsLeft[id] = POLLING_SMOOTHING_MONTHS;
         }
         var left = Number(state.monthsLeft[id]) || 0;
         var remaining = Number(state.remaining[id]) || 0;
@@ -460,10 +1018,10 @@
     var backlash = Math.max(0, qualities.left_wing_militancy - 35) * 0.025;
     var leftPenalty = Math.max(0, -qualities.verfassungsschutz_focus) * 0.005;
     var rightPenalty = Math.max(0, qualities.verfassungsschutz_focus) * 0.005;
-    if (ids.indexOf("spd") !== -1) shares.spd = Math.max(0, (shares.spd || 0) + swing - backlash - leftPenalty);
-    if (ids.indexOf("afd") !== -1) shares.afd = Math.max(0, (shares.afd || 0) - swing * 0.5 - rightPenalty);
-    var total = ids.reduce(function (sum, id) { return sum + (shares[id] || 0); }, 0) || 1;
-    ids.forEach(function (id) { shares[id] = 100 * (shares[id] || 0) / total; });
+    if (ids.indexOf("afd") !== -1 && swing > 0) transferFromPartyToOthers(shares, ids, "afd", swing);
+    else if (ids.indexOf("afd") !== -1 && swing < 0) transferFromOthersToParty(shares, ids, "afd", -swing * 0.5);
+    if (ids.indexOf("spd") !== -1) transferFromPartyToOthers(shares, ids, "spd", backlash + leftPenalty);
+    if (ids.indexOf("afd") !== -1) transferFromPartyToOthers(shares, ids, "afd", rightPenalty);
     return shares;
   }
 
@@ -780,8 +1338,18 @@
   function installCaretaker(qualities) {
     var result = qualities.modern_election_result || calculate(qualities);
     var seats = Object.assign({}, result.seats || {});
-    var ids = Object.keys(seats).filter(function (id) { return id !== "other" && Number(seats[id]) > 0; });
-    var unionIds = ids.filter(function (id) { return id === "cdu" || id === "csu"; });
+    var outgoing = Array.isArray(qualities.government_parties) ? qualities.government_parties.map(function(id) { return String(id).toLowerCase(); }) : [];
+    var outgoingSet = {};
+    outgoing.forEach(function(id) { outgoingSet[id] = true; });
+    var isOutgoingParty = function(id) {
+      id = String(id).toLowerCase();
+      return !!outgoingSet[id] || (id === "ucd" && (outgoingSet.cdu || outgoingSet.csu)) ||
+        ((id === "cdu" || id === "csu") && outgoingSet.ucd);
+    };
+    var ids = Object.keys(seats).filter(function (id) {
+      return id !== "other" && Number(seats[id]) > 0 && isOutgoingParty(id);
+    });
+    var unionIds = outgoingSet.cdu && outgoingSet.csu ? ids.filter(function (id) { return id === "cdu" || id === "csu"; }) : [];
     var cdu = window.partySystem.get("cdu"), csu = window.partySystem.get("csu");
     var isUnion = unionIds.length > 1 && cdu && csu && cdu.parliamentaryGroup === csu.parliamentaryGroup;
     if (isUnion) {
@@ -789,7 +1357,7 @@
       seats.cdu = (Number(seats.cdu) || 0) + (Number(seats.csu) || 0);
     }
     ids.sort(function (a, b) { return (Number(seats[b]) || 0) - (Number(seats[a]) || 0); });
-    var leader = ids[0] || "spd";
+    var leader = ids[0] || (outgoing.filter(function(id) { return id !== "other"; })[0]) || String(qualities.chancellor_party || "").toLowerCase() || "spd";
     var party = window.partySystem.get(leader) || { name: leader };
     var unionCaretaker = leader === "cdu" && isUnion;
     var label = unionCaretaker ? "CDU/CSU" : party.name;
@@ -826,6 +1394,29 @@
     return { party: leader, label: label, seats: seats[leader] || 0 };
   }
 
+  function collapseCoalition(qualities, reason, monthsUntilElection) {
+    var outgoing = Array.isArray(qualities.government_parties) ? qualities.government_parties.slice() : [];
+    if (outgoing.length < 2 || qualities.historical_mode || Number(qualities.modern_scenario) !== 1 ||
+        Number(qualities.coalition_collapse_event_pending) === 1) return false;
+    qualities.coalition_collapse_former_parties = outgoing;
+    qualities.coalition_collapse_reason = reason || "Coalition dissent reached a breaking point.";
+    qualities.coalition_collapse_event_pending = 1;
+    qualities.coalition_collapse_event_reported = 1;
+    scheduleEarlyElection(qualities, monthsUntilElection || 3);
+    installCaretaker(qualities);
+    qualities.coalition_dissent = 0;
+    var queue = qualities.pending_event_queue || (qualities.pending_event_queue = []);
+    if (queue.indexOf("coalition_collapse") === -1) queue.unshift("coalition_collapse");
+    qualities.has_event = 1;
+    return true;
+  }
+
+  function recordCrisisCardUse(qualities, monthIndex, cooldownMonths) {
+    qualities.crisis_card_last_action_month = Number(monthIndex) || (Number(qualities.year) || 2017) * 12 + (Number(qualities.month) || 1);
+    qualities.crisis_card_inactivity_since = qualities.crisis_card_last_action_month;
+    qualities.crisis_card_cooldown_months = Math.max(0, Number(cooldownMonths) || 6);
+  }
+
   function guaranteePartyPollingShare(qualities, partyId, share, throughMonth) {
     share = Math.max(0, Math.min(100, Number(share) || 0));
     var parties = Array.isArray(qualities.parties) ? qualities.parties : (qualities.parties = window.partySystem.activeIds());
@@ -840,11 +1431,28 @@
     var until = Number(qualities[partyId + "_polling_guaranteed_until"]);
     var target = Number(qualities[partyId + "_polling_guaranteed_share"]);
     if (!isFinite(until) || monthIndex > until || !isFinite(target)) return shares;
+    target = Math.max(target, Math.max(0, Number(shares[partyId]) || 0));
     var otherTotal = ids.reduce(function(sum, id) { return sum + (id === partyId ? 0 : Math.max(0, Number(shares[id]) || 0)); }, 0);
     ids.forEach(function(id) {
       if (id !== partyId) shares[id] = otherTotal ? Math.max(0, Number(shares[id]) || 0) * (100 - target) / otherTotal : 0;
     });
     shares[partyId] = target;
+    return shares;
+  }
+
+  function applyPollingPointIncrease(shares, ids, partyId, amount) {
+    if (ids.indexOf(partyId) === -1) return shares;
+    var partyShare = Math.max(0, Number(shares[partyId]) || 0);
+    var donorIds = ids.filter(function(id) { return id !== partyId; });
+    var donorTotal = donorIds.reduce(function(sum, id) {
+      return sum + Math.max(0, Number(shares[id]) || 0);
+    }, 0);
+    var increase = Math.min(Math.max(0, Number(amount) || 0), donorTotal);
+    if (!increase || !donorTotal) return shares;
+    donorIds.forEach(function(id) {
+      shares[id] = Math.max(0, Number(shares[id]) || 0) * (donorTotal - increase) / donorTotal;
+    });
+    shares[partyId] = partyShare + increase;
     return shares;
   }
 
@@ -897,10 +1505,19 @@
     calculate: calculate,
     scheduleNextElection: scheduleNextElection,
     scheduleEarlyElection: scheduleEarlyElection,
+    collapseCoalition: collapseCoalition,
+    recordCrisisCardUse: recordCrisisCardUse,
     guaranteePartyPollingShare: guaranteePartyPollingShare,
+    calculateEconomicScore: calculateEconomicScore,
+    calculateEconomicPenalty: calculateEconomicPenalty,
+    syncEconomicCrises: syncEconomicCrises,
+    economicCrisisStatuses: economicCrisisStatuses,
+    applyEconomicCrisisPollingTransfer: applyEconomicCrisisPollingTransfer,
+    applyEconomicGovernmentTransfer: applyEconomicGovernmentTransfer,
+    demographicSegments: demographicSegments,
     recordResult: recordResult,
     installCaretaker: installCaretaker
   };
 }(window));
 
-// wieso tuhe ich mir das an? 
+// wieso tuhe ich mir das an?

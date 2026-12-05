@@ -17,19 +17,6 @@ if (Q.pro_republic < 0) {
 if (Q.pro_republic >= 100) {
     Q.pro_republic = 99;
 }
-// Calculate polling from weighted region × settlement × age voter segments.
-var currentPolling = window.electionSystem.voteShares(Q);
-if (Q.modern_scenario === 1 && !Q.historical_mode && Number(currentPolling.spd) < 15 &&
-    !Q.new_program_decided && !Q.new_program_opened) {
-    Q.new_program_opened = 1;
-}
-for (var party of Q.parties) {
-    Q[party + '_support'] = currentPolling[party] || 0;
-    Q[party + '_normalized'] = (currentPolling[party] || 0) / 100;
-    Q[party + '_votes'] = Math.round(currentPolling[party] || 0);
-    Q[party + '_votes_display'] = Math.round(currentPolling[party] || 0);
-}
-
 // Keep the three current SPD faction tracks within valid ranges.
 Q.factions = ["demsocs", "reformists", "pragmatists"];
 for (var faction of Q.factions) {
@@ -54,7 +41,7 @@ console.log('new dissent: ' + Q.dissent);
 
 if (Q.modern_scenario === 1 && !Q.historical_mode && (Q.year || 0) >= 2018 && (Q.next_election_year || 0) >= 2021 && !(Q.n_elections || 0) && (!Array.isArray(Q.election_records) || Q.election_records.length === 0)) { Q.next_election_year = 2017; Q.next_election_month = 9; Q.next_election_time = 9; }
 // 1. update dates
-if (Q.annual_budget_income === undefined || Q.annual_budget_income === null) Q.annual_budget_income = Q.modern_scenario === 1 && !Q.historical_mode ? 3 : 2;
+if (Q.annual_budget_income === undefined || Q.annual_budget_income === null) Q.annual_budget_income = Q.modern_scenario === 1 && !Q.historical_mode ? 8 : 2;
 if (Q.annual_income === undefined || Q.annual_income === null) Q.annual_income = Q.modern_scenario === 1 && !Q.historical_mode ? 10 : Number(Q.dues) || 0;
 if (Q.month_actions >= 1) {
     Q.time += 1;
@@ -82,28 +69,15 @@ if (Q.month_actions >= 1) {
                 Q.budget = (Number(Q.budget) || 0) + Q.annual_budget_income;
             }
     }
-    if (Q.modern_scenario === 1 && !Q.historical_mode) {
-        var jobPressure = Math.max(-1, Math.min(1, (5.3 - (Number(Q.unemployed) || 0)) * 0.08));
-        var pricePressure = Math.max(-1, Math.min(1, (2.5 - (Number(Q.inflation) || 0)) * 0.12));
-        var growthPressure = Math.max(-1, Math.min(1, (Number(Q.economic_growth) || 0) * 0.10));
-        var economicConfidence = Math.max(-0.3, Math.min(0.3, jobPressure + pricePressure + growthPressure));
-        Q.government_trust = Math.max(0, Math.min(100, (Number(Q.government_trust) || 60) + economicConfidence));
-        Q.government_approval = Math.max(0, Math.min(100, (Number(Q.government_approval) || 50) + economicConfidence));
-    }
     // Keep a readable month name for the monthly date heading.
     Q.month_name = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][Math.max(0, Math.min(11, (Number(Q.month) || 1) - 1))];
-    // decrement timers
-    for (timer of Q.timers) {
-        if (Q[timer+'_timer'] && Q[timer+'_timer'] > 0) {
-            Q[timer+'_timer'] -= 1;
-        }
-    }
-    // append to historical party support records
-    var party_support_results = {'date': new Date(Q.year, Q.month - 1)};
-    for (var party of Q.parties) {
-        party_support_results[party] = Q[party + '_normalized']*100;
-    }
-    Q.party_support_records.push(party_support_results);
+    // Restore cooldown state for older saves and scenarios that predate the timer registry.
+    window.dasSystemEnsureCooldownTimers(Q);
+    Q.timers.forEach(function(timer) {
+        var timerKey = timer + "_timer";
+        var remaining = Number(Q[timerKey]);
+        if (isFinite(remaining) && remaining > 0) Q[timerKey] = remaining - 1;
+    });
     Q.economic_records.push({'date': new Date(Q.year, Q.month - 1),
                              'inflation': Q.inflation,
                              'unemployment': Q.unemployed,
@@ -265,9 +239,14 @@ Q.has_event = 0;
 var eventChooser = this.game.scenes["post_event.events_choice"];
 var choices = this._compileChoices(eventChooser);
 var eventLookup = (this.game.tagLookup && this.game.tagLookup.event) || {};
-var isEventScene = function(id) { return !!(id && id !== this.state.rootSceneId && this.game.scenes[id] && eventLookup[id]); }.bind(this);
+var isEventScene = function(id) {
+    if (id === "bsw_poll_surge" && Number(Q.bsw_polling_rise_done) === 1) return false;
+    return !!(id && id !== this.state.rootSceneId && this.game.scenes[id] && eventLookup[id]);
+}.bind(this);
 var availableEventIds = (choices || []).map(function(choice) { return choice.id; }).filter(isEventScene);
 var queuedEventIds = Array.isArray(Q.pending_event_queue) ? Q.pending_event_queue.filter(isEventScene) : [];
+// Old saves may contain duplicate event IDs; drain each scene only once.
+queuedEventIds = queuedEventIds.filter(function(id, index) { return queuedEventIds.indexOf(id) === index; });
 if (queuedEventIds.length === 0) {
     Q.pending_event_queue = availableEventIds.slice();
 } else {
@@ -281,6 +260,14 @@ if (Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.year) === 2020 && 
 if (Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.year) === 2022 && Number(Q.month) === 2 &&
     !Q.ukraine_invasion_event_done && Q.pending_event_queue.indexOf("2022_russian_invasion") === -1) {
     Q.pending_event_queue.push("2022_russian_invasion");
+}
+var currentCoalition = Array.isArray(Q.government_parties) ? Q.government_parties : [];
+if (currentCoalition.length > 1 && Number(Q.coalition_dissent) < 100 && !Q.coalition_collapse_event_pending) {
+    Q.coalition_collapse_event_reported = 0;
+}
+if (Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.coalition_dissent) >= 100 &&
+    currentCoalition.length > 1 && !Q.coalition_collapse_event_reported && window.electionSystem && window.electionSystem.collapseCoalition) {
+    window.electionSystem.collapseCoalition(Q, "Coalition dissent reached its breaking point. Our partners have withdrawn their support.", 3);
 }
 if (Q.new_program_opened && Q.pending_event_queue.indexOf("new_program_crisis") === -1) {
     Q.pending_event_queue.unshift("new_program_crisis");
@@ -304,6 +291,13 @@ urgentFactionEvents.reverse().forEach(function(id) {
   if (existing !== -1) Q.pending_event_queue.splice(existing, 1);
   Q.pending_event_queue.unshift(id);
 });
+// Card inactivity warnings take precedence over routine timeline events.
+["crisis_card_inactivity", "government_card_inactivity"].forEach(function(id) {
+  if (Q.pending_event_queue.indexOf(id) !== -1) {
+    Q.pending_event_queue.splice(Q.pending_event_queue.indexOf(id), 1);
+    Q.pending_event_queue.unshift(id);
+  }
+});
 Q.has_event = Q.pending_event_queue.length > 0 ? 1 : 0;
 // pre-load all of the event images
 if (this.ui && this.ui.show_portraits) {
@@ -324,6 +318,29 @@ if (Number(Q.db_public_control_pending) > 0 && Number(Q.time) >= Number(Q.db_pub
   Q.inflation = (Number(Q.inflation) || 0) - 0.2;
   Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.2);
   Q.db_public_control_pending = 0;
+}
+// Poll after monthly economic changes so the current poll reflects the updated economy.
+var currentPolling = window.electionSystem.voteShares(Q);
+if (Q.modern_scenario === 1 && !Q.historical_mode && Number(currentPolling.spd) < 15 &&
+    !Q.new_program_decided && !Q.new_program_opened) {
+    Q.new_program_opened = 1;
+}
+if (Q.new_program_opened && Q.pending_event_queue.indexOf("new_program_crisis") === -1) {
+    Q.pending_event_queue.unshift("new_program_crisis");
+    Q.has_event = 1;
+}
+for (var party of Q.parties) {
+    Q[party + '_support'] = currentPolling[party] || 0;
+    Q[party + '_normalized'] = (currentPolling[party] || 0) / 100;
+    Q[party + '_votes'] = Math.round(currentPolling[party] || 0);
+    Q[party + '_votes_display'] = Math.round(currentPolling[party] || 0);
+}
+if (Q.month_actions >= 1) {
+    var party_support_results = {'date': new Date(Q.year, Q.month - 1)};
+    for (var party of Q.parties) {
+        party_support_results[party] = Q[party + '_normalized'] * 100;
+    }
+    Q.party_support_records.push(party_support_results);
 }
 Q.modern_union_future_due = Number(Q.union_future_scheduled) > 0 && Number(Q.time) >= Number(Q.union_future_due_time) ? 1 : 0;
 if (Q.modern_union_future_eligible) {

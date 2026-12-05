@@ -6,7 +6,7 @@ var coalitionById = {
   traffic: {name: "Traffic Light Coalition", parts: ["spd", "greens", "fdp"], chancellor: "Olaf Scholz", party: "SPD", spd: 1},
   spd_greens: {name: "Red-Green Coalition", parts: ["spd", "greens"], chancellor: "Olaf Scholz", party: "SPD", spd: 1},
   spd_linke: {name: "Red–Pink Coalition", parts: ["spd", "die_linke"], chancellor: "Olaf Scholz", party: "SPD", spd: 1},
-  left: {name: "Left Coalition", parts: ["spd", "greens", "die_linke"], chancellor: "Olaf Scholz", party: "SPD", spd: 1},
+  left: {name: "Leftist Coalition", parts: ["spd", "greens", "die_linke"], chancellor: "Olaf Scholz", party: "SPD", spd: 1},
   jamaica: {name: "Jamaica Coalition", parts: ["cdu", "csu", "greens", "fdp"], chancellor: "Angela Merkel", party: "CDU", spd: 0},
   right: {name: "Right Coalition", parts: ["cdu", "csu", "afd"], chancellor: "Angela Merkel", party: "CDU", spd: 0},
   bourgeoisie: {name: "Bourgeoisie Coalition", parts: ["fdp", "cdu", "csu", "afd"], chancellor: "Friedrich Merz", party: "CDU", spd: 0}

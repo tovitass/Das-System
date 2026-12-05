@@ -1,0 +1,47 @@
+new-page: true
+is-card: true
+tags: crisis_deck
+card-image: img/Unemployment.jpg
+choose-if: {!
+var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
+var cooldowns = Q.crisis_card_cooldowns || {};
+return Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.spd_in_government) === 1 &&
+  now >= (Number(cooldowns.economic_unemployment) || 0) &&
+  (Array.isArray(Q.active_crises) ? Q.active_crises : []).some(function(crisis) {
+    return crisis && crisis.id === "economic_unemployment" && Number(crisis.expiresAt) >= now;
+  });
+!}
+unavailable-subtitle: Unemployment is below the crisis threshold or this card is on cooldown.
+on-arrival: {!
+var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
+var cooldowns = Q.crisis_card_cooldowns || (Q.crisis_card_cooldowns = {});
+cooldowns.economic_unemployment = now + 3;
+window.electionSystem.recordCrisisCardUse(Q, now, 3);
+Q.month_actions = (Number(Q.month_actions) || 0) + 1;
+!}
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+title: Respond to High Unemployment
+
+= Respond to High Unemployment
+
+Unemployment has crossed the crisis threshold. Choose whether to invest in getting people back into work or support employers who can retain their staff.
+
+- @.economic_unemployment_crisis.jobs: Fund employment and retraining
+- @.economic_unemployment_crisis.retention: Help employers retain workers
+- @easy_discard
+
+@jobs
+choose-if: budget >= 2
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.unemployed = Math.max(1, (Number(Q.unemployed) || 0) - 0.5); Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); !}
+title: Fund employment and retraining
+subtitle: -2 Budget; unemployment -0.5; growth +0.1
+
+Expand job placement and training support, focusing on workers and regions with the fewest opportunities.
+
+@retention
+choose-if: budget >= 1
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.unemployed = Math.max(1, (Number(Q.unemployed) || 0) - 0.3); Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); !}
+title: Help employers retain workers
+subtitle: -1 Budget; unemployment -0.3
+
+Provide temporary support to employers who keep their workforce through the downturn.

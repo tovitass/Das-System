@@ -2,7 +2,7 @@ new-page: true
 is-card: true
 tags: party_affairs
 view-if: (party_organizations_timer  <= 0)
-on-arrival: month_actions = month_actions + 1; party_organizations_timer = 6; party_organizations_timer = 0 if (spd_in_government = 0)
+on-arrival: month_actions = month_actions + 1; party_organizations_timer = 1
 max-visits: 6
 count-visits-max: 6
 card-image: img/SPD_Party_orgs.jpg
@@ -55,7 +55,7 @@ More volunteers are ready to steward events, support local branches, and help ke
 
 @welfare
 choose-if: (resources  > 0)
-on-arrival: resources = resources - 1; urban_aid = urban_aid + 1; national_spd = national_spd + (5 * (1 - dissent))
+on-arrival: resources = resources - 1; urban_aid = urban_aid + 1; national_spd = national_spd + (2.5 * (1 - dissent)); polling_transition_duration = 3
 subtitle: -1 resources
 unavailable-subtitle: Not enough resources.
 
@@ -63,7 +63,7 @@ We have expanded the SPD’s mutual aid and community support. This can help peo
 
 @youth
 choose-if: (resources  > 0)
-on-arrival: resources = resources - 1; rb_strength = rb_strength + 50; rb_militancy = rb_militancy + 0.02; young_socialists = young_socialists + 1; demsocs_strength = demsocs_strength + 5; pragmatists_strength = pragmatists_strength + 5; radicalization = radicalization + 1; age_16_19_spd = age_16_19_spd + 4; age_20_39_spd = age_20_39_spd + 4
+on-arrival: resources = resources - 1; rb_strength = rb_strength + 50; rb_militancy = rb_militancy + 0.02; young_socialists = young_socialists + 1; demsocs_strength = demsocs_strength + 5; pragmatists_strength = pragmatists_strength + 5; radicalization = radicalization + 1; age_16_19_spd = age_16_19_spd + 2; age_20_39_spd = age_20_39_spd + 2; polling_transition_duration = 3
 subtitle: -1 resources
 unavailable-subtitle: Not enough resources.
 

@@ -2,7 +2,7 @@ new-page: true
 view-if: (modern_scenario = 1 and not historical_mode and inter_party_relationships_timer <= 0)
 tags: party_affairs
 is-card: true
-on-arrival: month_actions = month_actions + 1; inter_party_relationships_timer = 6; inter_party_relationships_timer = 0 if (spd_in_government = 0)
+on-arrival: month_actions = month_actions + 1; inter_party_relationships_timer = 1
 max-visits: 12
 count-visits-max: 12
 card-image: img/Inter-party-relationships.png
@@ -16,6 +16,8 @@ Invest party resources in cooperation with democratic parties. Relations affect 
 - @.inter_party_relationships.greens: Build relations with the Greens
 - @.inter_party_relationships.union: Build relations with the CDU/CSU
 - @.inter_party_relationships.fdp: Build relations with the FDP
+- @.inter_party_relationships.bsw: Build relations with the BSW
+- view-if: (bsw_split_happened = 1)
 - @.inter_party_relationships.stand_alone: Stand independently for now
 - @easy_discard: Set this issue aside for now
 
@@ -58,6 +60,16 @@ Q.resources = (Number(Q.resources) || 0) - 1; window.partySystem.adjustRelation(
 subtitle: -1 resources
 unavailable-subtitle: Not enough resources.
 We have invested in closer cooperation with the FDP.
+
+@bsw
+choose-if: (resources >= 1 and bsw_split_happened = 1)
+on-arrival: {!
+Q.resources = (Number(Q.resources) || 0) - 1; window.partySystem.adjustRelation(Q, "spd", "bsw", 7, 0.5);
+!}
+
+subtitle: -1 resources
+unavailable-subtitle: Available once the BSW is formed and we have resources.
+We have invested in closer cooperation with the BSW.
 
 @stand_alone
 title: Stand Alone

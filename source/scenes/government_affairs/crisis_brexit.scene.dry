@@ -2,9 +2,9 @@ new-page: true
 is-card: true
 tags: crisis_deck
 card-image: img/Coalition Negotiations.jpg
-choose-if: {! var now=(Number(Q.year)||0)*12+(Number(Q.month)||1); var active=Array.isArray(Q.active_crises)?Q.active_crises:[]; var resolved=Q.crisis_responses||{}; return Q.modern_scenario===1 && !Q.historical_mode && Number(Q.spd_in_government)===1 && !resolved["2020_brexit"] && active.some(function(item){return item && item.id==="2020_brexit" && Number(item.expiresAt)>=now;}); !}
-unavailable-subtitle: This crisis is inactive or has already been handled.
-on-arrival: month_actions = month_actions + 1
+choose-if: {! var now=(Number(Q.year)||0)*12+(Number(Q.month)||1); var active=Array.isArray(Q.active_crises)?Q.active_crises:[]; var cooldowns=Q.crisis_card_cooldowns||{}; return Q.modern_scenario===1 && !Q.historical_mode && Number(Q.spd_in_government)===1 && now >= (Number(cooldowns.crisis_brexit)||0) && active.some(function(item){return item && item.id==="2020_brexit" && Number(item.expiresAt)>=now;}); !}
+unavailable-subtitle: This crisis is inactive or this response card is on cooldown.
+on-arrival: {! var now=(Number(Q.year)||0)*12+(Number(Q.month)||1); var cooldowns=Q.crisis_card_cooldowns||(Q.crisis_card_cooldowns={}); cooldowns.crisis_brexit=now+3; window.electionSystem.recordCrisisCardUse(Q,now,3); Q.month_actions=(Number(Q.month_actions)||0)+1; !}
 title: Brexit: Protect European Trade
 
 = Brexit: Protect European Trade

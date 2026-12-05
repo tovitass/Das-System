@@ -1,4 +1,4 @@
-view-if: false
+view-if: modern_can_form_kenya_nospd = 1
 on-arrival: {!
 Q.government_parties=["cdu", "csu", "greens"]; Q.modern_spd_coalition_has_partner=0; Q.chancellor='Angela Merkel'; Q.chancellor_party='CDU'; Q.spd_in_government=0; Q.spd_toleration=0; Q.in_grand_coalition=0; Q.in_weimar_coalition=0; Q.in_popular_front=0; Q.in_left_front=0; Q.in_minority_government=0; Q.government_formation_pending=0; Q.government_type="Kenya Coalition"; Q.government_active=1; Q.caretaker_party=null; Q.caretaker_parties=[];
 !}

@@ -1,7 +1,7 @@
 
 is-card: true
 new-page: true
-on-arrival: economic_democracy_timer = economic_democracy_timer + 10; month_actions = month_actions + 1
+on-arrival: economic_democracy_timer = economic_democracy_timer + 1; month_actions = month_actions + 1
 view-if: (((((spd_in_government) != 0) and ((economic_minister_party == "SPD") or (finance_minister_party == "SPD"))) and (labor_minister_party == "SPD")) and (economic_democracy_timer <= 0))
 max-visits: 8
 tags: govt_affairs cabinet
@@ -50,7 +50,7 @@ Q['works_councils'] = (Q['works_councils'] || 0) + 1;
 Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) - 6;
 Q['demsocs_strength'] = (Q['demsocs_strength'] || 0) + 8;
 Q['fdp_relation'] = (Q['fdp_relation'] || 0) - 5;
-if ((Q['in_grand_coalition'] || 0) != 0) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1; }
+if ((Q['in_grand_coalition'] || 0) != 0) { window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -1}]); }
 !}
 max-visits: 1
 count-visits-max: 1
@@ -68,7 +68,7 @@ Q['works_councils'] = (Q['works_councils'] || 0) + 1;
 Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) - 6;
 Q['demsocs_strength'] = (Q['demsocs_strength'] || 0) + 8;
 Q['fdp_relation'] = (Q['fdp_relation'] || 0) - 5;
-if ((Q['in_grand_coalition'] || 0) != 0) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1; }
+if ((Q['in_grand_coalition'] || 0) != 0) { window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -1}]); }
 if ((Q['economic_growth'] || 0) < 3) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.1; }
 !}
 max-visits: 1
@@ -87,7 +87,7 @@ Q['works_councils'] = (Q['works_councils'] || 0) + 1;
 Q['demsocs_dissent'] = (Q['demsocs_dissent'] || 0) - 6;
 Q['demsocs_strength'] = (Q['demsocs_strength'] || 0) + 8;
 Q['fdp_relation'] = (Q['fdp_relation'] || 0) - 5;
-if ((Q['in_grand_coalition'] || 0) != 0) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1; }
+if ((Q['in_grand_coalition'] || 0) != 0) { window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -1}]); }
 if ((Q['unemployed'] || 0) > 5) { Q['unemployed'] = (Q['unemployed'] || 0) - 1; }
 Q['workers'] = (Q['workers'] || 0) + 2;
 if ((Q['economic_growth'] || 0) < 3) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.1; }
@@ -107,7 +107,7 @@ Q['budget'] = (Q['budget'] || 0) - 1;
 Q['socializations'] = (Q['socializations'] || 0) + 1;
 Q['urban_spd'] = (Q['urban_spd'] || 0) + (6 * (1 - (Q['dissent'] || 0)));
 Q['national_spd'] = (Q['national_spd'] || 0) + (3 * (1 - (Q['dissent'] || 0)));
-if ((Q['in_grand_coalition'] || 0) != 0) { Q['coalition_dissent'] = (Q['coalition_dissent'] || 0) + 1; }
+if ((Q['in_grand_coalition'] || 0) != 0) { window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -1}]); }
 if ((Q['unemployed'] || 0) > 9) { Q['unemployed'] = (Q['unemployed'] || 0) - 1; }
 if ((Q['economic_growth'] || 0) < 5) { Q['economic_growth'] = (Q['economic_growth'] || 0) + 0.2; }
 !}

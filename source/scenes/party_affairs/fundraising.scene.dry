@@ -1,6 +1,6 @@
 new-page: true
 view-if: ((fundraising_timer  <= 0)  and  ((not ((historical_mode ) != 0))))
-on-arrival: fundraising_timer = 6; fundraising_timer = 0 if (spd_in_government = 0); month_actions = month_actions + 1
+on-arrival: fundraising_timer = 1; month_actions = month_actions + 1
 frequency: 300
 is-card: true
 tags: party_affairs

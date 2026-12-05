@@ -1,5 +1,5 @@
 new-page: true
-on-arrival: month_actions = month_actions + 1; foreign_policy_timer = foreign_policy_timer + 6
+on-arrival: month_actions = month_actions + 1; foreign_policy_timer = foreign_policy_timer + 1
 view-if: (modern_scenario = 1 and not historical_mode and spd_in_government = 1 and foreign_minister_party = "SPD" and foreign_policy_timer <= 0)
 tags: govt_affairs cabinet
 is-card: true

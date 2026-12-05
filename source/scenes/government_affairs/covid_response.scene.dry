@@ -7,10 +7,12 @@ var currentIndex = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
 var activeCovid = Array.isArray(Q.active_crises) && Q.active_crises.some(function(crisis) {
     return crisis && crisis.id === "covid19" && Number(crisis.expiresAt) >= currentIndex;
 });
-return Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.spd_in_government) === 1 && !Q.covid_response_done && activeCovid;
+var cooldowns = Q.crisis_card_cooldowns || {};
+return Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.spd_in_government) === 1 &&
+    currentIndex >= (Number(cooldowns.covid_response) || 0) && activeCovid;
 !}
-unavailable-subtitle: The COVID-19 crisis is inactive or has already been handled.
-on-arrival: month_actions = month_actions + 1
+unavailable-subtitle: The COVID-19 crisis is inactive or this response card is on cooldown.
+on-arrival: {! var now=(Number(Q.year)||0)*12+(Number(Q.month)||1); var cooldowns=Q.crisis_card_cooldowns||(Q.crisis_card_cooldowns={}); cooldowns.covid_response=now+3; window.electionSystem.recordCrisisCardUse(Q,now,3); Q.month_actions=(Number(Q.month_actions)||0)+1; !}
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
 title: COVID-19 Response
 
@@ -57,6 +59,6 @@ Q.government_trust = Math.min(100, (Number(Q.government_trust) || 0) + 2);
 Q.covid_response_done = 1;
 !}
 title: Educate people on COVID-19
-subtitle: Available after launching or expanding the podcast / video channel 3 times
+subtitle: We can use our media channels to share reliable information end educate the public about the pandemic.
 
 Use the SPD’s established podcast and video audience to share accessible public-health information, correct false claims, and point people toward reliable sources. Some voters were drawn toward the AfD by pandemic misinformation; clear, trusted communication can reduce the AfD’s support and help lower polarization.

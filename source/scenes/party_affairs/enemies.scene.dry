@@ -1,6 +1,6 @@
 new-page: true
 view-if: (modern_scenario = 1 and not historical_mode and enemies_timer <= 0)
-on-arrival: month_actions = month_actions + 1; enemies_timer = 18
+on-arrival: month_actions = month_actions + 1; enemies_timer = 1
 max-visits: 3
 is-card: true
 tags: party_affairs

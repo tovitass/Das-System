@@ -5,19 +5,25 @@ card-image: img/Coalition Negotiations.jpg
 on-arrival: {!
 var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
 Q.month_actions = (Number(Q.month_actions) || 0) + 1;
-var resolved = Q.crisis_responses || (Q.crisis_responses = {});
+var cooldowns = Q.crisis_card_cooldowns || (Q.crisis_card_cooldowns = {});
+cooldowns.crisis_response = now + 3;
+window.electionSystem.recordCrisisCardUse(Q, now, 3);
 var active = Array.isArray(Q.active_crises) ? Q.active_crises : [];
-var dedicated = ['2020_brexit', 'ukraine_invasion', 'gaza_war', '2017_trump_takes_office'];
-var crisis = active.find(function(item) { return item && dedicated.indexOf(item.id) === -1 && item.id !== 'covid19' && Number(item.expiresAt) >= now && !resolved[item.id]; });
+var dedicated = ['2020_brexit', 'ukraine_invasion', 'gaza_war', '2017_trump_takes_office',
+  'economic_unemployment', 'economic_inflation', 'economic_growth'];
+var crisis = active.find(function(item) { return item && dedicated.indexOf(item.id) === -1 && item.id !== 'covid19' && Number(item.expiresAt) >= now; });
 Q.current_crisis_response = crisis ? crisis.id : null;
 !}
 choose-if: {!
 var now = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 1);
-var resolved = Q.crisis_responses || {};
-var dedicated = ['2020_brexit', 'ukraine_invasion', 'gaza_war', '2017_trump_takes_office'];
-return Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.spd_in_government) === 1 && (Array.isArray(Q.active_crises) ? Q.active_crises : []).some(function(item) { return item && dedicated.indexOf(item.id) === -1 && item.id !== 'covid19' && Number(item.expiresAt) >= now && !resolved[item.id]; });
+var cooldowns = Q.crisis_card_cooldowns || {};
+var dedicated = ['2020_brexit', 'ukraine_invasion', 'gaza_war', '2017_trump_takes_office',
+  'economic_unemployment', 'economic_inflation', 'economic_growth'];
+return Q.modern_scenario === 1 && !Q.historical_mode && Number(Q.spd_in_government) === 1 &&
+  now >= (Number(cooldowns.crisis_response) || 0) &&
+  (Array.isArray(Q.active_crises) ? Q.active_crises : []).some(function(item) { return item && dedicated.indexOf(item.id) === -1 && item.id !== 'covid19' && Number(item.expiresAt) >= now; });
 !}
-unavailable-subtitle: No active crisis requires a general government response.
+unavailable-subtitle: No general crisis is active or this response card is on cooldown.
 title: Crisis response
 
 = Respond to [+ {! var crisis = (Q.active_crises || []).find(function(item) { return item && item.id === Q.current_crisis_response; }); return crisis ? crisis.title : 'the crisis'; !} +]

@@ -1,6 +1,6 @@
 on-arrival: {!
 if (Array.isArray(Q.pending_event_queue)) { Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2020"; }); }
-Q.unemployed += 6; Q.inflation += 0.5; Q.economic_growth -= 4; if (Q.works_program) { Q.unemployed -= 4; Q.inflation += 0.5; } if (Q.works_program > 1) { Q.unemployed -= 1.5; Q.inflation += 0.5; }
+Q.unemployed = 6.1; Q.inflation = 0.5; Q.economic_growth = -4;
 if (Q.modern_scenario === 1 && !Q.historical_mode) { Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 2); Q.political_polarization = Math.min(100, (Number(Q.political_polarization) || 25) + 7); } if (Q.modern_scenario === 1 && !Q.historical_mode) {var crises = Array.isArray(Q.active_crises) ? Q.active_crises : (Q.active_crises = []);if (!crises.some(function(crisis) { return crisis.id === "covid19"; })) {crises.push({id:"covid19",title:"COVID-19 pandemic",topic:"Public health, restrictions, jobs, and the government’s crisis response dominate attention.",expiresAt:(Number(Q.year)||0)*12+(Number(Q.month)||1)+29});}}
 if (window.startCrisisSuperEvent) window.startCrisisSuperEvent('2020');
 !}
@@ -24,8 +24,9 @@ subtitle: February 2020 — the pandemic reaches Germany
 return "<span class=\"covid-term\">COVID-19</span>";
 !} +] is spreading across the world and has reached Germany. Hospitals prepare for a surge in patients. Businesses close or lose customers, public life is disrupted, and restrictions begin to reshape daily life.
 
-The shock threatens jobs, incomes, and public finances. Emergency aid and short-time work can soften the blow, but the government must protect people while keeping livelihoods and public trust intact. This will not be over in a few weeks.
+The shock threatens jobs, incomes, and public finances. Public authorities, employers, unions, and communities debate how to protect people, sustain livelihoods, and maintain trust as conditions change. The effects will last beyond the first weeks of the crisis.
 
-The [+ {!
-return "<span class=\"afd-term\">far right</span>";
-!} +] seeks to turn fear and anger into opposition to democratic institutions.
+
+We cannot hold any rallies until the pandemic is over.
+
+The [+ {! return "<span class=\"afd-term\">far right</span>"; !} +] and other political movements respond to fear and uncertainty in competing ways, putting democratic institutions and public trust under pressure.

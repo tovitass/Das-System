@@ -36,7 +36,7 @@ The SPD must now decide how Germany should approach the Commission's initiative.
 @end_coalition
 view-if: (spd_in_government == 1)
 
-on-arrival: coalition_dissent = coalition_dissent + 1
+on-arrival: {! window.partySystem.adjustRelations(Q, [{first: "spd", second: "fdp", delta: -1}]); !}
 
 The SPD has refused to endorse the government's position on the European industrial strategy. Disagreements over the role of the state, industrial investment and European economic integration have exposed growing tensions within the coalition.
 
@@ -57,15 +57,12 @@ Our attempt to challenge the government's position has failed. The parliamentary
 @end_toleration_success
 on-arrival: {!
 Q['time_to_election'] = 3;
-Q['spd_in_government'] = 0;
-Q['in_grand_coalition'] = 0;
-Q['spd_toleration'] = 0;
 if (Q.modern_scenario === 1 && !Q.historical_mode) {
-    window.electionSystem.scheduleEarlyElection(Q, 3);
-    window.electionSystem.installCaretaker(Q);
+    window.electionSystem.collapseCoalition(Q, "The government lost the parliamentary vote, and the coalition has ended.", 3);
 }
 !}
 call: set_next_election_time
+go-to: coalition_collapse if (coalition_collapse_event_pending = 1)
 
 With support from the Greens and Die Linke, we have successfully defeated the government's position in parliament. The vote has exposed an irreconcilable disagreement over Germany's industrial and economic direction.
 

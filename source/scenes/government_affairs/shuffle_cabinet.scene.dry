@@ -3,7 +3,7 @@ is-card: true
 tags: govt_affairs cabinet
 card-image: img/cabinet.jpg
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
-on-arrival: shuffle_cabinet_timer = 6
+on-arrival: shuffle_cabinet_timer = 4
 view-if: spd_in_government = 1 and shuffle_cabinet_timer = 0
 title: Review Cabinet Assignments
 

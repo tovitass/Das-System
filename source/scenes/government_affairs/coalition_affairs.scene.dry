@@ -4,7 +4,7 @@ tags: govt_affairs
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
 on-arrival: {!
 Q.month_actions = (Number(Q.month_actions) || 0) + 1;
-Q.coalition_affairs_timer = 5;
+Q.coalition_affairs_timer = 1;
 var coalition = Array.isArray(Q.government_parties) ? Q.government_parties : [];
 var isLeftPartner = coalition.indexOf("die_linke") !== -1;
 Q.coalition_affairs_linke_partner = isLeftPartner ? 1 : 0;
@@ -80,11 +80,9 @@ subtitle: The current Bundestag gives the SPD and Greens a majority; no election
 on-arrival: {!
 var partners = Array.isArray(Q.government_parties) ? Q.government_parties : [];
 partners.forEach(function(id) { if (id !== 'spd' && window.partySystem) window.partySystem.adjustRelation(Q, 'spd', id, -10); });
-window.electionSystem.installCaretaker(Q);
-Q.government_formation_pending = 0;
-Q.government_active = 1;
-window.electionSystem.scheduleEarlyElection(Q, 3);
+window.electionSystem.collapseCoalition(Q, "The SPD withdrew its support, and our coalition partners have withdrawn theirs.", 3);
 !}
+go-to: coalition_collapse
 subtitle: Bring down this government before our opponents do.
 
 We have called for a vote of no confidence in ourselves, and have brought down this government. Chancellor [+ {!
@@ -102,7 +100,7 @@ return (Q['next_election_year'] || 0);
 No. We will not do this.
 
 @promise_cuts
-on-arrival: demsocs_dissent = demsocs_dissent + 2; welfare = welfare - 1; budget = budget + 1; coalition_dissent = 0
+on-arrival: {! Q.demsocs_dissent = (Number(Q.demsocs_dissent) || 0) + 2; Q.welfare = (Number(Q.welfare) || 0) - 1; Q.budget = (Number(Q.budget) || 0) + 1; var negotiatingPartners = (Q.government_parties || []).filter(function(id) { return id !== "spd"; }); negotiatingPartners.forEach(function(id) { window.partySystem.adjustRelation(Q, "spd", id, 3, 0); }); !}
 title: Reduce welfare spending
 subtitle: +1 Budget. Cutting welfare spending eases pressure on the coalition agreement.
 
@@ -111,7 +109,7 @@ Fine. By cutting welfare, we have reduced dissent within the coalition.
 @resources
 view-if: (historical_mode =0)
 choose-if: (resources  >= 2)
-on-arrival: resources = resources - 2; coalition_dissent = coalition_dissent - 1
+on-arrival: {! Q.resources = (Number(Q.resources) || 0) - 2; var negotiatingPartners = (Q.government_parties || []).filter(function(id) { return id !== "spd"; }); negotiatingPartners.forEach(function(id) { window.partySystem.adjustRelation(Q, "spd", id, 2, 0); }); !}
 subtitle: -2 resources
 unavailable-subtitle: Not enough resources (need 2).
 

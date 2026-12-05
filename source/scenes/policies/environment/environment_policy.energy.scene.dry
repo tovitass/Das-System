@@ -27,7 +27,7 @@ title: Energy Policy
 
 @nuclear_review
 choose-if: budget >= 1
-on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.inflation = Math.max(0, (Number(Q.inflation) || 0) - 0.1); Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.2; window.partySystem.adjustRelation(Q, "spd", "greens", -8); window.partySystem.adjustRelation(Q, "spd", "cdu", 3); window.partySystem.adjustRelation(Q, "spd", "csu", 3); Q.coalition_dissent = (Number(Q.coalition_dissent) || 0) + 2; Q.nuclear_review_commissioned = 1; !}
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.inflation = Math.max(0, (Number(Q.inflation) || 0) - 0.1); Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.2; window.partySystem.adjustRelations(Q, [{first: "spd", second: "greens", delta: -8}, {first: "spd", second: "cdu", delta: 3}, {first: "spd", second: "csu", delta: 3}]); Q.nuclear_review_commissioned = 1; !}
 go-to: root
 title: Reconsider Nuclear Energy
 subtitle: -1 Budget. Risks tension with the Greens.
@@ -36,7 +36,7 @@ Commission a national review of nuclear energy and explore the possibility of re
 
 @coal_phaseout
 choose-if: budget >= 2
-on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.inflation = (Number(Q.inflation) || 0) + 0.2; Q.economic_growth = (Number(Q.economic_growth) || 0) - 0.2; Q.unemployed = (Number(Q.unemployed) || 0) + 0.2; window.partySystem.adjustRelation(Q, "spd", "greens", 4); Q.coalition_dissent = (Number(Q.coalition_dissent) || 0) + 2; Q.coal_phaseout_target = 2030; !}
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.inflation = (Number(Q.inflation) || 0) + 0.2; Q.economic_growth = (Number(Q.economic_growth) || 0) - 0.2; Q.unemployed = (Number(Q.unemployed) || 0) + 0.2; window.partySystem.adjustRelations(Q, [{first: "spd", second: "greens", delta: 4}, {first: "spd", second: "fdp", delta: -2}]); Q.coal_phaseout_target = 2030; !}
 go-to: root
 title: Accelerate the Coal Phase-Out
 subtitle: -2 Budget. May strain coal-dependent regions and the coalition.

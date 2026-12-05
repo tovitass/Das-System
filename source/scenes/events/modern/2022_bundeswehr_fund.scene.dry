@@ -17,21 +17,21 @@ Russia’s invasion of Ukraine has prompted a major reassessment of German defen
 - @.2022_bundeswehr_fund.reject: Oppose the fund and prioritize diplomacy and conventional budgeting.
 
 @approve
-on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'cdu', 5); window.partySystem.adjustRelation(Q, 'spd', 'greens', 2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 0.5; Q.inflation += 0.1; !}
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'cdu', 5); window.partySystem.adjustRelation(Q, 'spd', 'greens', 7); window.partySystem.adjustRelation(Q, 'spd', 'die_linke', -15); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 0.5; Q.inflation += 0.1; !}
 subtitle: -0.5 Budget.
 title: Approve the special fund
 
 The fund passes with broad support. It signals a substantial commitment to defense readiness, while borrowing and procurement capacity remain long-term challenges.
 
 @oversight
-on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 4); window.partySystem.adjustRelation(Q, 'spd', 'cdu', 2); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 0.5; Q.inflation += 0.1; !}
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 4); window.partySystem.adjustRelation(Q, 'spd', 'cdu', 2); window.partySystem.adjustRelation(Q, 'spd', 'die_linke', -15); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 2; Q.budget = (Number(Q.budget) || 0) - 0.5; Q.inflation += 0.1; !}
 subtitle: -0.5 Budget.
 title: Tie funding to scrutiny
 
 The SPD supports the fund while demanding transparent contracts and regular parliamentary review. This reassures coalition partners who want stronger safeguards.
 
 @reject
-on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'cdu', -5); window.partySystem.adjustRelation(Q, 'spd', 'greens', 1); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) - 2; !}
+on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'cdu', -5); window.partySystem.adjustRelation(Q, 'spd', 'greens', -10); window.partySystem.adjustRelation(Q, 'spd', 'die_linke', 5); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) - 2; !}
 title: Reject the borrowing plan
 
 The SPD argues for funding defense through ordinary budgets and diplomacy. The position appeals to fiscal and pacifist concerns but puts the party at odds with much of parliament.

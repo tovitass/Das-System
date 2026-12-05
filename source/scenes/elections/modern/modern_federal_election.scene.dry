@@ -21,6 +21,7 @@ var coalitionRules = {
   grand: {parts: ["spd", "cdu", "csu"], spd: true},
   deutschland: {parts: ["cdu", "csu", "spd", "fdp"], spd: true},
   kenya: {parts: ["cdu", "csu", "spd", "greens"], spd: true},
+  kenya_nospd: {parts: ["cdu", "csu", "greens"], spd: false},
   traffic: {parts: ["spd", "greens", "fdp"], spd: true},
   spd_greens: {parts: ["spd", "greens"], spd: true},
   spd_linke: {parts: ["spd", "die_linke"], spd: true},
@@ -31,13 +32,24 @@ var coalitionRules = {
   bourgeoisie: {parts: ["fdp", "cdu", "csu", "afd"], spd: false}
 };
 var hasViableMajority = false;
+function coalitionRelationsOkay(parts, spdLed) {
+  if (spdLed) {
+    return parts.every(function(party) {
+      return party === "spd" || window.partySystem.relationValue(Q, "spd", party) > 50;
+    });
+  }
+  for (var first = 0; first < parts.length; first++) {
+    for (var second = first + 1; second < parts.length; second++) {
+      if (window.partySystem.relationValue(Q, parts[first], parts[second]) < 50) return false;
+    }
+  }
+  return true;
+}
 Object.keys(coalitionRules).forEach(function(id) {
   var rule = coalitionRules[id];
   var hasMajority = totalSeats > 0 && seatCount(rule.parts) >= majority;
   var compatible = window.partySystem.canFormCoalition(Q, rule.parts, "national");
-  var relationsOkay = !rule.spd || rule.parts.every(function(party) {
-    return party === "spd" || window.partySystem.relationValue(Q, "spd", party) > 50;
-  });
+  var relationsOkay = coalitionRelationsOkay(rule.parts, rule.spd);
   Q["modern_coalition_majority_" + id] = hasMajority ? 1 : 0;
   Q["modern_coalition_compatible_" + id] = compatible ? 1 : 0;
   Q["modern_coalition_relations_" + id] = relationsOkay ? 1 : 0;
@@ -83,7 +95,9 @@ Q.modern_has_viable_majority_coalition = hasViableMajority ? 1 : 0;
 Q.modern_has_viable_minority_toleration = viableMinorityToleration ? 1 : 0;
 Object.keys(coalitionRules).forEach(function(id) {
   var nativeKey = "modern_can_form_" + (id === "traffic" ? "traffic_light" : id);
-  Q[nativeKey] = !rule.minority && Q["modern_coalition_majority_" + id] && Q["modern_coalition_compatible_" + id] ? 1 : 0;
+  var rule = coalitionRules[id];
+  Q[nativeKey] = !rule.minority && Q["modern_coalition_majority_" + id] &&
+    Q["modern_coalition_compatible_" + id] && Q["modern_coalition_relations_" + id] ? 1 : 0;
 });
 !}
 title: Federal Election
@@ -92,3 +106,30 @@ subtitle: The federal election result reshapes the Bundestag.
 = Federal Election
 
 Projected vote shares are recorded for the new Bundestag. The result will shape coalition negotiations and the SPD’s position in parliament.
+
+[+ {!
+var parties = Array.isArray(Q.parties) ? Q.parties : [];
+var partners = [];
+if (parties.indexOf('ucd') !== -1) {
+  partners.push('UCD');
+} else if (parties.indexOf('cdu') !== -1 && parties.indexOf('csu') !== -1) {
+  partners.push('CDU/CSU');
+} else {
+  if (parties.indexOf('cdu') !== -1) partners.push('CDU');
+  if (parties.indexOf('csu') !== -1) partners.push('CSU');
+}
+if (parties.indexOf('fdp') !== -1) partners.push('FDP');
+if (parties.indexOf('bsw') !== -1) partners.push('BSW');
+function formatPartyList(names) {
+  if (names.length < 2) return names[0] || '';
+  if (names.length === 2) return names[0] + ' or ' + names[1];
+  return names.slice(0, -1).join(', ') + ', or ' + names[names.length - 1];
+}
+var coalitionText = 'Coalition options require sufficient Bundestag seats, willing partners, and compatible party relations.';
+if (parties.indexOf('afd') !== -1) {
+  coalitionText += partners.length
+    ? ' An AfD coalition is limited to ' + formatPartyList(partners) + ', requires relations above 60 with each partner, and requires national firewall integrity at 35 or lower.'
+    : ' An AfD coalition requires an available, compatible partner party.';
+}
+return coalitionText;
+!} +]

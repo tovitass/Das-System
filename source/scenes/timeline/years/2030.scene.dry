@@ -6,7 +6,7 @@ view-if: (modern_scenario = 1 and historical_mode = 0 and year = 2030 and month 
 on-arrival: {!
 if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "2030"; });
 !}
-title: 2030 — A New Political Mandate
+title: 2030 — A New Political Chapter
 subtitle: The next chapter begins
 
-Germany begins a new decade facing difficult choices about prosperity, social security, climate policy, democratic trust, and Europe’s place in an unsettled world. The decisions made since 2017 have reshaped the SPD and the country’s political balance. The government must now turn its mandate into results.
+Germany begins a new decade facing difficult choices about prosperity, social security, climate policy, democratic trust, and Europe’s place in an unsettled world. Decisions made since 2017 have reshaped the SPD and the country’s political balance. Parties, elected representatives, and civic groups now face the task of turning competing priorities into practical results.

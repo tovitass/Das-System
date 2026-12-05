@@ -1,6 +1,4 @@
-/*
- * generating a line graph of multipile parties with multiple dates...
- * */
+/* Dieses Modul zeichnet den Umfrageverlauf mehrerer Parteien über die Zeit. */
 
 function addMonths(date, months) {
     date = new Date(date);
@@ -14,7 +12,7 @@ function addMonths(date, months) {
 
 
 d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataMax, dataMin, additionalMonths) {
-    /* params */
+    /* Diese Parameter passen Parteien, Farben, Labels und Zeitfenster an. */
     if (!parties) {
         parties = ['spd', 'greens', 'cdu', 'fdp', 'afd', 'linke', 'other'];
     }
@@ -28,7 +26,7 @@ d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataM
         additionalMonths = 10;
     }
 
-    // Declare the chart dimensions and margins.
+    // Hier bekommt der Chart seine Größe und Sicherheitsabstände.
     var width = 500;
     var height = 400;
     var marginTop = 20;
@@ -39,10 +37,10 @@ d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataM
     function linegraph(dataset) {
      dataset.each(function (data) {
       const dates = data.map(d => new Date(d.date));
-      // Map the data to an array of arrays of {x, y} tuples.
+      // Die Umfragen werden in x-y-Punkte für jede Partei umgebaut.
       const series = parties.map(party => data.map(d => ({'x': new Date(d.date), 'y': d[party], 'series': party})));
 
-      // Declare the x (horizontal position) scale.
+      // Die x-Skala ordnet jedes Datum horizontal ein.
       const maxDate = d3.max(dates);
       const xScale = d3.scaleUtc([new Date(2017, 0), addMonths(maxDate, additionalMonths)], [marginLeft, width - marginRight]);
 
@@ -57,7 +55,7 @@ d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataM
         .scale(xScale);
       }
 
-      // Declare the y (vertical position) scale.
+      // Die y-Skala macht aus Stimmenanteilen eine vertikale Position.
       if (!dataMax) {
           const maxSPD = d3.max(data, d => d.spd);
           const maxAFD = d3.max(data, d => d.afd);
@@ -66,14 +64,11 @@ d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataM
       }
       const yScale = d3.scaleLinear([dataMin, dataMax], [height - marginBottom, marginTop]);
 
-      //Create the SVG container.
-      //const svg = d3.create("svg")
-      //    .attr("width", width)
-      //    .attr("height", height);
+      // Dieser SVG-Container hält den ganzen Chart zusammen.
      var svg = d3.select(this);
 
 
-      // Add the x-axis.
+      // Die x-Achse zeigt die Zeitachse mit lesbaren Monatslabels.
       svg.append("g")
           .attr("transform", `translate(0,${height - marginBottom})`)
           .call(xaxis)
@@ -83,7 +78,7 @@ d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataM
           .attr("dy", "0.1em")
           .attr("transform", "rotate(-30)");
 
-      // Add the y-axis.
+      // Die y-Achse zeigt die Umfragewerte in Prozent.
       svg.append("g")
           .attr("transform", `translate(${marginLeft},0)`)
           .call(d3.axisLeft(yScale));
@@ -92,7 +87,7 @@ d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataM
           .x(d => xScale(new Date(d.date)))
           .y(d => yScale(d[party]));
 
-      // draw the lines
+      // Die Linien machen den Umfragetrend auf einen Blick sichtbar.
       for (const party of parties) {
         svg.append("path")
           .attr("fill", "none")
@@ -117,7 +112,7 @@ d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataM
           });
       }
 
-      // draw nodes
+      // Datenpunkte markieren echte Umfragemessungen statt bloßer Deko.
       const z = d3.scaleOrdinal(d3.schemeCategory10);
       if (!noDots) {
           svg.selectAll(".series")
@@ -149,7 +144,7 @@ d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataM
               });
       }
 
-      // draw right-hand labels
+      // Die Labels am rechten Rand zeigen den letzten Stand jeder Partei.
       svg.selectAll(".labels")
         .data(series)
         .enter().append("text")

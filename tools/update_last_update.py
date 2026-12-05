@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Stamp the pre-start notice with the date of the current Git commit."""
+"""Stamp the pre-start notice with the local date when the build runs."""
 
-import subprocess
 from datetime import date
 from pathlib import Path
 import re
@@ -19,10 +18,7 @@ def ordinal(day: int) -> str:
 
 
 def main() -> None:
-    commit_date = subprocess.check_output(
-        ["git", "log", "-1", "--format=%cs"], cwd=ROOT, text=True
-    ).strip()
-    parsed = date.fromisoformat(commit_date)
+    parsed = date.today()
     formatted = f"{ordinal(parsed.day)} of {parsed.strftime('%B')}, {parsed.year}"
 
     source = SCENE.read_text(encoding="utf-8")

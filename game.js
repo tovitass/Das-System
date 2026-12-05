@@ -1,7 +1,31 @@
 (function() {
-  // Diese Datei verkabelt Spielablauf und UI, das Rückgrat ohne Glamourbudget.
   var game;
   var ui;
+  var cooldownTimerNames = [
+    'advisor_action', 'confronting_far_right', 'fundraising', 'ideology',
+    'inter_party_relationships', 'international_relations', 'iron_front', 'media',
+    'enemies', 'party_organizations', 'rally', 'reichsbanner', 'shuffle_leadership',
+    'streetfighting', 'party_disunity', 'domestic_enemies', 'fiscal_policy',
+    'foreign_policy', 'judiciary', 'labor_affairs', 'military_policy', 'police',
+    'shuffle_cabinet', 'social_welfare', 'homosexual_rights', 'economic_policy',
+    'coalition_affairs', 'womens_rights', 'economic_democracy', 'constitutional_reform',
+    'labor_rights', 'education_science', 'health_policy', 'environment_policy', 'energy_policy',
+    'transportation_policy', 'transport_policy', 'campaigning'
+  ];
+
+  window.dasSystemEnsureCooldownTimers = function(qualities) {
+    var timers = Array.isArray(qualities.timers) ? qualities.timers : [];
+    cooldownTimerNames.forEach(function(timer) {
+      if (timers.indexOf(timer) === -1) timers.push(timer);
+    });
+    qualities.timers = timers.filter(function(timer, index) {
+      return timers.indexOf(timer) === index;
+    });
+    qualities.timers.forEach(function(timer) {
+      var key = timer + '_timer';
+      if (!isFinite(Number(qualities[key]))) qualities[key] = 0;
+    });
+  };
 
   function colorCovidMentions(root) {
     if (!root || !document.createTreeWalker) return;
@@ -134,8 +158,18 @@
   var main = function(dendryUI) {
     ui = dendryUI;
     game = ui.game;
-    // Bei viel Koalitionszoff zieht die nächste Regierungsrunde bevorzugt Koalitionsverhandlungen.
+    // At high coalition dissent, make Coalition Negotiations the next
+    // Government Affairs draw whenever the card is available.
     var engine = ui.dendryEngine;
+    var originalRunActions = engine._runActions;
+    if (typeof originalRunActions === 'function' && window.partySystem) {
+      engine._runActions = function(actions) {
+        var qualities = this.state && this.state.qualities;
+        if (qualities) window.partySystem.beginRelationBatch(qualities);
+        try { return originalRunActions.apply(this, arguments); }
+        finally { if (qualities) window.partySystem.endRelationBatch(qualities); }
+      };
+    }
     var previousOnAchieve = window.onAchieve;
     window.onAchieve = function(achievementName) {
       var state = engine && engine.state;
@@ -152,7 +186,8 @@
       var state = this.state;
       var qualities = state && state.qualities;
       var queue = qualities && qualities.pending_event_queue;
-      // Nach einem Event geht es direkt zum nächsten Eintrag, damit die Monatsqueue nicht liegen bleibt.
+      // Event completion normally goes through root back to main. Send it back
+      // to the chooser while this month's already-triggered queue has entries.
       if (qualities && qualities.draining_event_queue && Array.isArray(queue) && queue.length &&
           (id === 'root' || id === 'main' || id === 'main.main_easy')) {
         id = 'post_event.events_choice';
@@ -161,7 +196,8 @@
           (id === 'main' || id === 'main.main_easy')) {
         qualities.draining_event_queue = 0;
       }
-      // Das Event wird vorgemerkt, bevor sein Ankunftscode es aus der Queue nimmt.
+      // Mark a queued event before its Dendry on-arrival action removes itself
+      // from the queue.
       if (Array.isArray(queue) && queue.indexOf(id) !== -1) {
         qualities.draining_event_queue = 1;
       }
@@ -272,6 +308,7 @@
     var originalDrawFromDeck = engine._drawFromDeck;
     engine._drawFromDeck = function(deckId) {
       var qualities = this.state && this.state.qualities || {};
+      window.dasSystemEnsureCooldownTimers(qualities);
       var hand = this.state && this.state.currentHands && this.state.currentHands[this.state.sceneId] || [];
       var coalitionScene = this.game.scenes.coalition_affairs;
       var inCoalitionGovernment = (qualities.in_grand_coalition || 0) !== 0 ||
@@ -286,7 +323,8 @@
       if (coalitionReady) {
         return { id: 'coalition_affairs', title: coalitionScene.title, canChoose: true };
       }
-      // Heftiger Fraktionszoff bekommt Vorrang, während der Szenentimer den Cooldown regelt.
+      // Severe dissent in any SPD faction takes priority on the next
+      // Party Affairs draw, while the scene's timer enforces its cooldown.
       var partyDisunityScene = this.game.scenes.party_disunity;
       var partyDisunityReady = deckId === 'main.party' &&
         qualities.modern_scenario === 1 && !qualities.historical_mode &&
@@ -305,7 +343,9 @@
     soundEffectsVolume = readVolumeSetting('das_system_sound_effects_volume', 0.5);
     bindMusicAudio(ui);
 
-    // Alte Spielstände haben oft keinen Hintergrund, daher liefert das aktuelle Theme den Fallback.
+    // Loading a save calls setBg with the saved state background after the
+    // page callback. Older saves often have no background, so supply the
+    // current UI theme at the final point where that empty value is applied.
     var originalSetBg = ui.setBg;
     ui.setBg = function(background) {
       if ((background === null || background === undefined || background === '' || background === 'null') && crisisBackgroundScene) {
@@ -436,7 +476,6 @@
     var mobileGameMedia = window.matchMedia ? window.matchMedia('(max-width: 560px)') : null;
 
     function setMobilePanelView(view) {
-    // Diese Umschaltung gibt auf kleinen Screens entweder dem Spiel oder den Statuswerten den Platz.
       mobilePanelView = view === true ? 'play' : view === false ? 'status' : view;
       mobileGameView = mobilePanelView === 'play';
       document.body.classList.toggle('mobile-game-view', mobileGameView);
@@ -578,7 +617,7 @@
     });
     updateSceneClasses();
 
-    // Hier können individuelle Spielaktionen ergänzt werden.
+    // Add your custom code here.
   };
 
   var crisisAudioSnapshot = null;
@@ -598,7 +637,6 @@
   };
 
   function readVolumeSetting(key, fallback) {
-    // Lautstärkewerte aus dem lokalen Speicher bekommen hier einen sicheren Fallback.
     try {
       var storedValue = localStorage.getItem(key);
       if (storedValue === null || storedValue.trim() === '') return fallback;
@@ -731,7 +769,6 @@
   };
 
   function fadeAudio(audio, from, to, duration, done) {
-    // Der Fade macht den Trackwechsel smooth statt akustisch mit der Tür zu knallen.
     if (!audio) { if (done) done(); return; }
     if (crisisAudioFadeTimer) cancelAnimationFrame(crisisAudioFadeTimer);
     var started = Date.now();
@@ -874,7 +911,7 @@
 
   var TITLE = "Social Democracy: An Alternate History" + '_' + "Autumn Chen";
 
-  // Dieser Link öffnet die Spieldaten als JSON.
+  // The url is a link to game.json
   window.loadMod = function(url) {
       ui.loadGame(url);
   };
@@ -991,12 +1028,13 @@
     var themeBackground = activeUI.dark_mode
       ? 'img/backround_dark.jpg'
       : 'img/backround_bright.jpg';
-    // Der Krisenhintergrund bleibt auch beim Wechsel des Farbthemes aktiv.
+    // Keep the event's cinematic backdrop while its scene is active, even
+    // when the player changes the interface color theme.
     if (crisisBackgroundScene) return;
     activeUI.setBg(stateBackground || themeBackground);
   }
 
-  // Diese Funktion füllt die Kontrollkästchen der Optionen.
+  // Populates the checkboxes in the options view
   window.populateOptions = function() {
     var disable_bg = window.dendryUI.disable_bg;
     var animate = window.dendryUI.animate;
@@ -1052,7 +1090,7 @@
     $('#sound_effects_volume_value').text(Math.round(soundEffectsVolume * 100) + '%');
   };
 
-  // Diese Funktion passt Text an, bevor er auf dem Bildschirm landet.
+  // This function allows you to modify the text before it's displayed.
   window.displayText = function(text) {
       var value = String(text);
       if (/<\/?(?:svg|table|thead|tbody|tr|th|td|div|span|br|input|select|option|rect|text|g|circle|line|path|polyline|polygon)\b/i.test(value)) {
@@ -1104,16 +1142,18 @@
       return window.partySystem ? window.partySystem.colorizeText(value) : value;
   };
 
-  // Diese Funktion reagiert auf Signale des Spiels.
+  // This function allows you to do something in response to signals.
   window.handleSignal = function(signal, event, scene_id) {
   };
   
-  // Bei jeder neuen Seite wird hier automatisch gespeichert.
+  // This function runs on a new page. Right now, this auto-saves.
   window.onNewPage = function() {
     var engine = window.dendryUI.dendryEngine;
     var state = engine.state;
     var scene = state.sceneId;
-    // Ein geladener Spielstand kann das Theme verlieren, deshalb setzt dieser Hook den passenden Hintergrund erneut.
+    // Save loads can restore a scene without restoring the UI's theme backdrop.
+    // Reapply it on every page change; the helper preserves crisis artwork and
+    // selects the correct light or dark background.
     applyThemeBackground();
     if (scene === 'post_event' && state.qualities && window.electionSystem &&
         state.qualities.modern_scenario === 1 && !state.qualities.historical_mode) {
@@ -1122,10 +1162,16 @@
     var qualities = state.qualities || {};
     var queue = qualities.pending_event_queue;
     if (Array.isArray(queue)) {
+      var removedQueuedEvent = false;
       var queuedEventIndex = queue.indexOf(scene);
-      if (queuedEventIndex !== -1) {
+      while (queuedEventIndex !== -1) {
         queue.splice(queuedEventIndex, 1);
-        // Nach der Eventwahl werden die übrigen Events dieses Monats weiter abgearbeitet.
+        removedQueuedEvent = true;
+        queuedEventIndex = queue.indexOf(scene);
+      }
+      if (removedQueuedEvent) {
+        // Once the player has chosen an event, keep draining the other events
+        // captured for this month after that event's choices are resolved.
         qualities.draining_event_queue = 1;
       }
     }
@@ -1137,23 +1183,32 @@
       restoreCrisisBackground();
       if (crisisAudioSnapshot) stopCrisisAudio();
     }
-    // Alle Events dieses Monats laufen vor dem normalen Spielzug durch ihre gespeicherten Szenen-IDs.
+    // Resolve every event saved at this monthly checkpoint before normal play.
+    // Reopening the #event chooser can lose cards after the first card has
+    // been played, so advance directly through the stored scene IDs.
     var isMainScene = scene === 'main' || scene === 'main.main_easy';
     var isEventChooser = scene === 'post_event.events_choice';
     if ((isMainScene || (isEventChooser && qualities.draining_event_queue)) && Array.isArray(queue) && queue.length) {
       while (queue.length) {
         var nextQueuedEvent = queue[0];
+        // A stale saved queue can contain an event already completed before
+        // the save. Do not replay the one-time BSW polling card in that case.
+        if (nextQueuedEvent === 'bsw_poll_surge' && Number(qualities.bsw_polling_rise_done) === 1) {
+          while (queue.indexOf(nextQueuedEvent) !== -1) queue.splice(queue.indexOf(nextQueuedEvent), 1);
+          continue;
+        }
         if (engine.game.scenes[nextQueuedEvent]) {
           engine.goToScene(nextQueuedEvent);
           return;
         }
-        // Veraltete IDs fliegen raus, damit die Queue nicht im Stau steht.
+        // Drop stale IDs safely so they cannot block the rest of the queue.
         queue.shift();
       }
     }
     if (isEventChooser && (!Array.isArray(queue) || !queue.length)) {
       if (state.qualities) state.qualities.draining_event_queue = 0;
-      // Alte Spielstände verlassen einen leeren Eventauswahlbildschirm direkt.
+      // Older saves can reopen the chooser after its queue has already been
+      // consumed. Escape the empty chooser instead of showing only Root.
       engine.goToScene(root);
       return;
     }
@@ -1166,7 +1221,6 @@
   };
 
   function coalitionSeatShare(result, partyIds) {
-    // Hier wird geprüft, ob eine Koalition die Sitzmehrheit knackt.
     var seats = result && result.seats || {};
     var coalitionSeats = partyIds.reduce(function(total, id) { return total + (Number(seats[id]) || 0); }, 0);
     var total = Number(result && result.seatTotal) || 0;
@@ -1221,7 +1275,6 @@
   }
 
   function updateModernCabinet(qualities, coalition, result, spdChoices) {
-    // Diese Funktion verteilt Ministerien nach Koalitionsdeal und Mehrheitslage.
     if (coalition.parts.indexOf('spd') !== -1 && coalition.parts.indexOf('fdp') !== -1) {
       qualities.demsocs_dissent = (Number(qualities.demsocs_dissent) || 0) + 20;
     }
@@ -1259,7 +1312,6 @@
   }
 
   function renderModernElectionControls(gameState, content, preserveChart) {
-    // Das Election-Panel bündelt Umfrage, Sitzverteilung und Koalitionsoptionen.
     if (!gameState || gameState.sceneId !== 'modern_federal_election' || !content) return;
     var old = document.getElementById('modern-election-controls');
     if (old) old.remove();
@@ -1298,20 +1350,21 @@
       { id:'traffic', name:'Traffic Light Coalition', parts:['spd','greens','fdp'], spd:true, chancellor:'Olaf Scholz', chancellorParty:'SPD' },
       { id:'spd_greens', name:'Red-Green Coalition', parts:['spd','greens'], spd:true, chancellor:'Olaf Scholz', chancellorParty:'SPD' },
       { id:'spd_linke', name:'Red–Pink Coalition', parts:['spd','die_linke'], spd:true, chancellor:'Olaf Scholz', chancellorParty:'SPD' },
-      { id:'left', name:'Left Coalition', parts:['spd','greens','die_linke'], spd:true, warning:'Relations with the CDU/CSU and FDP will suffer severely.', chancellor:'Olaf Scholz', chancellorParty:'SPD' },
+      { id:'left', name:'Leftist Coalition', parts:['spd','greens','die_linke'], spd:true, warning:'Relations with the CDU/CSU and FDP will suffer severely.', chancellor:'Olaf Scholz', chancellorParty:'SPD' },
       { id:'spd_majority', name:'SPD Majority Government', parts:['spd'], spd:true, spdMajority:true, chancellor:'Olaf Scholz', chancellorParty:'SPD' },
       { id:'minority', name:'SPD-Led Minority Government', parts:['spd'], spd:true, minority:true, chancellor:'Olaf Scholz', chancellorParty:'SPD' },
+      { id:'kenya_nospd', name:'CDU/CSU–Greens Coalition', parts:['cdu','csu','greens'], spd:false, chancellor:'Angela Merkel', chancellorParty:'CDU' },
       { id:'jamaica', name:'Jamaica Coalition', parts:['cdu','csu','greens','fdp'], spd:false, chancellor:'Angela Merkel', chancellorParty:'CDU' },
       { id:'right', name:'Right Coalition', parts:['cdu','csu','afd'], spd:false, chancellor:'Angela Merkel', chancellorParty:'CDU' },
       { id:'bourgeoisie', name:'Bourgeoisie Coalition', parts:['fdp','cdu','csu','afd'], spd:false, chancellor:'Friedrich Merz', chancellorParty:'CDU' }
     ];
     var afdPolling = Number(result.shares && result.shares.afd) || 0;
-    // Die Dringlichkeit steigt wie im Basisspiel und reagiert modern je fünf AfD-Umfragepunkte um eine Stufe.
+    // Reuse vanilla's urgency threshold (3); in the modern scenario, each 5 AfD polling points add one level.
     var bswEntersParliament = (result.eligible || []).indexOf('bsw') !== -1 && (Number(result.shares && result.shares.bsw) || 0) >= (Number(result.threshold) || 5);
     var leftRightVoteShare = afdPolling + (Number(result.shares && result.shares.bsw) || 0);
     if (bswEntersParliament && leftRightVoteShare > 50) {
       coalitionOptions.push({ id:'left_right', name:'Left-Right Coalition', parts:['afd','bsw'], spd:false,
-        allowFirewallOverride:true, chancellor:'Sahra Wagenknecht', chancellorParty:'BSW' });
+        chancellor:'Sahra Wagenknecht', chancellorParty:'BSW' });
     }
     function appendButton(parent, label, callback, className) {
       var button = document.createElement('button');
@@ -1327,6 +1380,14 @@
       qualities.government_formation_pending = 0;
       qualities.government_formed_summary_time = Number(qualities.time) || 0;
       window.dendryUI.dendryEngine.goToScene('modern_government_return');
+    }
+    function coalitionRelationsOkay(parts) {
+      for (var first = 0; first < parts.length; first++) {
+        for (var second = first + 1; second < parts.length; second++) {
+          if (window.partySystem.relationValue(qualities, parts[first], parts[second]) < 50) return false;
+        }
+      }
+      return true;
     }
     if (mode === 'toleration' && qualities.modern_selected_coalition === 'minority') {
       var toleranceHeading = document.createElement('h2');
@@ -1511,7 +1572,7 @@
     if (isNoSpd) {
       var intro = document.createElement('p');
       intro.className = 'modern-election-intro';
-      intro.textContent = 'Compare the available parliamentary coalitions and choose one that can govern.';
+      intro.textContent = 'Compare the available parliamentary coalitions and choose one that can govern. An AfD coalition requires a majority, willing partners (relations above 60), and national firewall integrity at 35 or lower.';
       controls.appendChild(intro);
     }
     if (isNoSpd) {
@@ -1527,7 +1588,7 @@
           parts.push('ucd');
         }
         var shares = coalitionSeatShare(result, parts);
-        var compatible = option.allowFirewallOverride || window.partySystem.canFormCoalition(qualities, parts, 'national');
+        var compatible = window.partySystem.canFormCoalition(qualities, parts, 'national') && coalitionRelationsOkay(parts);
         var hasMajority = shares.seats >= majority;
         var available = compatible && hasMajority;
         var card = document.createElement('button');
@@ -1544,7 +1605,7 @@
         card.appendChild(seatSummary);
         if (!available) {
           var unavailableReasons = [];
-          if (!compatible) unavailableReasons.push('Party compatibility prevents this coalition.');
+          if (!compatible) unavailableReasons.push('The parties are unwilling or politically incompatible.');
           if (!hasMajority) unavailableReasons.push('This coalition does not have a parliamentary majority.');
           var note = document.createElement('p');
           note.className = 'modern-coalition-unavailable-note';
@@ -1623,7 +1684,7 @@
         'spd+union':'Grand Coalition', 'greens+spd':'Red-Green Coalition', 'fdp+spd':'Social-Liberal Coalition',
         'die_linke+spd':'Red-Pink Coalition', 'greens+spd+union':'Kenya Coalition',
         'fdp+spd+union':'Deutschland Coalition', 'fdp+greens+spd':'Traffic Light Coalition',
-        'die_linke+greens+spd':'Left Coalition', 'fdp+greens+spd+union':'Great Centrist Coalition',
+        'die_linke+greens+spd':'Leftist Coalition', 'fdp+greens+spd+union':'Great Centrist Coalition',
         'bsw+spd':'Red-Purple Coalition', 'bvp+spd':'Red-Blue Coalition',
         'afd+bsw':'Left-Right Coalition', 'spd':'SPD Majority Government'
       };
@@ -1632,7 +1693,7 @@
     function coloredCoalitionName(parts) {
       var label = matchingCoalitionName(parts);
       if (!parts.length || label === 'Governing Majority') return label;
-      var named = ['Grand Coalition','Kenya Coalition','Deutschland Coalition','Traffic Light Coalition','Great Centrist Coalition','Left Coalition','Left-Right Coalition','SPD Majority Government'];
+      var named = ['Grand Coalition','Kenya Coalition','Deutschland Coalition','Traffic Light Coalition','Great Centrist Coalition','Leftist Coalition','Left Coalition','Left-Right Coalition','SPD Majority Government'];
       if (named.indexOf(label) !== -1) return window.partySystem.colorizeText(label);
       var colorOrder = ['spd','greens','fdp','ucd','cdu','csu','die_linke','bsw','bvp','afd'];
       var colors = parts.slice().sort(function(a,b) { return colorOrder.indexOf(a)-colorOrder.indexOf(b); });
@@ -1680,7 +1741,10 @@
     }
     function evaluateCoalition() {
       coalition = buildCoalition();
-      var partyRelationsOkay = selectedParts.every(function(id) { return id === 'spd' || relationToSpd(id) > 50; });
+      var includesSpd = selectedParts.indexOf('spd') !== -1;
+      var partyRelationsOkay = includesSpd
+        ? selectedParts.every(function(id) { return id === 'spd' || relationToSpd(id) > 50; })
+        : coalitionRelationsOkay(selectedParts);
       var includesUnion = selectedParts.some(function(id) { return id === 'cdu' || id === 'csu' || id === 'ucd'; });
       var partyMixOkay = !(selectedParts.indexOf('die_linke') !== -1 &&
         (selectedParts.indexOf('fdp') !== -1 || includesUnion));
@@ -1708,7 +1772,9 @@
         if (group.indexOf('die_linke') !== -1 &&
             selectedParts.some(function(member) { return member === 'cdu' || member === 'csu' || member === 'ucd'; })) return;
         if (group.indexOf('fdp') !== -1 && selectedParts.indexOf('spd') !== -1 && spdFactionStrength(qualities,'seeheimer_kreis') < 35) return;
-        var compatibleRelations = group.every(function(member) { return relationToSpd(member) > 50; });
+        var compatibleRelations = selectedParts.indexOf('spd') !== -1
+          ? group.every(function(member) { return relationToSpd(member) > 50; })
+          : coalitionRelationsOkay(selectedParts.concat(group));
         if (!compatibleRelations) return;
         group.forEach(function(member) { if (selectedParts.indexOf(member) === -1) selectedParts.push(member); });
       }
@@ -1857,7 +1923,6 @@
   }
 
   window.updateSidebar = function() {
-    // Die Sidebar rendert Werte passend zur aktiven Status-Tab.
       var pollDisclosureState = window.pollDisclosureState || (window.pollDisclosureState = {});
       $('#qualities details.polls-collapsible').each(function() {
           var summary = this.querySelector('summary');
@@ -1869,7 +1934,8 @@
       if (gameState.sceneId === 'modern_federal_election' && gameState.qualities &&
           (!gameState.qualities.modern_election_result || !gameState.qualities.modern_election_result.seats) &&
           dendryUI.game.scenes.modern_federal_election && window.electionSystem) {
-          // Bei alten Spielständen wird das abgeleitete Wahlergebnis samt Parlamentsansicht neu aufgebaut.
+          // Older saves can restore this scene without its derived election result.
+          // Re-run the scene setup so its parliament and coalition controls can render.
           dendryUI.dendryEngine._runActions(dendryUI.game.scenes.modern_federal_election.onArrival);
       }
       var eventPanel = document.getElementById('event_qualities');
@@ -1933,7 +1999,8 @@
           $('#qualities').html(window.partySystem.renderEconomy(gameState.qualities));
           return;
       }
-      // Ohne optionale Statusszenen bleibt die Hauptszene samt Auswahlbuttons sichtbar.
+      // Some builds contain no status scenes. Keep rendering the main
+      // scene and its choices when the optional sidebar data is absent.
       if (!scene) {
           return;
       }
@@ -1984,7 +2051,6 @@
   };
 
   window.changeTab = function(newTab, tabId) {
-      // Dieser Tabwechsel hält Button-State, Ansicht und Mobile-Layout synchron.
       if (tabId == 'poll_tab' && dendryUI.dendryEngine.state.qualities.historical_mode) {
           window.alert('Polls are not available in historical mode.');
           return;
@@ -1992,7 +2058,7 @@
       var tabButton = document.getElementById(tabId);
       var tabButtons = document.getElementsByClassName('tab_button');
       
-      // Die Schleifenvariable bleibt lokal und leakt nicht ins globale Fenster.
+      // Fixed: Scoped 'i' variable to avoid leaking into global window scope
       for (var i = 0; i < tabButtons.length; i++) {
         tabButtons[i].className = tabButtons[i].className.replace(' active', '');
       }
@@ -2059,7 +2125,12 @@
       }
   };
 
-  // Dieser Balken setzt einen Spielwert ins Verhältnis und färbt ihn auf Wunsch ein.
+  /*
+   * quality - a number between max and min
+   * qualityName - the name of the quality
+   * max and min - numbers
+   * colors - if true/1, will use color scheme (green to yellow to red)
+   */
   window.generateBar = function(quality, qualityName, max, min, colors) {
       var bar = document.createElement('div');
       bar.className = 'bar';

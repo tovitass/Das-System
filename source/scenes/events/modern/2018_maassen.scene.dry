@@ -18,21 +18,21 @@ After far-right demonstrations and violence in Chemnitz, Hans-Georg Maaßen, hea
 - @.2018_maassen.accept_transfer: Accept Seehofer's proposed transfer and preserve the coalition.
 
 @demand_removal
-on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'cdu', -4); window.partySystem.adjustRelation(Q, 'spd', 'greens', 4); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 3; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 3); if (Q.in_grand_coalition || Q.in_weimar_coalition) Q.coalition_dissent = (Number(Q.coalition_dissent) || 0) + 3; !}
+on-arrival: {! window.partySystem.adjustRelations(Q, [{first: 'spd', second: 'cdu', delta: -4}, {first: 'spd', second: 'greens', delta: 4}]); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 3; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 3); !}
 title: Insist on accountability
 subtitle: Draw a political red line, at the risk of escalating the coalition crisis.
 
 The SPD leadership demands Maaßen's removal, putting pressure on Seehofer to dismiss him. The demand strengthens the party's public position on confronting right-wing extremism, but Seehofer refuses to abandon his support for Maaßen. Relations with the Union deteriorate and tensions within the coalition intensify.
 
 @independent_review
-on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'greens', 2); window.partySystem.adjustRelation(Q, 'spd', 'cdu', -1); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 1; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 2); if (Q.in_grand_coalition || Q.in_weimar_coalition) Q.coalition_dissent = (Number(Q.coalition_dissent) || 0) + 1; !}
+on-arrival: {! window.partySystem.adjustRelations(Q, [{first: 'spd', second: 'greens', delta: 2}, {first: 'spd', second: 'cdu', delta: -1}]); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) + 1; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 2); !}
 title: Demand an independent review
 subtitle: Prioritise evidence and due process, but risk prolonging the crisis.
 
 The SPD calls for an independent examination of Maaßen's statements and the agency's handling of right-wing extremism. This provides an opportunity to establish the facts and assess institutional responsibility before making a personnel decision. However, delaying a decision risks frustrating critics and leaving the coalition dispute unresolved.
 
 @accept_transfer
-on-arrival: {! window.partySystem.adjustRelation(Q, 'spd', 'cdu', 4); window.partySystem.adjustRelation(Q, 'spd', 'greens', -4); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) - 3; Q.government_trust = Math.max(0, (Number(Q.government_trust) || 60) - 3); if (Q.in_grand_coalition || Q.in_weimar_coalition) Q.coalition_dissent = Math.max(0, (Number(Q.coalition_dissent) || 0) - 2); !}
+on-arrival: {! window.partySystem.adjustRelations(Q, [{first: 'spd', second: 'cdu', delta: 4}, {first: 'spd', second: 'greens', delta: -4}]); Q.event_polling_adjustments = Q.event_polling_adjustments || {}; Q.event_polling_adjustments.spd = (Q.event_polling_adjustments.spd || 0) - 3; Q.government_trust = Math.max(0, (Number(Q.government_trust) || 60) - 3); !}
 title: Preserve the coalition compromise
 subtitle: Ease tensions with the Union, but risk public backlash.
 

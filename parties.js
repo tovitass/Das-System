@@ -61,7 +61,7 @@
       pollingSensitivity: { growth: 0.055, inflation: -0.065, unemployment: -0.055, governmentTrust: 0.065, polarization: -0.035 },
       aliases: ["CSU"]
     },
-    // Die einzige partei, die dir nicht das schnitzel wegnhemen wird.  
+    // Die einzige partei, die dir nicht das schnitzel wegnhemen wird.
     afd: {
       name: "AfD",
       fullName: "Alternative for Germany",
@@ -96,13 +96,21 @@
       status: "dormant",
       aliases: ["BVP", "Bavarians"]
     },
-    // fun fact: In einem Alt-Hist Scenario (r/2064 MENTIONED ) in dem ich Lore für DE schreibe, Verschmelzen die CDU und CSU zu einer neuen Partei namens UCD. Ich habe den namen hiervür recyclet.  
+    // fun fact: In einem Alt-Hist Scenario (r/2064 MENTIONED ) in dem ich Lore für DE schreibe, Verschmelzen die CDU und CSU zu einer neuen Partei namens UCD. Ich habe den namen hiervür recyclet.
     ucd: {
       name: "UCD",
       fullName: "Union Christlicher Democraten",
       color: "#171717",
       status: "dormant",
       aliases: ["UCD", "Union Christlicher Democraten", "Conservatives", "Christian Democrats"]
+    },
+
+    nl: {
+      name: "PSG",
+      fullName: "Partei für soziale Gerechtigkeit",
+      color: "#f8126a",
+      status: "dormant",
+      aliases: ["PSG", "Partei für soziale Gerechtigkeit", "new left", "New Left", "New-left", "Leftist", "Leftists"]
     }
   };
 
@@ -178,6 +186,8 @@
   var startingRoster = [
     "die_linke", "greens", "spd", "fdp", "cdu", "csu", "afd", "other"
   ];
+  var RELATION_POLLING_BONUS_CAP = 10;
+  var AFD_COALITION_PARTNERS = ["cdu", "csu", "fdp", "ucd", "bsw"];
 
   // Künftige Parteiformationen sind vorbereitet, lösen aber noch keinen Auto-Übergang aus.
   var plannedTransitions = {
@@ -412,12 +422,6 @@
     var members = coalitionPartners(qualities, type, shares);
     if (!members.length) return type ? renderCoalitionName(text, qualities, type) : colorizeText(text || "Not formed");
 
-    function partyLabel(id) {
-      if (id === "union") return renderName("cdu", "CDU/CSU");
-      var party = getParty(id);
-      return renderName(id, party ? party.name : id);
-    }
-
     if (members.length === 1) {
       var solo = members[0];
       if (isGeneric) {
@@ -427,9 +431,9 @@
     }
 
     // Der Anzeigename verbindet bekannte Labels mit der tatsächlichen Koalitionsliste.
-    var coalitionLabel = isGeneric ? "Coalition Government" : text;
+    var coalitionLabel = isGeneric ? (qualities.in_left_front ? "Leftist Coalition" : "Coalition Government") : text;
     var renderedLabel = type ? renderCoalitionName(coalitionLabel, qualities, type) : colorizeText(coalitionLabel);
-    return renderedLabel + ' <span class="government-party-list">(' + members.map(partyLabel).join(" · ") + ")</span>";
+    return renderedLabel;
   }
 
   function ensureRelations(qualities) {
@@ -488,37 +492,7 @@
     qualities.union_alliance_active = qualities.union_alliance_active === undefined ? 1 : qualities.union_alliance_active;
     qualities.party_rightwing = qualities.party_rightwing || { cdu: 62, csu: 68, fdp: 58, ucd: 65 };
     qualities.afd_coalitions = qualities.afd_coalitions || { state: 0, national: 0 };
-    if (!qualities._coalition_dissent_scaled) {
-      var dissent = Number(qualities.coalition_dissent) || 0;
-      // Jede positive Basiseinheit bringt 20 Punkte, schlechter Koalitionsfrieden verdoppelt den Zuwachs.
-      Object.defineProperty(qualities, "coalition_dissent", {
-        configurable: true,
-        enumerable: true,
-        get: function () { return dissent; },
-        set: function (next) {
-          next = Number(next) || 0;
-          var delta = next - dissent;
-          if (delta > 0) {
-            var partners = Array.isArray(qualities.government_parties)
-              ? qualities.government_parties.filter(function (id) { return String(id).toLowerCase() !== "spd"; })
-              : [];
-            var hasHostilePartner = partners.some(function (id) {
-              return relationValue(qualities, "spd", id) < 30;
-            });
-            var allCooperative = partners.length > 0 && partners.every(function (id) {
-              return relationValue(qualities, "spd", id) > 60;
-            });
-            delta *= hasHostilePartner ? 40 : (allCooperative ? 10 : 20);
-          } else if (delta < 0) {
-            delta *= 20;
-          }
-          dissent = Math.max(0, Math.min(100, dissent + delta));
-        }
-      });
-      Object.defineProperty(qualities, "_coalition_dissent_scaled", {
-        configurable: true, enumerable: false, value: 1
-      });
-    }
+    qualities.coalition_dissent = Math.max(0, Math.min(100, Number(qualities.coalition_dissent) || 0));
     if (qualities.firewall_integrity === undefined) qualities.firewall_integrity = 100;
     recalculateFirewall(qualities);
   }
@@ -726,11 +700,14 @@
 
   function canFormCoalition(qualities, partyIds, level) {
     ensurePolitics(qualities);
+    partyIds = (Array.isArray(partyIds) ? partyIds : []).map(function (id) { return String(id).toLowerCase(); });
+    var hasUnion = partyIds.some(function (id) { return ["cdu", "csu", "ucd"].indexOf(id) !== -1; });
+    if (partyIds.indexOf("die_linke") !== -1 && (partyIds.indexOf("fdp") !== -1 || hasUnion)) return false;
     if (partyIds.indexOf("afd") === -1) return true;
-    var relevant = partyIds.filter(function (id) { return ["cdu", "csu", "fdp", "ucd"].indexOf(id) !== -1; });
-    if (!relevant.length) return false;
-    if (level !== "national") return true;
-    return Number(qualities.firewall_integrity) <= 35;
+    var partners = partyIds.filter(function (id) { return id !== "afd"; });
+    if (!partners.length || partners.some(function (id) { return AFD_COALITION_PARTNERS.indexOf(id) === -1; })) return false;
+    if (level === "national" && Number(qualities.firewall_integrity) > 35) return false;
+    return partners.every(function (id) { return relationValue(qualities, id, "afd") > 60; });
   }
 
   function recordCoalition(qualities, partyIds, level) {
@@ -880,27 +857,77 @@
   }
 
   function setRelation(qualities, first, second, value) {
-    if (!getParty(first) || !getParty(second) || first === second) return;
+    var current = relationValue(qualities, first, second);
+    adjustRelations(qualities, [{ first: first, second: second, delta: Number(value) - current, pollingBonusScale: 0 }]);
+  }
+
+  function applyRelationChange(qualities, first, second, value) {
+    if (!getParty(first) || !getParty(second) || String(first).toLowerCase() === String(second).toLowerCase()) return 0;
     ensureRelations(qualities);
+    first = String(first).toLowerCase();
+    second = String(second).toLowerCase();
+    var current = qualities.party_relations[first] && qualities.party_relations[first][second];
+    current = current === undefined ? 50 : Number(current);
     value = Math.max(0, Math.min(100, Number(value) || 0));
     qualities.party_relations[first][second] = value;
     qualities.party_relations[second][first] = value;
+    return value - current;
+  }
+
+  function coalitionPartner(qualities, first, second) {
+    var a = String(first).toLowerCase(), b = String(second).toLowerCase();
+    var partner = a === "spd" ? b : (b === "spd" ? a : null);
+    return !!(partner && Array.isArray(qualities.government_parties) &&
+      qualities.government_parties.some(function(id) { return String(id).toLowerCase() === partner; }));
+  }
+
+  function adjustRelations(qualities, changes) {
+    ensurePolitics(qualities);
+    if (Number(qualities._relation_batch_depth) > 0) {
+      qualities._pending_relation_changes = (qualities._pending_relation_changes || []).concat(changes || []);
+      return;
+    }
+    applyRelationChanges(qualities, changes);
+  }
+
+  function applyRelationChanges(qualities, changes) {
+    var netCoalitionChange = 0;
+    (changes || []).forEach(function(change) {
+      var first = change.first, second = change.second;
+      var current = relationValue(qualities, first, second);
+      var actual = applyRelationChange(qualities, first, second, current + (Number(change.delta) || 0));
+      if (coalitionPartner(qualities, first, second)) netCoalitionChange += actual;
+      if (actual > 0 && qualities.modern_scenario === 1 && !qualities.historical_mode) {
+        var supportedParty = String(first).toLowerCase() === "spd" ? second :
+          String(second).toLowerCase() === "spd" ? first : second;
+        supportedParty = String(supportedParty).toLowerCase();
+        var bonusScale = change.pollingBonusScale === undefined ? 1 : Math.max(0, Number(change.pollingBonusScale) || 0);
+        qualities.polling_bonuses = qualities.polling_bonuses || {};
+        qualities.polling_bonuses[supportedParty] = Math.max(0, Math.min(RELATION_POLLING_BONUS_CAP,
+          (Number(qualities.polling_bonuses[supportedParty]) || 0) + 2 * bonusScale));
+      }
+    });
+    if (netCoalitionChange) qualities.coalition_dissent = Math.max(0, Math.min(100,
+      (Number(qualities.coalition_dissent) || 0) - netCoalitionChange));
+  }
+
+  function beginRelationBatch(qualities) {
+    ensurePolitics(qualities);
+    qualities._relation_batch_depth = (Number(qualities._relation_batch_depth) || 0) + 1;
+  }
+
+  function endRelationBatch(qualities) {
+    if (!qualities || !(Number(qualities._relation_batch_depth) > 0)) return;
+    qualities._relation_batch_depth -= 1;
+    if (!qualities._relation_batch_depth) {
+      var pending = qualities._pending_relation_changes || [];
+      delete qualities._pending_relation_changes;
+      applyRelationChanges(qualities, pending);
+    }
   }
 
   function adjustRelation(qualities, first, second, delta, pollingBonusScale) {
-    ensurePolitics(qualities);
-    var current = qualities.party_relations[first] && qualities.party_relations[first][second];
-    current = current === undefined ? 50 : Number(current);
-    var next = Math.max(0, Math.min(100, current + (Number(delta) || 0)));
-    setRelation(qualities, first, second, next);
-    if (next > current && qualities.modern_scenario === 1 && !qualities.historical_mode) {
-      var supportedParty = String(first).toLowerCase() === "spd" ? second :
-        String(second).toLowerCase() === "spd" ? first : second;
-      qualities.polling_bonuses = qualities.polling_bonuses || {};
-      supportedParty = String(supportedParty).toLowerCase();
-      var bonusScale = pollingBonusScale === undefined ? 1 : Math.max(0, Number(pollingBonusScale) || 0);
-      qualities.polling_bonuses[supportedParty] = (Number(qualities.polling_bonuses[supportedParty]) || 0) + 2 * bonusScale;
-    }
+    adjustRelations(qualities, [{ first: first, second: second, delta: delta, pollingBonusScale: pollingBonusScale }]);
   }
 
   function renderMain(qualities) {
@@ -911,10 +938,10 @@
     var position = qualities.spd_toleration ? "Tolerating the government" :
       qualities.spd_in_government ? "In government" : qualities.spd_caretaker ? "Caretaker government" : "In opposition";
     var coalitionType = qualities.in_grand_coalition ? "grand" : qualities.in_weimar_coalition ? "weimar" :
-      qualities.in_popular_front ? "popular" : qualities.in_left_front ? "left" :
+      qualities.in_left_front ? "left" : qualities.in_popular_front ? "popular" :
       qualities.in_minority_government ? "minority" : "";
     var govType = qualities.government_type || (coalitionType === "grand" ? "Grand Coalition" : coalitionType === "weimar" ? "Weimar Coalition" :
-      coalitionType === "popular" ? "Popular Front" : coalitionType === "left" ? "Left Front" :
+      coalitionType === "popular" ? "Popular Front" : coalitionType === "left" ? "Leftist Coalition" :
       coalitionType === "minority" ? "Minority government" : qualities.government_formation_pending ? "Pending." :
       qualities.spd_caretaker ? "Caretaker government" : qualities.chancellor ? "Government" : "Not formed");
     function officeHolder(name, partyId) {
@@ -1338,6 +1365,9 @@
     refreshFactionDissent: refreshFactionDissent,
     setRelation: setRelation,
     adjustRelation: adjustRelation,
+    adjustRelations: adjustRelations,
+    beginRelationBatch: beginRelationBatch,
+    endRelationBatch: endRelationBatch,
     relationValue: relationValue,
     streetRallyBlockChance: streetRallyBlockChance,
     streetGroupName: function (qualities) {

@@ -1,0 +1,11 @@
+new-page: true
+tags: event
+priority: 1
+view-if: {! return Number(Q.crisis_card_inactivity_event_pending) === 1; !}
+on-arrival: {! Q.crisis_card_inactivity_event_pending = 0; if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "crisis_card_inactivity"; }); !}
+title: The Crisis Goes Unanswered
+subtitle: The government has not responded to the crisis
+
+The crisis has continued without a response for longer than the card’s cooldown plus three months. The SPD loses 7 percentage points in the polls until it acts.
+
+- @return: Wait, we actually have to do something?

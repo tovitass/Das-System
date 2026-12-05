@@ -4,7 +4,7 @@ tags: party_affairs
 view-if: ((historical_mode  != 0)  and  (reichsbanner_timer  <= 0))
 on-arrival: {!
 Q['month_actions'] = (Q['month_actions'] || 0) + 1;
-Q['reichsbanner_timer'] = (Q['reichsbanner_timer'] || 0) + 6;
+Q['reichsbanner_timer'] = (Q['reichsbanner_timer'] || 0) + 1;
  if (((Q['rb_militancy'] || 0) > 0.1) ) { 
 Q['rb_militarization_cost'] = 2;;
  } else { Q['rb_militarization_cost'] = 1; } 

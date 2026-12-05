@@ -5,7 +5,7 @@ tags: govt_affairs cabinet
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
 view-if: (((spd_in_government = 1) and (womens_rights_timer = 0)) and (chancellor_party == "SPD"))
 on-arrival: {!
-Q.womens_rights_timer = (Number(Q.womens_rights_timer) || 0) + 10;
+Q.womens_rights_timer = (Number(Q.womens_rights_timer) || 0) + 1;
 Q.month_actions = (Number(Q.month_actions) || 0) + 1;
 if (Number(Q.polling_start_year) >= 2020) {
   Q.same_sex_marriage_legalized = 1;
@@ -42,7 +42,6 @@ Q.urban_spd = (Number(Q.urban_spd) || 0) + 3 * support;
 Q.national_spd = (Number(Q.national_spd) || 0) - 2;
 Q.rural_spd = (Number(Q.rural_spd) || 0) - 2;
 Q.national_spd = (Number(Q.national_spd) || 0) - 4;
-Q.coalition_dissent = (Number(Q.coalition_dissent) || 0) + 1;
 if (Q.modern_scenario === 1 && !Q.historical_mode && window.partySystem) {
   window.partySystem.adjustRelation(Q, "spd", "cdu", -4);
   window.partySystem.adjustRelation(Q, "spd", "csu", -4);
@@ -86,7 +85,7 @@ Civil marriage is now open to all couples regardless of gender. Outside the Bund
 
 @welfare
 choose-if: (budget > 0)
-on-arrival: welfare = welfare + 1; urban_spd = urban_spd + (5 * (1 - dissent)); national_spd = national_spd + (5 * (1 - dissent)); budget = budget - 1; womens_rights = womens_rights + 1; coalition_dissent = coalition_dissent + 1 if ((welfare >= 1) and (unemployed >= 15)); unemployed = unemployed - 0.4; inflation = inflation + 0.2; economic_growth = economic_growth + 0.3
+on-arrival: {! Q.welfare = (Number(Q.welfare) || 0) + 1; Q.urban_spd = (Number(Q.urban_spd) || 0) + (5 * (1 - (Number(Q.dissent) || 0))); Q.national_spd = (Number(Q.national_spd) || 0) + (5 * (1 - (Number(Q.dissent) || 0))); Q.budget = (Number(Q.budget) || 0) - 1; Q.womens_rights = (Number(Q.womens_rights) || 0) + 1; if (Q.welfare >= 1 && Q.unemployed >= 15) window.partySystem.adjustRelations(Q, [{first: "spd", second: "cdu", delta: -1}]); Q.unemployed = (Number(Q.unemployed) || 0) - 0.4; Q.inflation = (Number(Q.inflation) || 0) + 0.2; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.3; !}
 subtitle: -1 budget
 
 We expand public funding for childcare infrastructure, family allowances, and support programs for single parents and caregivers. The investment eases pressure on household budgets and boosts domestic demand. [? {!

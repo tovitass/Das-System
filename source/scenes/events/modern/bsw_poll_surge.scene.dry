@@ -1,14 +1,24 @@
 tags: event
+new-page: true
 priority: 2
 max-visits: 1
 count-visits-max: 1
-view-if: (modern_scenario = 1 and historical_mode = 0 and bsw_split_happened = 1 and bsw_polling_rise_done = 0 and time >= bsw_split_time + 1)
+view-if: (bsw_split_happened = 1 and time >= bsw_split_time + 2 and bsw_polling_rise_done = 0)
 on-arrival: {!
-var monthIndex = (Number(Q.year) || 2023) * 12 + ((Number(Q.month) || 7) - 1);
-window.electionSystem.guaranteePartyPollingShare(Q, 'bsw', 7, monthIndex);
+Q.bsw_polling_rise_bonus = 7;
 Q.bsw_polling_rise_done = 1;
+if (Array.isArray(Q.pending_event_queue)) {
+  var queuedBswIndex = Q.pending_event_queue.indexOf('bsw_poll_surge');
+  while (queuedBswIndex !== -1) {
+    Q.pending_event_queue.splice(queuedBswIndex, 1);
+    queuedBswIndex = Q.pending_event_queue.indexOf('bsw_poll_surge');
+  }
+  Q.draining_event_queue = 1;
+}
 !}
 title: BSW Surges in the Polls
 subtitle: The new party quickly finds an audience
 
-One month after the split, the BSW has moved beyond its initial protest vote. The party’s polling reaches 7% as it attracts former Die Linke voters and people dissatisfied with the established parties.
+One month after the split, the BSW has moved beyond its initial protest vote. It gains seven percentage points in polling as it attracts former Die Linke voters and people dissatisfied with the established parties.
+
+- @root: Continue

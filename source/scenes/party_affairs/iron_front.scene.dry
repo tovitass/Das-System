@@ -2,7 +2,7 @@ new-page: true
 is-card: true
 view-if: ((iron_front_formed  == 1)  and  (iron_front_timer =0))
 on-arrival: {!
-Q['iron_front_timer'] = 7;
+Q['iron_front_timer'] = 1;
 Q['month_actions'] = (Q['month_actions'] || 0) + 1;
  if (((Q['rb_militancy'] || 0) > 0.1) ) { 
 Q['rb_militarization_cost'] = 2;;
