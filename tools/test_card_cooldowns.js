@@ -182,9 +182,9 @@ const cabinetAvailable = new Function("Q", cabinetScene.viewIf.$code);
 const cabinetState = { spd_in_government: 1, shuffle_cabinet_timer: 0 };
 assert.equal(cabinetAvailable(cabinetState), true, "cabinet review starts available");
 new Function("Q", cabinetScene.onArrival[0].$code)(cabinetState);
-assert.equal(cabinetState.shuffle_cabinet_timer, 4,
-  "cabinet review cooldown lasts three months");
-cabinetState.shuffle_cabinet_timer = 3;
+assert.equal(cabinetState.shuffle_cabinet_timer, 7,
+  "cabinet review cooldown lasts six months");
+cabinetState.shuffle_cabinet_timer = 6;
 assert.equal(cabinetAvailable(cabinetState), false,
   "cabinet review stays hidden during its cooldown");
 cabinetState.shuffle_cabinet_timer = 0;
@@ -213,6 +213,18 @@ new Function("Q", "window", timerBlock)(oldSave, window);
 assert.equal(oldSave.party_organizations_timer, 0, "expired cooldown reaches zero");
 assert.equal(oldSave.advisor_action_timer, 3, "active cooldown decreases by one month");
 assert.ok(oldSave.timers.includes("party_organizations"));
+
+new Function("Q", cabinetScene.onArrival[0].$code)(cabinetState);
+new Function("Q", "window", timerBlock)(cabinetState, window);
+for (let month = 1; month <= 6; month++) {
+  assert.equal(cabinetAvailable(cabinetState), false,
+    `cabinet review stays hidden during cooldown month ${month}`);
+  new Function("Q", "window", timerBlock)(cabinetState, window);
+}
+assert.equal(cabinetState.shuffle_cabinet_timer, 0,
+  "cabinet review cooldown expires after six months");
+assert.equal(cabinetAvailable(cabinetState), true,
+  "cabinet review becomes available after six months");
 
 const governmentCardCooldowns = [
   {
