@@ -5,6 +5,7 @@ view-if: (reformists_dissent >= 100 and not reformists_resigned)
 title: Netzwerk Berlin Resigns
 subtitle: Reformist leaders leave the SPD leadership
 on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "reformists_resignation"; });
 Q.reformists_resigned = 1;
 window.partySystem.removeFactionStrength(Q, "reformists");
 window.partySystem.dismissFactionAdvisors(Q, "reformists");

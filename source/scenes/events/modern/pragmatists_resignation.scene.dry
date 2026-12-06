@@ -5,6 +5,7 @@ view-if: (pragmatists_dissent >= 100 and not pragmatists_resigned)
 title: The Seeheimer Kreis Resigns
 subtitle: Pragmatist leaders withdraw their support
 on-arrival: {!
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "pragmatists_resignation"; });
 Q.pragmatists_resigned = 1;
 window.partySystem.removeFactionStrength(Q, "pragmatists");
 window.partySystem.dismissFactionAdvisors(Q, "pragmatists");

@@ -3,8 +3,11 @@ tags: event
 priority: 10
 view-if: (demsocs_dissent >= 100 and not demsocs_defected)
 title: The DemSocs Leave the SPD
-subtitle: The Parliamentary Left defects to Die Linke
+subtitle: The Parliamentary Left defects to Die Linke!
 on-arrival: {!
+// This here is the thing that prevents events from looping infinitely.
+if (Array.isArray(Q.pending_event_queue)) Q.pending_event_queue = Q.pending_event_queue.filter(function(id) { return id !== "demsocs_defection"; });
+// Wieso vergesse ich so viel??
 Q.demsocs_defected = 1;
 var totalStrength = ["demsocs", "reformists", "pragmatists"].reduce(function(sum, id) { return sum + Math.max(0, Number(Q[id + "_strength"]) || 0); }, 0);
 var demSocShare = totalStrength > 0 ? Math.max(0, Number(Q.demsocs_strength) || 0) / totalStrength : 0;
