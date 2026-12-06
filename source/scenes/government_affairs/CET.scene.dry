@@ -1,0 +1,346 @@
+tags: govt_affairs cabinet
+new-page: true
+is-card: true
+on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
+view-if: (spd_in_government = 1 and (environment_minister_party = 'spd' or environment_minister_party = 'SPD') and environment_policy_timer <= 0)
+on-arrival: environment_policy_timer = 6; month_actions = month_actions + 1
+card-image: img/CET.jpg
+title: C-E-T
+
+**= C-E-T**
+
+Choose a priority for climate, energy, or transport policy.
+
+- @climate: Climate
+- @energy: Energy
+- @transport: Transport
+- @root: Keep current C-E-T policies
+- @easy_discard
+- @cancel_advisor_action
+
+
+@climate
+new-page: true
+title: Climate Policy
+
+**= Climate Policy**
+
+Choose a direction for climate action, rural livelihoods, and the food system.
+
+- @building_renovation: Introduce a National Building Renovation Programme
+- @industrial_fund: Launch a Green Industrial Transformation Fund
+- @agricultural_emissions: Introduce Stricter Agricultural Emissions Regulations
+- @adaptation: Establish a National Climate Adaptation Programme
+- @carbon_tax: Introduce a National Carbon Tax Increase
+- @agricultural_finance: Expand Credit for Sustainable Farms
+- @land_reform: Expand Fair Access to Farmland
+- @pro_consumer: Make Healthy Food More Affordable
+- @state_buyer: Buy Local Food Through Public Procurement
+- @scrap_rules: Roll Back Heating and Climate Rules
+- @root: Return to C-E-T
+- @easy_discard
+
+
+@building_renovation
+choose-if: budget >= 2
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.inflation = (Number(Q.inflation) || 0) + 0.2; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.3; Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.2); window.partySystem.adjustRelation(Q, "spd", "greens", 2); window.partySystem.adjustRelation(Q, "spd", "fdp", -1); !}
+go-to: climate
+title: Introduce a National Building Renovation Programme
+subtitle: -2 Budget. Insulating homes cuts energy use and can make winter bills easier to manage.
+
+Expand federal subsidies for insulation, energy-efficient renovations and climate-friendly building modernisation.
+
+
+@carbon_tax
+choose-if: budget >= 1
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.inflation = (Number(Q.inflation) || 0) + 0.4; Q.economic_growth = (Number(Q.economic_growth) || 0) - 0.2; Q.unemployed = (Number(Q.unemployed) || 0) + 0.2; !}
+go-to: climate
+title: Introduce a National Carbon Tax Increase
+subtitle: -1 Budget.
+
+Increase the national CO₂ price on fossil fuels used in industrial processes and building heating to accelerate emissions reductions.
+
+
+@industrial_fund
+choose-if: budget >= 2
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.inflation = (Number(Q.inflation) || 0) + 0.2; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.4; Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.2); window.partySystem.adjustRelation(Q, "spd", "greens", 2); window.partySystem.adjustRelation(Q, "spd", "fdp", -1); window.partySystem.adjustRelation(Q, "spd", "cdu", 1); !}
+go-to: climate
+title: Launch a Green Industrial Transformation Fund
+subtitle: -2 Budget. Public investment can help factories modernise while keeping skilled work in Germany.
+
+Provide grants and financial incentives to help German manufacturers modernise production processes, reduce industrial emissions and adopt low-carbon technologies.
+
+
+@agricultural_emissions
+choose-if: budget >= 1
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.inflation = (Number(Q.inflation) || 0) + 0.2; Q.economic_growth = (Number(Q.economic_growth) || 0) - 0.2; Q.unemployed = (Number(Q.unemployed) || 0) + 0.2; window.partySystem.adjustRelation(Q, "spd", "greens", 3); window.partySystem.adjustRelation(Q, "spd", "fdp", -2); window.partySystem.adjustRelation(Q, "spd", "cdu", -1); !}
+go-to: climate
+title: Introduce Stricter Agricultural Emissions Regulations
+subtitle: -1 Budget. Large farms will face pressure to cut pollution, though producers may pass some costs on.
+
+Require large agricultural businesses to reduce methane and nitrous oxide emissions through improved livestock management, fertiliser restrictions and sustainable farming practices.
+
+
+@adaptation
+choose-if: budget >= 2
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.inflation = (Number(Q.inflation) || 0) + 0.1; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.3; Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.2); window.partySystem.adjustRelation(Q, "spd", "greens", 2); window.partySystem.adjustRelation(Q, "spd", "cdu", 1); window.partySystem.adjustRelation(Q, "spd", "fdp", -1); !}
+go-to: climate
+title: Establish a National Climate Adaptation Programme
+subtitle: -2 Budget. Flood protection and drought planning can limit damage before the next extreme weather event.
+
+Invest in flood protection, urban greening, drought prevention, water management and climate-resilient public infrastructure.
+
+
+@agricultural_finance
+choose-if: budget >= 1
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.agricultural_finance = (Number(Q.agricultural_finance) || 0) + 1; Q.rural_spd = (Number(Q.rural_spd) || 0) + (5 * (1 - (Number(Q.dissent) || 0))); Q.rural_afd = (Number(Q.rural_afd) || 0) - (3 * (1 - (Number(Q.dissent) || 0))); Q.pragmatists_dissent = (Number(Q.pragmatists_dissent) || 0) + 5; Q.demsocs_dissent = (Number(Q.demsocs_dissent) || 0) + 4; Q.rural_sol = (Number(Q.rural_sol) || 0) + 4; Q.rural_policy = (Number(Q.rural_policy) || 0) + 1; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.2; !}
+go-to: climate
+title: Expand Credit for Sustainable Farms
+subtitle: -1 Budget. Make affordable credit available to small farms.
+
+We are expanding affordable credit and insurance so small farms can manage volatile prices, extreme weather, and rising costs. The support strengthens sustainable producers, though some party members will question how fairly it is targeted.
+
+
+@land_reform
+choose-if: (judicial_reform >= 2 and budget > 0)
+on-arrival: {!
+Q.budget = (Number(Q.budget) || 0) - 1;
+Q.land_reform = (Number(Q.land_reform) || 0) + 1;
+window.partySystem.adjustRelations(Q, [{first: "spd", second: "cdu", delta: -1}]);
+Q.rural_spd = (Number(Q.rural_spd) || 0) + (5 * (1 - (Number(Q.dissent) || 0)));
+Q.rural_afd = (Number(Q.rural_afd) || 0) - (4 * (1 - (Number(Q.dissent) || 0)));
+if ((Number(Q.unemployed) || 0) >= 5) Q.unemployed = (Number(Q.unemployed) || 0) - 1;
+Q.fdp_relation = (Number(Q.fdp_relation) || 0) - 5;
+Q.z_relation = (Number(Q.z_relation) || 0) - 4;
+Q.demsocs_strength = (Number(Q.demsocs_strength) || 0) + 8;
+Q.demsocs_dissent = (Number(Q.demsocs_dissent) || 0) - 5;
+Q.rural_sol = (Number(Q.rural_sol) || 0) + 3;
+Q.rural_policy = (Number(Q.rural_policy) || 0) + 1;
+Q.coup_progress = (Number(Q.coup_progress) || 0) + 1;
+Q.agriculture_goal_completed = (Number(Q.agriculture_goal_completed) || 0) + 1;
+!}
+go-to: climate
+max-visits: 4
+count-visits-max: 4
+title: Expand Fair Access to Farmland
+subtitle: -1 Budget. Improve access for new and family farms.
+unavailable-subtitle: Requires judicial reform and 1 budget.
+
+We are opening more farmland to new farmers, family farms, and community-led projects. This can help rural communities respond to high land costs and concentrated ownership, but it is likely to meet resistance from large landowners and coalition partners.
+
+
+@pro_consumer
+choose-if: budget >= 1
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.pro_consumer = (Number(Q.pro_consumer) || 0) + 1; Q.urban_spd = (Number(Q.urban_spd) || 0) + (4 * (1 - (Number(Q.dissent) || 0))); Q.national_spd = (Number(Q.national_spd) || 0) + (4 * (1 - (Number(Q.dissent) || 0))); Q.urban_sol = (Number(Q.urban_sol) || 0) + 4; if ((Q.black_thursday_seen != 0)) window.partySystem.adjustRelations(Q, [{first: "spd", second: "cdu", delta: -1.0}]); Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.2; !}
+go-to: climate
+title: Make Healthy Food More Affordable
+subtitle: -1 Budget. Support fair prices and food standards.
+
+We are using public purchasing to keep healthy staples affordable for workers and low-income households. Fair contracts can give sustainable producers a dependable market, while stronger standards help protect consumers.
+
+
+@state_buyer
+choose-if: (budget >= 2 and judicial_reform >= 2)
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.state_buyer = 1; Q.rural_spd = (Number(Q.rural_spd) || 0) + (5 * (1 - (Number(Q.dissent) || 0))); Q.rural_afd = (Number(Q.rural_afd) || 0) - (3 * (1 - (Number(Q.dissent) || 0))); Q.urban_spd = (Number(Q.urban_spd) || 0) + (4 * (1 - (Number(Q.dissent) || 0))); Q.national_spd = (Number(Q.national_spd) || 0) + (5 * (1 - (Number(Q.dissent) || 0))); if ((Q.in_grand_coalition != 0 || Q.in_weimar_coalition != 0)) window.partySystem.adjustRelations(Q, [{first: "spd", second: "cdu", delta: -1.0}]); Q.fdp_relation = (Number(Q.fdp_relation) || 0) - 5; Q.z_relation = (Number(Q.z_relation) || 0) - 3; Q.rural_policy = (Number(Q.rural_policy) || 0) + 2; Q.capital_strike_progress = (Number(Q.capital_strike_progress) || 0) + 1; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.4; !}
+go-to: climate
+max-visits: 1
+count-visits-max: 1
+title: Buy Local Food Through Public Procurement
+subtitle: -2 Budget. Support farmers and affordable food.
+unavailable-subtitle: Requires judicial reform and 2 budget.
+
+We are using public contracts to support fair prices for farmers and affordable food for workers and low-income households. The programme requires substantial investment and safeguards to ensure local communities benefit.
+
+
+@scrap_rules
+on-arrival: {! Q.heating_climate_rules_rolled_back = 1; Q.inflation = Math.max(0, (Number(Q.inflation) || 0) - 0.1); Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.2; window.partySystem.adjustRelation(Q, "spd", "greens", -3); window.partySystem.adjustRelation(Q, "spd", "fdp", 2); !}
+go-to: climate
+title: Roll Back Heating and Climate Rules
+subtitle: Eases pressure on households and businesses, but risks slowing emissions reductions.
+
+Relax selected heating and climate regulations to reduce compliance costs and give households and businesses more flexibility.
+
+
+@energy
+new-page: true
+title: Energy Policy
+
+**= Energy Policy**
+
+Choose how Germany produces clean, reliable, and affordable energy.
+
+- @renewable: Expand Renewable Energy Subsidies
+- @nuclear_review: Reconsider Nuclear Energy
+- @coal_phaseout: Accelerate the Coal Phase-Out
+- @price_relief: Introduce a National Energy Price Relief Package
+- @grid_modernisation: Invest in Modernising the Electricity Grid
+- @grid: Upgrade the Grid and Expand Energy Storage
+- @retrofit: Cut Energy Use with Building Retrofits
+- @root: Return to C-E-T
+- @easy_discard
+
+
+@renewable
+choose-if: budget >= 1
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.energy_policy_timer = 6; Q.clean_energy_capacity = (Number(Q.clean_energy_capacity) || 0) + 1; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1; Q.inflation = (Number(Q.inflation) || 0) - 0.1; !}
+go-to: energy
+title: Expand Renewable Energy Subsidies
+subtitle: -1 Budget. Accelerate the expansion of renewable energy.
+
+We are expanding support for renewable energy projects to increase clean electricity production and reduce dependence on fossil fuels.
+
+
+@nuclear_review
+choose-if: budget >= 1
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.inflation = Math.max(0, (Number(Q.inflation) || 0) - 0.1); Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.2; window.partySystem.adjustRelations(Q, [{first: "spd", second: "greens", delta: -8}, {first: "spd", second: "cdu", delta: 3}, {first: "spd", second: "csu", delta: 3}]); Q.nuclear_review_commissioned = 1; !}
+go-to: energy
+title: Reconsider Nuclear Energy
+subtitle: -1 Budget. Risks tension with the Greens.
+
+Commission a national review of nuclear energy and explore the possibility of restarting recently decommissioned nuclear power plants.
+
+
+@coal_phaseout
+choose-if: budget >= 2
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.inflation = (Number(Q.inflation) || 0) + 0.2; Q.economic_growth = (Number(Q.economic_growth) || 0) - 0.2; Q.unemployed = (Number(Q.unemployed) || 0) + 0.2; window.partySystem.adjustRelations(Q, [{first: "spd", second: "greens", delta: 4}, {first: "spd", second: "fdp", delta: -2}]); Q.coal_phaseout_target = 2030; !}
+go-to: energy
+title: Accelerate the Coal Phase-Out
+subtitle: -2 Budget. May strain coal-dependent regions and the coalition.
+
+Bring forward Germany’s coal phase-out target to 2030 and negotiate compensation and transition assistance for affected regions.
+
+
+@price_relief
+choose-if: budget >= 2
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.inflation = Math.max(0, (Number(Q.inflation) || 0) - 0.3); Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.2; Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.1); Q.urban_spd = (Number(Q.urban_spd) || 0) + 2; Q.national_spd = (Number(Q.national_spd) || 0) + 2; Q.government_trust = Math.min(100, (Number(Q.government_trust) || 60) + 1); !}
+go-to: energy
+title: Introduce a National Energy Price Relief Package
+subtitle: -2 Budget. Eases household energy costs.
+
+Temporarily subsidise household electricity bills and reduce energy costs for energy-intensive businesses.
+
+
+@grid_modernisation
+choose-if: budget >= 2
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 2; Q.inflation = (Number(Q.inflation) || 0) + 0.1; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.3; Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.2); Q.clean_energy_capacity = (Number(Q.clean_energy_capacity) || 0) + 1; Q.grid_reliability = (Number(Q.grid_reliability) || 0) + 1; !}
+go-to: energy
+title: Invest in Modernising the Electricity Grid
+subtitle: -2 Budget. Improves grid stability and energy security.
+
+Accelerate federal investment in electricity transmission, distribution networks and energy storage infrastructure to improve grid capacity and reliability.
+
+
+@grid
+choose-if: budget >= 1
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.energy_policy_timer = 6; Q.clean_energy_capacity = (Number(Q.clean_energy_capacity) || 0) + 1; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1; Q.inflation = (Number(Q.inflation) || 0) - 0.1; !}
+go-to: energy
+title: Upgrade the Grid and Expand Energy Storage
+subtitle: -1 Budget. Reduce bottlenecks and stabilize renewable supply.
+
+We are investing in grid connections and energy storage so renewable power can reach households and industry when it is needed.
+
+
+@retrofit
+choose-if: budget >= 1
+on-arrival: {! Q.budget = (Number(Q.budget) || 0) - 1; Q.energy_policy_timer = 6; Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1; Q.inflation = (Number(Q.inflation) || 0) - 0.2; Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.1); !}
+go-to: energy
+title: Cut Energy Use with Building Retrofits
+subtitle: -1 Budget. Lower bills through insulation and efficiency.
+
+We are improving insulation and energy systems in homes and public buildings, reducing wasted energy while supporting skilled retrofit work.
+
+
+@transport
+new-page: true
+title: Transportation Policy
+
+**= Transportation Policy**
+
+Choose how to connect people, protect transport jobs, and modernise Germany’s transport network.
+
+- @railways: Make Railways Great Again
+- @cars: Defend the German Car Industry
+- @transport_revolution: The Transport Revolution
+- @public_control: Put Deutsche Bahn Under Direct Public Control
+- @root: Return to C-E-T
+- @easy_discard
+- @cancel_advisor_action
+
+
+@railways
+on-arrival: {!
+Q.transport_policy_timer = 1;
+Q.make_railways_selections = (Number(Q.make_railways_selections) || 0) + 1;
+window.partySystem.adjustRelation(Q, "spd", "greens", 2);
+window.partySystem.adjustRelation(Q, "spd", "fdp", -2);
+Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1;
+Q.inflation = (Number(Q.inflation) || 0) + 0.1;
+Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.1);
+!}
+go-to: transport
+max-visits: 999
+title: Make Railways Great Again
+subtitle: Better-connected cities and regions can make rail a practical alternative to driving and bring communities closer to jobs and services.
+
+Prioritise rail investment and reliable services to connect people with jobs and communities.
+
+
+@cars
+on-arrival: {!
+Q.transport_policy_timer = 1;
+window.partySystem.adjustRelation(Q, "spd", "cdu", 2);
+window.partySystem.adjustRelation(Q, "spd", "csu", 2);
+window.partySystem.adjustRelation(Q, "spd", "greens", -2);
+Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1;
+Q.inflation = (Number(Q.inflation) || 0) - 0.1;
+Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.1);
+!}
+go-to: transport
+max-visits: 999
+title: Defend the German Car Industry
+subtitle: Germany’s carmakers and their workers face a changing industry. Helping manufacturers adapt could protect skilled jobs and keep the sector competitive.
+
+Back domestic carmakers and their workers as the industry adapts to changing markets.
+
+
+@transport_revolution
+on-arrival: {!
+Q.transport_policy_timer = 1;
+window.partySystem.adjustRelation(Q, "spd", "greens", 2);
+window.partySystem.adjustRelation(Q, "spd", "fdp", -2);
+Q.economic_growth = (Number(Q.economic_growth) || 0) + 0.1;
+Q.inflation = (Number(Q.inflation) || 0) + 0.1;
+Q.unemployed = Math.max(0, (Number(Q.unemployed) || 0) - 0.1);
+!}
+go-to: transport
+max-visits: 999
+title: The Transport Revolution
+subtitle: Invest in rural public transport to improve mobility and strengthen our popularity in the countryside.
+
+Modernise transport so that more people can travel affordably and reliably.
+
+
+@public_control
+view-if: (make_railways_selections >= 4 and db_public_control_done != 1)
+choose-if: budget >= 3
+on-arrival: {!
+Q.transport_policy_timer = 1;
+Q.db_public_control_done = 1;
+Q.budget = (Number(Q.budget) || 0) - 3;
+window.partySystem.adjustRelation(Q, "spd", "die_linke", 2);
+window.partySystem.adjustRelation(Q, "spd", "greens", 2);
+window.partySystem.adjustRelation(Q, "spd", "cdu", -2);
+window.partySystem.adjustRelation(Q, "spd", "csu", -2);
+window.partySystem.adjustRelation(Q, "spd", "fdp", -2);
+Q.inflation = (Number(Q.inflation) || 0) + 0.1;
+Q.unemployed = (Number(Q.unemployed) || 0) + 0.1;
+Q.db_public_control_due_time = (Number(Q.time) || 0) + 12;
+Q.db_public_control_pending = 1;
+!}
+go-to: transport
+max-visits: 1
+title: Put Deutsche Bahn Under Direct Public Control
+subtitle: -3 Budget. Bringing Deutsche Bahn under public control would put its priorities in public hands. The transition could be disruptive, but long-term stewardship might better serve passengers and communities.
+unavailable-subtitle: The transition would require substantial public funding.
+
+Bring Deutsche Bahn under direct public control. The transition costs money and may raise prices and unemployment in the short term, with better long-term prospects for growth, prices, and jobs.

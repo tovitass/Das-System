@@ -80,11 +80,6 @@ assert.equal(
   true,
   "the Finance Affairs card is eligible after assigning Finance to the SPD"
 );
-assert.equal(
-  new Function("Q", compiledGameData.scenes.economic_policy.viewIf.$code)(finalizedCabinetState),
-  true,
-  "the Economic Affairs card is eligible after assigning Economic Affairs to the SPD"
-);
 assert.equal(finalizedCabinetState.transport_minister_party, "GREENS",
   "Transportation follows the shared Climate, Energy and Transportation portfolio");
 assert.equal(
@@ -117,10 +112,10 @@ new Function("Q", compiledGameData.scenes.modern_finalize_cabinet.onArrival[0].$
   ["interior", "police"],
   ["justice", "judiciary"],
   ["labor", "labor_affairs"],
+  ["economic", "economic_democracy"],
   ["finance", "fiscal_policy"],
-  ["economic", "economic_policy"],
   ["health", "health_policy"],
-  ["environment", "environment_policy"],
+  ["environment", "CET"],
   ["defense", "military_policy"],
   ["education", "education_science"]
 ].forEach(([ministry, sceneId]) => {
@@ -130,30 +125,47 @@ new Function("Q", compiledGameData.scenes.modern_finalize_cabinet.onArrival[0].$
     `${ministry} card is drawable when the SPD holds the ministry`);
 });
 assert.equal(
-  new Function("Q", compiledGameData.scenes.transport_policy.viewIf.$code)(allMinistriesState),
+  new Function("Q", compiledGameData.scenes.CET.viewIf.$code)(allMinistriesState),
   true,
-  "the Transportation card follows the shared Climate, Energy and Transportation ministry"
+  "the C-E-T card is available when the SPD holds Climate, Energy and Transportation"
+);
+const economicCard = compiledGameData.scenes.economic_democracy;
+assert.equal(economicCard.isCard, true, "Economic Affairs has a government card");
+assert.equal(
+  new Function("Q", economicCard.viewIf.$code)({
+    spd_in_government: 1,
+    economic_minister_party: "SPD",
+    economic_democracy_timer: 0
+  }),
+  true,
+  "the Economy card is drawable with Economic Affairs alone"
 );
 assert.equal(
-  new Function("Q", compiledGameData.scenes.economic_policy.viewIf.$code)({
+  new Function("Q", economicCard.viewIf.$code)({
     spd_in_government: 1,
-    economic_minister_party: "GREENS"
+    economic_minister_party: "GREENS",
+    economic_democracy_timer: 0
   }),
   false,
-  "the Economic Affairs card stays unavailable when the SPD does not hold the ministry"
+  "the Economy card is unavailable when the SPD does not hold Economic Affairs"
 );
-const cetCard = compiledGameData.scenes.environment_policy;
+assert.equal(
+  compiledGameData.scenes.economic_policy,
+  undefined,
+  "the deleted Jobs and Climate card is absent from the rebuilt game"
+);
+const cetCard = compiledGameData.scenes.CET;
 assert.equal(cetCard.title, "C-E-T", "Climate, Energy and Transport share one card");
 assert.deepEqual(
   cetCard.options.slice(0, 3),
   [
-    { id: "@environment_policy.menu", title: "Climate" },
-    { id: "@environment_policy.energy.menu", title: "Energy" },
-    { id: "@transport_policy", title: "Transport" }
+    { id: "@CET.climate", title: "Climate" },
+    { id: "@CET.energy", title: "Energy" },
+    { id: "@CET.transport", title: "Transport" }
   ],
   "C-E-T links to each of the three policy scenes"
 );
-assert.notEqual(compiledGameData.scenes["environment_policy.energy"].isCard, true,
+assert.notEqual(compiledGameData.scenes["CET.energy"].isCard, true,
   "Energy is no longer a separate government card");
 assert.notEqual(compiledGameData.scenes.transport_policy.isCard, true,
   "Transport is no longer a separate government card");

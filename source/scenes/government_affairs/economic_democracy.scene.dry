@@ -1,8 +1,7 @@
-
 is-card: true
 new-page: true
 on-arrival: economic_democracy_timer = economic_democracy_timer + 1; month_actions = month_actions + 1
-view-if: (((((spd_in_government) != 0) and ((economic_minister_party == "SPD") or (finance_minister_party == "SPD"))) and (labor_minister_party == "SPD")) and (economic_democracy_timer <= 0))
+view-if: spd_in_government = 1 and (economic_minister_party = "SPD" or economic_minister_party = "spd") and economic_democracy_timer <= 0
 max-visits: 8
 tags: govt_affairs cabinet
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
