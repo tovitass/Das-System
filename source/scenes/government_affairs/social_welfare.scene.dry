@@ -3,8 +3,8 @@ is-card: true
 card-image: img/social-affairs.jpg
 tags: govt_affairs cabinet
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
-on-arrival: social_welfare_timer = 1; month_actions = month_actions + 1
-view-if: ((spd_in_government = 1) and (social_welfare_timer = 0))
+on-arrival: social_welfare_timer = 4; month_actions = month_actions + 1
+view-if: ((spd_in_government = 1) and (labor_minister_party = "SPD" or labor_minister_party = "spd") and (social_welfare_timer = 0))
 title: Social Affairs
 
 **= Social Affairs**

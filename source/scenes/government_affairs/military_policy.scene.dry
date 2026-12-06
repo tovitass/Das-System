@@ -2,8 +2,8 @@ new-page: true
 is-card: true
 tags: govt_affairs cabinet
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
-on-arrival: military_policy_timer = military_policy_timer + 1; month_actions = month_actions + 1
-view-if: spd_in_government = 1 and ((defense_minister_party = "SPD") or (not defense_minister_party and reichswehr_minister_party = "SPD")) and military_policy_timer <= 0
+on-arrival: military_policy_timer = 4; month_actions = month_actions + 1
+view-if: spd_in_government = 1 and ((defense_minister_party = "SPD" or defense_minister_party = "spd") or (not defense_minister_party and (reichswehr_minister_party = "SPD" or reichswehr_minister_party = "spd"))) and military_policy_timer <= 0
 title: Defence Policy
 
 = Defence Policy

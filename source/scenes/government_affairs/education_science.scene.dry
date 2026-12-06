@@ -1,6 +1,6 @@
 new-page: true
 is-card: true
-view-if: (spd_in_government != 0 and education_science_timer = 0 and (black_thursday_seen = 0 or return_to_normalcy = 1) and (((modern_scenario = 1 and not historical_mode) and education_minister_party = 'spd') or ((not (modern_scenario = 1 and not historical_mode)) and spd_prussia != 0 and chancellor_party = 'SPD')))
+view-if: (spd_in_government != 0 and education_science_timer = 0 and (black_thursday_seen = 0 or return_to_normalcy = 1) and (((modern_scenario = 1 and not historical_mode) and (education_minister_party = 'spd' or education_minister_party = 'SPD')) or ((not (modern_scenario = 1 and not historical_mode)) and spd_prussia != 0 and chancellor_party = 'SPD')))
 on-arrival: education_science_timer = education_science_timer + 1; month_actions = month_actions + 1
 go-to: .education_science.ed_menu
 tags: govt_affairs cabinet

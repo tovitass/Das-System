@@ -4,7 +4,7 @@ card-image: img/Finance_Ministry_Card.jpg
 tags: govt_affairs cabinet
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
 on-arrival: fiscal_policy_timer = fiscal_policy_timer + 1; month_actions = month_actions + 1
-view-if: spd_in_government = 1 and finance_minister_party = "SPD" and fiscal_policy_timer = 0
+view-if: spd_in_government = 1 and (finance_minister_party = "SPD" or finance_minister_party = "spd") and fiscal_policy_timer = 0
 go-to: .fiscal_policy.fiscal_menu
 title: Finance Affairs
 

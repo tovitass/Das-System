@@ -1,9 +1,7 @@
-tags: govt_affairs cabinet
 new-page: true
-is-card: true
 card-image: img/CET.jpg
 view-if: spd_in_government = 1 and (transport_minister_party = "spd" or transport_minister_party = "SPD") and transport_policy_timer <= 0
-on-arrival: transport_policy_timer = 1; month_actions = month_actions + 1
+on-arrival: transport_policy_timer = 1
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
 title: Transportation Policy
 

@@ -3,7 +3,7 @@ is-card: true
 card-image: img/gender-equality.jpg
 tags: govt_affairs cabinet
 on-departure: {! if (Q.spd_in_government) { Q.government_affairs_last_action_month = (Number(Q.year) || 0) * 12 + (Number(Q.month) || 0); } !}
-view-if: (((spd_in_government = 1) and (womens_rights_timer = 0)) and (chancellor_party == "SPD"))
+view-if: (((spd_in_government = 1) and (labor_minister_party = "SPD" or labor_minister_party = "spd") and (womens_rights_timer = 0)) and (chancellor_party == "SPD"))
 on-arrival: {!
 Q.womens_rights_timer = (Number(Q.womens_rights_timer) || 0) + 1;
 Q.month_actions = (Number(Q.month_actions) || 0) + 1;

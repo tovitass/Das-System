@@ -51,6 +51,112 @@ assert.equal(
   true,
   "the Finance Affairs card is available in the 2020 scenario"
 );
+const finalizedCabinetState = {
+  spd_in_government: 1,
+  government_parties: ["spd", "greens"],
+  spd_ministries_selected: ["interior", "defense", "economic", "finance"],
+  modern_election_result: { seats: { spd: 200, greens: 120 } },
+  police_timer: 0,
+  military_policy_timer: 0,
+  fiscal_policy_timer: 0
+};
+new Function("Q", compiledGameData.scenes.modern_finalize_cabinet.onArrival[0].$code)(
+  finalizedCabinetState
+);
+assert.equal(finalizedCabinetState.interior_minister_party, "SPD",
+  "modern cabinet formation stores the SPD ministry in the canonical case");
+assert.equal(
+  new Function("Q", compiledGameData.scenes.police.viewIf.$code)(finalizedCabinetState),
+  true,
+  "the Internal Affairs card is eligible after assigning Interior to the SPD"
+);
+assert.equal(
+  new Function("Q", compiledGameData.scenes.military_policy.viewIf.$code)(finalizedCabinetState),
+  true,
+  "the Defence Policy card is eligible after assigning Defence to the SPD"
+);
+assert.equal(
+  new Function("Q", compiledGameData.scenes.fiscal_policy.viewIf.$code)(finalizedCabinetState),
+  true,
+  "the Finance Affairs card is eligible after assigning Finance to the SPD"
+);
+assert.equal(
+  new Function("Q", compiledGameData.scenes.economic_policy.viewIf.$code)(finalizedCabinetState),
+  true,
+  "the Economic Affairs card is eligible after assigning Economic Affairs to the SPD"
+);
+assert.equal(finalizedCabinetState.transport_minister_party, "GREENS",
+  "Transportation follows the shared Climate, Energy and Transportation portfolio");
+assert.equal(
+  new Function("Q", compiledGameData.scenes.police.viewIf.$code)({
+    spd_in_government: 1,
+    interior_minister_party: "spd",
+    police_timer: 0
+  }),
+  true,
+  "the Internal Affairs card remains eligible for saves with lowercase party values"
+);
+const allMinistriesState = {
+  spd_in_government: 1,
+  government_parties: ["spd"],
+  spd_ministries_selected: [
+    "foreign", "interior", "justice", "labor", "finance",
+    "economic", "health", "environment", "defense", "education"
+  ],
+  modern_election_result: { seats: { spd: 200 } },
+  modern_scenario: 1,
+  historical_mode: 0,
+  chancellor_party: "SPD",
+  black_thursday_seen: 0
+};
+new Function("Q", compiledGameData.scenes.modern_finalize_cabinet.onArrival[0].$code)(
+  allMinistriesState
+);
+[
+  ["foreign", "foreign_policy"],
+  ["interior", "police"],
+  ["justice", "judiciary"],
+  ["labor", "labor_affairs"],
+  ["finance", "fiscal_policy"],
+  ["economic", "economic_policy"],
+  ["health", "health_policy"],
+  ["environment", "environment_policy"],
+  ["defense", "military_policy"],
+  ["education", "education_science"]
+].forEach(([ministry, sceneId]) => {
+  const scene = compiledGameData.scenes[sceneId];
+  assert.ok(scene, `${ministry} has a government card`);
+  assert.equal(new Function("Q", scene.viewIf.$code)(allMinistriesState), true,
+    `${ministry} card is drawable when the SPD holds the ministry`);
+});
+assert.equal(
+  new Function("Q", compiledGameData.scenes.transport_policy.viewIf.$code)(allMinistriesState),
+  true,
+  "the Transportation card follows the shared Climate, Energy and Transportation ministry"
+);
+assert.equal(
+  new Function("Q", compiledGameData.scenes.economic_policy.viewIf.$code)({
+    spd_in_government: 1,
+    economic_minister_party: "GREENS"
+  }),
+  false,
+  "the Economic Affairs card stays unavailable when the SPD does not hold the ministry"
+);
+const cetCard = compiledGameData.scenes.environment_policy;
+assert.equal(cetCard.title, "C-E-T", "Climate, Energy and Transport share one card");
+assert.deepEqual(
+  cetCard.options.slice(0, 3),
+  [
+    { id: "@environment_policy.menu", title: "Climate" },
+    { id: "@environment_policy.energy.menu", title: "Energy" },
+    { id: "@transport_policy", title: "Transport" }
+  ],
+  "C-E-T links to each of the three policy scenes"
+);
+assert.notEqual(compiledGameData.scenes["environment_policy.energy"].isCard, true,
+  "Energy is no longer a separate government card");
+assert.notEqual(compiledGameData.scenes.transport_policy.isCard, true,
+  "Transport is no longer a separate government card");
 qualities.active_crises = [{ id: "covid19", expiresAt: 2020 * 12 + 12 }];
 qualities.spd_in_government = 1;
 window.electionSystem.voteShares(qualities, { excludeJiggle: true, excludeStreet: true });
@@ -64,14 +170,14 @@ const cabinetAvailable = new Function("Q", cabinetScene.viewIf.$code);
 const cabinetState = { spd_in_government: 1, shuffle_cabinet_timer: 0 };
 assert.equal(cabinetAvailable(cabinetState), true, "cabinet review starts available");
 new Function("Q", cabinetScene.onArrival[0].$code)(cabinetState);
-assert.equal(cabinetState.shuffle_cabinet_timer, 2,
-  "cabinet review cooldown is doubled");
-cabinetState.shuffle_cabinet_timer = 1;
+assert.equal(cabinetState.shuffle_cabinet_timer, 4,
+  "cabinet review cooldown lasts three months");
+cabinetState.shuffle_cabinet_timer = 3;
 assert.equal(cabinetAvailable(cabinetState), false,
-  "cabinet review stays hidden after one month");
+  "cabinet review stays hidden during its cooldown");
 cabinetState.shuffle_cabinet_timer = 0;
 assert.equal(cabinetAvailable(cabinetState), true,
-  "cabinet review returns after two months");
+  "cabinet review returns after its cooldown");
 
 const originalDrawFromDeck = engine._drawFromDeck;
 engine._drawFromDeck = function(deckId) {
@@ -95,6 +201,39 @@ new Function("Q", "window", timerBlock)(oldSave, window);
 assert.equal(oldSave.party_organizations_timer, 0, "expired cooldown reaches zero");
 assert.equal(oldSave.advisor_action_timer, 3, "active cooldown decreases by one month");
 assert.ok(oldSave.timers.includes("party_organizations"));
+
+const governmentCardCooldowns = [
+  {
+    sceneId: "social_welfare",
+    timer: "social_welfare_timer",
+    state: { spd_in_government: 1, labor_minister_party: "SPD" }
+  },
+  {
+    sceneId: "military_policy",
+    timer: "military_policy_timer",
+    state: { spd_in_government: 1, defense_minister_party: "SPD" }
+  },
+  {
+    sceneId: "police",
+    timer: "police_timer",
+    state: { spd_in_government: 1, interior_minister_party: "SPD" }
+  }
+];
+governmentCardCooldowns.forEach(({ sceneId, timer, state }) => {
+  const card = compiledGameData.scenes[sceneId];
+  const available = new Function("Q", card.viewIf.$code);
+  new Function("Q", card.onArrival[0].$code)(state);
+  assert.equal(state[timer], 4, `${card.title} starts a three-month cooldown`);
+
+  new Function("Q", "window", timerBlock)(state, window);
+  for (let month = 1; month <= 3; month++) {
+    assert.equal(available(state), false,
+      `${card.title} remains unavailable during cooldown month ${month}`);
+    new Function("Q", "window", timerBlock)(state, window);
+  }
+  assert.equal(state[timer], 0, `${card.title} cooldown expires after three months`);
+  assert.equal(available(state), true, `${card.title} becomes available again`);
+});
 
 const yearEnd = {
   year: 2024,
