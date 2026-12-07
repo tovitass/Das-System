@@ -26,9 +26,9 @@ choose-if: (resources >= 1)
 on-arrival: {!
 Q.resources = (Number(Q.resources) || 0) - 1; window.partySystem.adjustRelation(Q, "spd", "die_linke", 7, 0.5);
 !}
-
 subtitle: -1 resources
 unavailable-subtitle: Not enough resources.
+
 We have invested in closer cooperation with Die Linke.
 
 @greens
@@ -36,9 +36,9 @@ choose-if: (resources >= 1)
 on-arrival: {!
 Q.resources = (Number(Q.resources) || 0) - 1; window.partySystem.adjustRelation(Q, "spd", "greens", 7, 0.5);
 !}
-
 subtitle: -1 resources
 unavailable-subtitle: Not enough resources.
+
 We have invested in closer cooperation with the Greens.
 
 @union
@@ -46,9 +46,9 @@ choose-if: (resources >= 1)
 on-arrival: {!
 Q.resources = (Number(Q.resources) || 0) - 1; window.partySystem.adjustRelation(Q, "spd", "cdu", 5, 0.5); window.partySystem.adjustRelation(Q, "spd", "csu", 5, 0.5);
 !}
-
 subtitle: -1 resources
 unavailable-subtitle: Not enough resources.
+
 We have invested in working relations with the CDU/CSU.
 
 @fdp
@@ -56,9 +56,9 @@ choose-if: (resources >= 1)
 on-arrival: {!
 Q.resources = (Number(Q.resources) || 0) - 1; window.partySystem.adjustRelation(Q, "spd", "fdp", 6, 0.5);
 !}
-
 subtitle: -1 resources
 unavailable-subtitle: Not enough resources.
+
 We have invested in closer cooperation with the FDP.
 
 @bsw
@@ -66,9 +66,9 @@ choose-if: (resources >= 1 and bsw_split_happened = 1)
 on-arrival: {!
 Q.resources = (Number(Q.resources) || 0) - 1; window.partySystem.adjustRelation(Q, "spd", "bsw", 7, 0.5);
 !}
-
 subtitle: -1 resources
 unavailable-subtitle: Available once the BSW is formed and we have resources.
+
 We have invested in closer cooperation with the BSW.
 
 @stand_alone
